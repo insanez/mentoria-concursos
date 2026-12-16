@@ -67,11 +67,13 @@ No painel do mentor, em **Gerenciar alunos → Convidar aluno**, gere um link (v
 ## 4. Atualizações
 
 ```bash
-npm run db:migrate:remote   # só quando houver migration nova
-npm run cf:deploy
+git pull --ff-only          # sempre antes de mexer
+npm test && npm run build
+npm run db:migrate:remote   # só quando houver migration nova, antes do push
+git push                    # push na main publica o site
 ```
 
-Para publicar automaticamente a cada push, conecte o repositório em **Workers & Pages → mentoria-concursos → Settings → Build** (Workers Builds), com o comando de deploy `npm run cf:deploy`.
+O Workers Builds está conectado a este repositório: cada push na `main` roda `npm run build` e `npx wrangler deploy`. Para acompanhar, abra **Workers & Pages → mentoria-concursos → Settings → Builds** no painel. `npm run cf:deploy` fica só para emergência.
 
 ## Esqueci a senha / trocar senha
 

@@ -25,7 +25,7 @@ Sistema web minimalista para preparação de alunos para concursos públicos, co
 
 - A fonte única do código é o repositório **público** `insanez/mentoria-concursos` (nunca coloque nele dados de alunos, e-mails, senhas ou chaves), branch `main`. `D:\mentoria` é um clone dele. Cópias antigas (OneDrive, zips) não devem ser usadas nem publicadas.
 - Antes de mexer: `git pull --ff-only`. Ao terminar: `npm test`, `npm run build`, commit e `git push`. Se o push for recusado, puxe e junte as mudanças; nunca use `--force` na `main`.
-- Com o Workers Builds conectado, todo push na `main` publica o site. Por isso o ok do Pedro para publicar vale para o push na `main`; trabalho sem ok fica em outro branch.
+- O Workers Builds está conectado (desde 2026-12-16): todo push na `main` publica o site, então não rode `npm run cf:deploy` no dia a dia. Por isso o ok do Pedro para publicar vale para o push na `main`; trabalho sem ok fica em outro branch.
 - O Workers Builds não aplica migrations: com ok do Pedro, rode `npm run db:migrate:remote` antes do push na `main`.
 
 ## Regras e Convenções Importantes
