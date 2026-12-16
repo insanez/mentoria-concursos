@@ -1,0 +1,49 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mentoria-concursos",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+
+  // App React (build do Vite em dist/). Rotas desconhecidas caem no index.html (SPA);
+  // /api/* sempre passa pelo Worker.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Banco de dados. Troque database_id pelo id mostrado em
+  // `npx wrangler d1 create mentoria-concursos` (veja o README).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mentoria-concursos",
+      "database_id": "5f00329c-9850-4f25-9796-62d786ee052e",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Importação do edital com IA, sem chave externa.
+  "ai": { "binding": "AI" },
+
+  // Limites anti-abuso (por IP+e-mail no login e por mentor na IA).
+  "ratelimits": [
+    { "name": "LOGIN_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "AI_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
+  ],
+
+  "vars": {
+    "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "APP_TIMEZONE": "America/Sao_Paulo"
+    // BOOTSTRAP_MENTOR_EMAIL (único e-mail que pode criar a conta do mentor na tela de
+    // primeiro acesso) fica fora daqui porque o repositório é público: local em .dev.vars,
+    // produção no painel da Cloudflare. Só importa enquanto não existir mentor.
+  },
+
+  // Não apaga no deploy as variáveis definidas no painel.
+  "keep_vars": true,
+
+  // Logs e métricas no painel da Cloudflare (Workers → Observability).
+  "observability": { "enabled": true }
+}

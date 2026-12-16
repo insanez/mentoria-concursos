@@ -1,0 +1,50 @@
+// Chamadas dos planos semanais (PCPE/PPPE). Passam pelo mesmo /api/rpc do Worker.
+import { rpcCall } from './api';
+import type {
+  CreateManualTaskInput,
+  CreatePlanSessionInput,
+  PlanAssignment,
+  PlanDetail,
+  PlanImportResult,
+  PlanOverview,
+  PlanSession,
+  PlanTask,
+  RegeneratePlanInput,
+  RegeneratePlanResult,
+  StudentReleaseBacklog,
+  UpdatePlanTaskInput,
+} from './plan-types';
+
+export const plansApi = {
+  overview: (studentId?: string | null) => rpcCall<PlanOverview>('planOverview', studentId ?? null),
+  importTemplates: () => rpcCall<PlanImportResult>('importPlanTemplates'),
+  assign: (studentId: string, templateId: string) =>
+    rpcCall<PlanAssignment>('assignPlan', studentId, templateId),
+  get: (assignmentId: string) => rpcCall<PlanDetail>('getPlan', assignmentId),
+  updateWeek: (
+    weekId: string,
+    patch: { start_date?: string; end_date?: string; essay_topic?: string | null },
+  ) => rpcCall<void>('updatePlanWeek', weekId, patch),
+  updateBlock: (blockId: string, patch: { topic?: string; article_range?: string | null }) =>
+    rpcCall<void>('updatePlanBlock', blockId, patch),
+  updateTask: (taskId: string, patch: UpdatePlanTaskInput) =>
+    rpcCall<void>('updatePlanTask', taskId, patch),
+  createManualTask: (input: CreateManualTaskInput) => rpcCall<PlanTask>('createManualTask', input),
+  deleteManualTask: (taskId: string) => rpcCall<void>('deleteManualTask', taskId),
+  createSession: (input: CreatePlanSessionInput) => rpcCall<PlanSession>('createPlanSession', input),
+  deleteSession: (sessionId: string) => rpcCall<void>('deletePlanSession', sessionId),
+  setEssay: (weekId: string, submitted: boolean, notes?: string | null) =>
+    rpcCall<void>('setEssaySubmitted', weekId, submitted, notes),
+  setWeekReleased: (weekId: string, released: boolean, withTasks = false) =>
+    rpcCall<void>('setWeekReleased', weekId, released, withTasks),
+  setTaskReleased: (taskId: string, released: boolean) => rpcCall<void>('setTaskReleased', taskId, released),
+  reorderWeek: (weekId: string, taskIds: string[]) => rpcCall<void>('reorderWeekTasks', weekId, taskIds),
+  setOpenBlocks: (assignmentId: string, openBlocks: number) => rpcCall<void>('setPlanOpenBlocks', assignmentId, openBlocks),
+  /** Modo de mistura das matérias; reshuffle = sortear de novo. */
+  setMix: (assignmentId: string, mode: string, reshuffle = false) =>
+    rpcCall<void>('setPlanMix', assignmentId, mode, reshuffle),
+  /** Só mentor: o que falta liberar para cada aluno. */
+  releaseBacklog: () => rpcCall<StudentReleaseBacklog[]>('releaseBacklog'),
+  regenerate: (assignmentId: string, input: RegeneratePlanInput) =>
+    rpcCall<RegeneratePlanResult>('regeneratePlan', assignmentId, input),
+};

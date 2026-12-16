@@ -1,0 +1,2813 @@
+{
+  "id": "pmal-soldado-2027",
+  "name": "PMAL 2027",
+  "role": "Soldado",
+  "examDate": "2027-01-17",
+  "startDate": "2026-12-13",
+  "endDate": "2027-01-16",
+  "officialNoticePage": "https://www.cebraspe.org.br/concursos/pm_al_26",
+  "weeklyQuestionTarget": 1050,
+  "totalQuestionTarget": 5250,
+  "firstFullCycleWeek": 1,
+  "disciplines": [
+    {
+      "id": "pmal-soldado-2027:portugues",
+      "name": "Língua Portuguesa",
+      "weeklyQuestionTarget": 200,
+      "blocks": [
+        {
+          "id": "pmal-soldado-2027:portugues:b01",
+          "order": 1,
+          "topic": "Todo o conteúdo do edital: compreensão e interpretação de textos, tipos e gêneros textuais, ortografia, classes e significação das palavras, coesão textual, tempos e modos verbais, coordenação e subordinação, pontuação, crase, concordância e regência verbal e nominal, colocação pronominal e reescrita de frases e parágrafos."
+        }
+      ]
+    },
+    {
+      "id": "pmal-soldado-2027:matematica",
+      "name": "Matemática",
+      "weeklyQuestionTarget": 130,
+      "blocks": [
+        {
+          "id": "pmal-soldado-2027:matematica:b01",
+          "order": 1,
+          "topic": "Conjuntos numéricos e operações."
+        },
+        {
+          "id": "pmal-soldado-2027:matematica:b02",
+          "order": 2,
+          "topic": "Proporções e divisão proporcional; regras de três simples e composta."
+        },
+        {
+          "id": "pmal-soldado-2027:matematica:b03",
+          "order": 3,
+          "topic": "Porcentagem."
+        },
+        {
+          "id": "pmal-soldado-2027:matematica:b04",
+          "order": 4,
+          "topic": "Juros simples e compostos; capitalização e descontos."
+        },
+        {
+          "id": "pmal-soldado-2027:matematica:b05",
+          "order": 5,
+          "topic": "Taxas de juros: nominal, efetiva, equivalentes, proporcionais, real e aparente."
+        }
+      ]
+    },
+    {
+      "id": "pmal-soldado-2027:informatica",
+      "name": "Noções de Informática",
+      "weeklyQuestionTarget": 70,
+      "blocks": [
+        {
+          "id": "pmal-soldado-2027:informatica:b01",
+          "order": 1,
+          "topic": "Windows: organização e gerenciamento de informações, arquivos, pastas e programas."
+        },
+        {
+          "id": "pmal-soldado-2027:informatica:b02",
+          "order": 2,
+          "topic": "Microsoft Office: edição de textos (Word), planilhas (Excel) e apresentações (PowerPoint)."
+        },
+        {
+          "id": "pmal-soldado-2027:informatica:b03",
+          "order": 3,
+          "topic": "Redes: internet e intranet, navegadores, correio eletrônico (Outlook), sítios de busca, grupos de discussão e redes sociais."
+        },
+        {
+          "id": "pmal-soldado-2027:informatica:b04",
+          "order": 4,
+          "topic": "Computação em nuvem, armazenamento em nuvem e procedimentos de backup."
+        },
+        {
+          "id": "pmal-soldado-2027:informatica:b05",
+          "order": 5,
+          "topic": "Segurança da informação: procedimentos, malware (vírus, worms) e aplicativos de segurança (antivírus, firewall, anti-spyware)."
+        }
+      ]
+    },
+    {
+      "id": "pmal-soldado-2027:alagoas",
+      "name": "Conhecimentos do Estado de Alagoas",
+      "weeklyQuestionTarget": 70,
+      "blocks": [
+        {
+          "id": "pmal-soldado-2027:alagoas:b01",
+          "order": 1,
+          "topic": "Formação histórica: colonização portuguesa, economia açucareira, emancipação de Pernambuco (1817) e elevação a província (1821)."
+        },
+        {
+          "id": "pmal-soldado-2027:alagoas:b02",
+          "order": 2,
+          "topic": "Quilombo dos Palmares: formação, resistência à escravidão e liderança de Zumbi."
+        },
+        {
+          "id": "pmal-soldado-2027:alagoas:b03",
+          "order": 3,
+          "topic": "Aspectos geográficos: Litoral, Zona da Mata, Agreste, Sertão e Rio São Francisco."
+        },
+        {
+          "id": "pmal-soldado-2027:alagoas:b04",
+          "order": 4,
+          "topic": "Organização político-administrativa (Maceió, municípios e Poderes) e economia (agroindústria canavieira, turismo e serviços)."
+        },
+        {
+          "id": "pmal-soldado-2027:alagoas:b05",
+          "order": 5,
+          "topic": "Cultura e patrimônio: manifestações culturais populares e patrimônio histórico-cultural."
+        }
+      ]
+    },
+    {
+      "id": "pmal-soldado-2027:legislacao-pmal",
+      "name": "Legislação Pertinente ao Policial Militar de Alagoas",
+      "weeklyQuestionTarget": 216,
+      "blocks": [
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b01",
+          "order": 1,
+          "topic": "Estatuto dos Policiais Militares de Alagoas (Lei 5.346/1992)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b02",
+          "order": 2,
+          "topic": "Regulamento Disciplinar da PMAL (Decreto 37.042/1996)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b06",
+          "order": 3,
+          "topic": "Lei Orgânica Nacional das Polícias Militares (Lei 14.751/2023)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b07",
+          "order": 4,
+          "topic": "Código Penal, Títulos I a III (aplicação da lei penal, crime e imputabilidade)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b03",
+          "order": 5,
+          "topic": "Crimes Hediondos (Lei 8.072/1990, com a Lei 8.930/1994, que a altera)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b08",
+          "order": 6,
+          "topic": "Tortura (Lei 9.455/1997)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b09",
+          "order": 7,
+          "topic": "Organizações Criminosas (Lei 12.850/2013)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b10",
+          "order": 8,
+          "topic": "Racismo (Lei 7.716/1989)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b04",
+          "order": 9,
+          "topic": "Lei de Drogas (Lei 11.343/2006)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b11",
+          "order": 10,
+          "topic": "Estatuto do Desarmamento (Lei 10.826/2003)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b12",
+          "order": 11,
+          "topic": "Maria da Penha (Lei 11.340/2006)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b13",
+          "order": 12,
+          "topic": "Crimes Ambientais (Lei 9.605/1998)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b05",
+          "order": 13,
+          "topic": "Código de Trânsito Brasileiro (Lei 9.503/1997)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b14",
+          "order": 14,
+          "topic": "Estatuto da Criança e do Adolescente (Lei 8.069/1990)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b15",
+          "order": 15,
+          "topic": "Abuso de Autoridade (Lei 13.869/2019)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b16",
+          "order": 16,
+          "topic": "Prisão Temporária (Lei 7.960/1989)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b17",
+          "order": 17,
+          "topic": "Juizados Especiais (Lei 9.099/1995)."
+        },
+        {
+          "id": "pmal-soldado-2027:legislacao-pmal:b18",
+          "order": 18,
+          "topic": "Juizados Especiais Federais (Lei 10.259/2001)."
+        }
+      ]
+    },
+    {
+      "id": "pmal-soldado-2027:administrativo",
+      "name": "Noções de Direito Administrativo",
+      "weeklyQuestionTarget": 40,
+      "blocks": [
+        {
+          "id": "pmal-soldado-2027:administrativo:b01",
+          "order": 1,
+          "topic": "Princípios, regime jurídico-administrativo e administração direta e indireta."
+        },
+        {
+          "id": "pmal-soldado-2027:administrativo:b02",
+          "order": 2,
+          "topic": "Poderes da administração pública."
+        },
+        {
+          "id": "pmal-soldado-2027:administrativo:b03",
+          "order": 3,
+          "topic": "Atos administrativos."
+        },
+        {
+          "id": "pmal-soldado-2027:administrativo:b04",
+          "order": 4,
+          "topic": "Serviço público, bens públicos e contratos administrativos."
+        },
+        {
+          "id": "pmal-soldado-2027:administrativo:b06",
+          "order": 5,
+          "topic": "Licitações."
+        },
+        {
+          "id": "pmal-soldado-2027:administrativo:b05",
+          "order": 6,
+          "topic": "Controle da administração e responsabilidade civil do Estado."
+        }
+      ]
+    },
+    {
+      "id": "pmal-soldado-2027:constitucional",
+      "name": "Noções de Direito Constitucional",
+      "weeklyQuestionTarget": 44,
+      "blocks": [
+        {
+          "id": "pmal-soldado-2027:constitucional:b01",
+          "order": 1,
+          "topic": "Direitos e deveres individuais e coletivos (art. 5º)."
+        },
+        {
+          "id": "pmal-soldado-2027:constitucional:b02",
+          "order": 2,
+          "topic": "Direitos sociais, nacionalidade e direitos políticos."
+        },
+        {
+          "id": "pmal-soldado-2027:constitucional:b03",
+          "order": 3,
+          "topic": "Estrutura e organização do Estado brasileiro: organização político-administrativa, administração pública e militares dos Estados."
+        },
+        {
+          "id": "pmal-soldado-2027:constitucional:b04",
+          "order": 4,
+          "topic": "Defesa do Estado e das instituições democráticas e segurança pública (art. 144)."
+        }
+      ]
+    },
+    {
+      "id": "pmal-soldado-2027:processo-penal",
+      "name": "Noções de Direito Processual Penal",
+      "weeklyQuestionTarget": 30,
+      "blocks": [
+        {
+          "id": "pmal-soldado-2027:processo-penal:b01",
+          "order": 1,
+          "topic": "Inquérito policial."
+        },
+        {
+          "id": "pmal-soldado-2027:processo-penal:b02",
+          "order": 2,
+          "topic": "Ação penal."
+        }
+      ]
+    },
+    {
+      "id": "pmal-soldado-2027:penal-militar",
+      "name": "Noções de Direito Penal Militar",
+      "weeklyQuestionTarget": 110,
+      "blocks": [
+        {
+          "id": "pmal-soldado-2027:penal-militar:b01",
+          "order": 1,
+          "topic": "Aplicação da lei penal militar."
+        },
+        {
+          "id": "pmal-soldado-2027:penal-militar:b02",
+          "order": 2,
+          "topic": "Crime, imputabilidade penal e concurso de agentes."
+        },
+        {
+          "id": "pmal-soldado-2027:penal-militar:b03",
+          "order": 3,
+          "topic": "Penas principais e acessórias, aplicação da pena, efeitos da condenação e medidas de segurança."
+        },
+        {
+          "id": "pmal-soldado-2027:penal-militar:b04",
+          "order": 4,
+          "topic": "Ação penal e extinção da punibilidade."
+        },
+        {
+          "id": "pmal-soldado-2027:penal-militar:b05",
+          "order": 5,
+          "topic": "Crimes militares em tempo de paz: crimes propriamente militares, impropriamente militares e por extensão."
+        }
+      ]
+    },
+    {
+      "id": "pmal-soldado-2027:processo-penal-militar",
+      "name": "Noções de Direito Processual Penal Militar",
+      "weeklyQuestionTarget": 110,
+      "blocks": [
+        {
+          "id": "pmal-soldado-2027:processo-penal-militar:b01",
+          "order": 1,
+          "topic": "Aplicação do Código de Processo Penal Militar e polícia judiciária militar."
+        },
+        {
+          "id": "pmal-soldado-2027:processo-penal-militar:b02",
+          "order": 2,
+          "topic": "Inquérito policial militar."
+        },
+        {
+          "id": "pmal-soldado-2027:processo-penal-militar:b03",
+          "order": 3,
+          "topic": "Ação penal militar e composição dos Conselhos Permanente e Especial de Justiça."
+        },
+        {
+          "id": "pmal-soldado-2027:processo-penal-militar:b04",
+          "order": 4,
+          "topic": "Prisão em flagrante, prisão preventiva, menagem, liberdade provisória e aplicação provisória de medidas de segurança."
+        },
+        {
+          "id": "pmal-soldado-2027:processo-penal-militar:b05",
+          "order": 5,
+          "topic": "Processos especiais: deserção e insubmissão."
+        }
+      ]
+    },
+    {
+      "id": "pmal-soldado-2027:direitos-humanos",
+      "name": "Noções de Direitos Humanos",
+      "weeklyQuestionTarget": 30,
+      "blocks": [
+        {
+          "id": "pmal-soldado-2027:direitos-humanos:b01",
+          "order": 1,
+          "topic": "Conceito, evolução e abrangência dos direitos humanos."
+        },
+        {
+          "id": "pmal-soldado-2027:direitos-humanos:b02",
+          "order": 2,
+          "topic": "Sistemas de proteção dos direitos humanos (global e interamericano)."
+        },
+        {
+          "id": "pmal-soldado-2027:direitos-humanos:b03",
+          "order": 3,
+          "topic": "Convenção Americana sobre Direitos Humanos (Pacto de São José da Costa Rica, Decreto 678/1992)."
+        }
+      ]
+    }
+  ],
+  "weeks": [
+    {
+      "id": "pmal-soldado-2027:m01",
+      "number": 1,
+      "startDate": "2026-12-13",
+      "endDate": "2026-12-19",
+      "questionTarget": 1050,
+      "tasks": [
+        {
+          "id": "pmal-soldado-2027:m01:portugues",
+          "disciplineId": "pmal-soldado-2027:portugues",
+          "blockId": "pmal-soldado-2027:portugues:b01",
+          "cycle": 1,
+          "questionTarget": 200,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:matematica",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b01",
+          "cycle": 1,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:matematica:b02",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b02",
+          "cycle": 1,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:matematica:b03",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b03",
+          "cycle": 1,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:matematica:b04",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b04",
+          "cycle": 1,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:matematica:b05",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b05",
+          "cycle": 1,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:informatica",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b01",
+          "cycle": 1,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:informatica:b02",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b02",
+          "cycle": 1,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:informatica:b03",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b03",
+          "cycle": 1,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:informatica:b04",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b04",
+          "cycle": 1,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:informatica:b05",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b05",
+          "cycle": 1,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:alagoas",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b01",
+          "cycle": 1,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:alagoas:b02",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b02",
+          "cycle": 1,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:alagoas:b03",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b03",
+          "cycle": 1,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:alagoas:b04",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b04",
+          "cycle": 1,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:alagoas:b05",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b05",
+          "cycle": 1,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b01",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b02",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b02",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b06",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b06",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b07",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b07",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b03",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b03",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b08",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b08",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b09",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b09",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b10",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b10",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b04",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b04",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b11",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b11",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b12",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b12",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b13",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b13",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b05",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b05",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b14",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b14",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b15",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b15",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b16",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b16",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b17",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b17",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:legislacao-pmal:b18",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b18",
+          "cycle": 1,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:administrativo",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b01",
+          "cycle": 1,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:administrativo:b02",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b02",
+          "cycle": 1,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:administrativo:b03",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b03",
+          "cycle": 1,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:administrativo:b04",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b04",
+          "cycle": 1,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:administrativo:b06",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b06",
+          "cycle": 1,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:administrativo:b05",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b05",
+          "cycle": 1,
+          "questionTarget": 5,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:constitucional",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b01",
+          "cycle": 1,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:constitucional:b02",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b02",
+          "cycle": 1,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:constitucional:b03",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b03",
+          "cycle": 1,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:constitucional:b04",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b04",
+          "cycle": 1,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:processo-penal",
+          "disciplineId": "pmal-soldado-2027:processo-penal",
+          "blockId": "pmal-soldado-2027:processo-penal:b01",
+          "cycle": 1,
+          "questionTarget": 15,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:processo-penal:b02",
+          "disciplineId": "pmal-soldado-2027:processo-penal",
+          "blockId": "pmal-soldado-2027:processo-penal:b02",
+          "cycle": 1,
+          "questionTarget": 15,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:penal-militar",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b01",
+          "cycle": 1,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:penal-militar:b02",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b02",
+          "cycle": 1,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:penal-militar:b03",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b03",
+          "cycle": 1,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:penal-militar:b04",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b04",
+          "cycle": 1,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:penal-militar:b05",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b05",
+          "cycle": 1,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:processo-penal-militar",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b01",
+          "cycle": 1,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:processo-penal-militar:b02",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b02",
+          "cycle": 1,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:processo-penal-militar:b03",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b03",
+          "cycle": 1,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:processo-penal-militar:b04",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b04",
+          "cycle": 1,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:processo-penal-militar:b05",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b05",
+          "cycle": 1,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:direitos-humanos",
+          "disciplineId": "pmal-soldado-2027:direitos-humanos",
+          "blockId": "pmal-soldado-2027:direitos-humanos:b01",
+          "cycle": 1,
+          "questionTarget": 10,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:direitos-humanos:b02",
+          "disciplineId": "pmal-soldado-2027:direitos-humanos",
+          "blockId": "pmal-soldado-2027:direitos-humanos:b02",
+          "cycle": 1,
+          "questionTarget": 10,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m01:direitos-humanos:b03",
+          "disciplineId": "pmal-soldado-2027:direitos-humanos",
+          "blockId": "pmal-soldado-2027:direitos-humanos:b03",
+          "cycle": 1,
+          "questionTarget": 10,
+          "questionLinks": []
+        }
+      ],
+      "essay": {
+        "id": "pmal-soldado-2027:m01:redacao",
+        "topic": "Violência contra a mulher e o papel da polícia"
+      }
+    },
+    {
+      "id": "pmal-soldado-2027:m02",
+      "number": 2,
+      "startDate": "2026-12-20",
+      "endDate": "2026-12-26",
+      "questionTarget": 1050,
+      "tasks": [
+        {
+          "id": "pmal-soldado-2027:m02:portugues",
+          "disciplineId": "pmal-soldado-2027:portugues",
+          "blockId": "pmal-soldado-2027:portugues:b01",
+          "cycle": 2,
+          "questionTarget": 200,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:matematica:b01",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b01",
+          "cycle": 2,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:matematica",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b02",
+          "cycle": 2,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:matematica:b03",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b03",
+          "cycle": 2,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:matematica:b04",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b04",
+          "cycle": 2,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:matematica:b05",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b05",
+          "cycle": 2,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:informatica:b01",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b01",
+          "cycle": 2,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:informatica",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b02",
+          "cycle": 2,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:informatica:b03",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b03",
+          "cycle": 2,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:informatica:b04",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b04",
+          "cycle": 2,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:informatica:b05",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b05",
+          "cycle": 2,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:alagoas:b01",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b01",
+          "cycle": 2,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:alagoas",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b02",
+          "cycle": 2,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:alagoas:b03",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b03",
+          "cycle": 2,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:alagoas:b04",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b04",
+          "cycle": 2,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:alagoas:b05",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b05",
+          "cycle": 2,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b01",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b01",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b02",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b06",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b06",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b07",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b07",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b03",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b03",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b08",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b08",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b09",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b09",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b10",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b10",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b04",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b04",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b11",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b11",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b12",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b12",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b13",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b13",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b05",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b05",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b14",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b14",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b15",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b15",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b16",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b16",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b17",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b17",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:legislacao-pmal:b18",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b18",
+          "cycle": 2,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:administrativo:b01",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b01",
+          "cycle": 2,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:administrativo",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b02",
+          "cycle": 2,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:administrativo:b03",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b03",
+          "cycle": 2,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:administrativo:b04",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b04",
+          "cycle": 2,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:administrativo:b06",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b06",
+          "cycle": 2,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:administrativo:b05",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b05",
+          "cycle": 2,
+          "questionTarget": 5,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:constitucional:b01",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b01",
+          "cycle": 2,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:constitucional",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b02",
+          "cycle": 2,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:constitucional:b03",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b03",
+          "cycle": 2,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:constitucional:b04",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b04",
+          "cycle": 2,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:processo-penal:b01",
+          "disciplineId": "pmal-soldado-2027:processo-penal",
+          "blockId": "pmal-soldado-2027:processo-penal:b01",
+          "cycle": 2,
+          "questionTarget": 15,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:processo-penal",
+          "disciplineId": "pmal-soldado-2027:processo-penal",
+          "blockId": "pmal-soldado-2027:processo-penal:b02",
+          "cycle": 2,
+          "questionTarget": 15,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:penal-militar:b01",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b01",
+          "cycle": 2,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:penal-militar",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b02",
+          "cycle": 2,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:penal-militar:b03",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b03",
+          "cycle": 2,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:penal-militar:b04",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b04",
+          "cycle": 2,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:penal-militar:b05",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b05",
+          "cycle": 2,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:processo-penal-militar:b01",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b01",
+          "cycle": 2,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:processo-penal-militar",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b02",
+          "cycle": 2,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:processo-penal-militar:b03",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b03",
+          "cycle": 2,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:processo-penal-militar:b04",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b04",
+          "cycle": 2,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:processo-penal-militar:b05",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b05",
+          "cycle": 2,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:direitos-humanos:b01",
+          "disciplineId": "pmal-soldado-2027:direitos-humanos",
+          "blockId": "pmal-soldado-2027:direitos-humanos:b01",
+          "cycle": 2,
+          "questionTarget": 10,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:direitos-humanos",
+          "disciplineId": "pmal-soldado-2027:direitos-humanos",
+          "blockId": "pmal-soldado-2027:direitos-humanos:b02",
+          "cycle": 2,
+          "questionTarget": 10,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m02:direitos-humanos:b03",
+          "disciplineId": "pmal-soldado-2027:direitos-humanos",
+          "blockId": "pmal-soldado-2027:direitos-humanos:b03",
+          "cycle": 2,
+          "questionTarget": 10,
+          "questionLinks": []
+        }
+      ],
+      "essay": {
+        "id": "pmal-soldado-2027:m02:redacao",
+        "topic": "Segurança pública e uso de tecnologia (câmeras corporais e monitoramento)"
+      }
+    },
+    {
+      "id": "pmal-soldado-2027:m03",
+      "number": 3,
+      "startDate": "2026-12-27",
+      "endDate": "2027-01-02",
+      "questionTarget": 1050,
+      "tasks": [
+        {
+          "id": "pmal-soldado-2027:m03:portugues",
+          "disciplineId": "pmal-soldado-2027:portugues",
+          "blockId": "pmal-soldado-2027:portugues:b01",
+          "cycle": 3,
+          "questionTarget": 200,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:matematica:b01",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b01",
+          "cycle": 3,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:matematica:b02",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b02",
+          "cycle": 3,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:matematica",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b03",
+          "cycle": 3,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:matematica:b04",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b04",
+          "cycle": 3,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:matematica:b05",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b05",
+          "cycle": 3,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:informatica:b01",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b01",
+          "cycle": 3,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:informatica:b02",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b02",
+          "cycle": 3,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:informatica",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b03",
+          "cycle": 3,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:informatica:b04",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b04",
+          "cycle": 3,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:informatica:b05",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b05",
+          "cycle": 3,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:alagoas:b01",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b01",
+          "cycle": 3,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:alagoas:b02",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b02",
+          "cycle": 3,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:alagoas",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b03",
+          "cycle": 3,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:alagoas:b04",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b04",
+          "cycle": 3,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:alagoas:b05",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b05",
+          "cycle": 3,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b01",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b01",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b02",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b02",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b06",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b06",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b07",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b07",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b03",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b08",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b08",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b09",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b09",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b10",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b10",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b04",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b04",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b11",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b11",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b12",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b12",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b13",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b13",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b05",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b05",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b14",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b14",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b15",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b15",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b16",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b16",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b17",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b17",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:legislacao-pmal:b18",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b18",
+          "cycle": 3,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:administrativo:b01",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b01",
+          "cycle": 3,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:administrativo:b02",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b02",
+          "cycle": 3,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:administrativo",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b03",
+          "cycle": 3,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:administrativo:b04",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b04",
+          "cycle": 3,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:administrativo:b06",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b06",
+          "cycle": 3,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:administrativo:b05",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b05",
+          "cycle": 3,
+          "questionTarget": 5,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:constitucional:b01",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b01",
+          "cycle": 3,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:constitucional:b02",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b02",
+          "cycle": 3,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:constitucional",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b03",
+          "cycle": 3,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:constitucional:b04",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b04",
+          "cycle": 3,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:processo-penal",
+          "disciplineId": "pmal-soldado-2027:processo-penal",
+          "blockId": "pmal-soldado-2027:processo-penal:b01",
+          "cycle": 3,
+          "questionTarget": 15,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:processo-penal:b02",
+          "disciplineId": "pmal-soldado-2027:processo-penal",
+          "blockId": "pmal-soldado-2027:processo-penal:b02",
+          "cycle": 3,
+          "questionTarget": 15,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:penal-militar:b01",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b01",
+          "cycle": 3,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:penal-militar:b02",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b02",
+          "cycle": 3,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:penal-militar",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b03",
+          "cycle": 3,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:penal-militar:b04",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b04",
+          "cycle": 3,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:penal-militar:b05",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b05",
+          "cycle": 3,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:processo-penal-militar:b01",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b01",
+          "cycle": 3,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:processo-penal-militar:b02",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b02",
+          "cycle": 3,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:processo-penal-militar",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b03",
+          "cycle": 3,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:processo-penal-militar:b04",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b04",
+          "cycle": 3,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:processo-penal-militar:b05",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b05",
+          "cycle": 3,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:direitos-humanos:b01",
+          "disciplineId": "pmal-soldado-2027:direitos-humanos",
+          "blockId": "pmal-soldado-2027:direitos-humanos:b01",
+          "cycle": 3,
+          "questionTarget": 10,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:direitos-humanos:b02",
+          "disciplineId": "pmal-soldado-2027:direitos-humanos",
+          "blockId": "pmal-soldado-2027:direitos-humanos:b02",
+          "cycle": 3,
+          "questionTarget": 10,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m03:direitos-humanos",
+          "disciplineId": "pmal-soldado-2027:direitos-humanos",
+          "blockId": "pmal-soldado-2027:direitos-humanos:b03",
+          "cycle": 3,
+          "questionTarget": 10,
+          "questionLinks": []
+        }
+      ],
+      "essay": {
+        "id": "pmal-soldado-2027:m03:redacao",
+        "topic": "Crime organizado e facções no Nordeste"
+      }
+    },
+    {
+      "id": "pmal-soldado-2027:m04",
+      "number": 4,
+      "startDate": "2027-01-03",
+      "endDate": "2027-01-09",
+      "questionTarget": 1050,
+      "tasks": [
+        {
+          "id": "pmal-soldado-2027:m04:portugues",
+          "disciplineId": "pmal-soldado-2027:portugues",
+          "blockId": "pmal-soldado-2027:portugues:b01",
+          "cycle": 4,
+          "questionTarget": 200,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:matematica:b01",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b01",
+          "cycle": 4,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:matematica:b02",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b02",
+          "cycle": 4,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:matematica:b03",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b03",
+          "cycle": 4,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:matematica",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b04",
+          "cycle": 4,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:matematica:b05",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b05",
+          "cycle": 4,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:informatica:b01",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b01",
+          "cycle": 4,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:informatica:b02",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b02",
+          "cycle": 4,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:informatica:b03",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b03",
+          "cycle": 4,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:informatica",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b04",
+          "cycle": 4,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:informatica:b05",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b05",
+          "cycle": 4,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:alagoas:b01",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b01",
+          "cycle": 4,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:alagoas:b02",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b02",
+          "cycle": 4,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:alagoas:b03",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b03",
+          "cycle": 4,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:alagoas",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b04",
+          "cycle": 4,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:alagoas:b05",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b05",
+          "cycle": 4,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b01",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b01",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b02",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b02",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b06",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b06",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b07",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b07",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b03",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b03",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b08",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b08",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b09",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b09",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b10",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b10",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b04",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b11",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b11",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b12",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b12",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b13",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b13",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b05",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b05",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b14",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b14",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b15",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b15",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b16",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b16",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b17",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b17",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:legislacao-pmal:b18",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b18",
+          "cycle": 4,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:administrativo:b01",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b01",
+          "cycle": 4,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:administrativo:b02",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b02",
+          "cycle": 4,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:administrativo:b03",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b03",
+          "cycle": 4,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:administrativo",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b04",
+          "cycle": 4,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:administrativo:b06",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b06",
+          "cycle": 4,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:administrativo:b05",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b05",
+          "cycle": 4,
+          "questionTarget": 5,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:constitucional:b01",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b01",
+          "cycle": 4,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:constitucional:b02",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b02",
+          "cycle": 4,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:constitucional:b03",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b03",
+          "cycle": 4,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:constitucional",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b04",
+          "cycle": 4,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:processo-penal:b01",
+          "disciplineId": "pmal-soldado-2027:processo-penal",
+          "blockId": "pmal-soldado-2027:processo-penal:b01",
+          "cycle": 4,
+          "questionTarget": 15,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:processo-penal",
+          "disciplineId": "pmal-soldado-2027:processo-penal",
+          "blockId": "pmal-soldado-2027:processo-penal:b02",
+          "cycle": 4,
+          "questionTarget": 15,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:penal-militar:b01",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b01",
+          "cycle": 4,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:penal-militar:b02",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b02",
+          "cycle": 4,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:penal-militar:b03",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b03",
+          "cycle": 4,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:penal-militar",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b04",
+          "cycle": 4,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:penal-militar:b05",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b05",
+          "cycle": 4,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:processo-penal-militar:b01",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b01",
+          "cycle": 4,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:processo-penal-militar:b02",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b02",
+          "cycle": 4,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:processo-penal-militar:b03",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b03",
+          "cycle": 4,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:processo-penal-militar",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b04",
+          "cycle": 4,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:processo-penal-militar:b05",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b05",
+          "cycle": 4,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:direitos-humanos",
+          "disciplineId": "pmal-soldado-2027:direitos-humanos",
+          "blockId": "pmal-soldado-2027:direitos-humanos:b01",
+          "cycle": 4,
+          "questionTarget": 10,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:direitos-humanos:b02",
+          "disciplineId": "pmal-soldado-2027:direitos-humanos",
+          "blockId": "pmal-soldado-2027:direitos-humanos:b02",
+          "cycle": 4,
+          "questionTarget": 10,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m04:direitos-humanos:b03",
+          "disciplineId": "pmal-soldado-2027:direitos-humanos",
+          "blockId": "pmal-soldado-2027:direitos-humanos:b03",
+          "cycle": 4,
+          "questionTarget": 10,
+          "questionLinks": []
+        }
+      ],
+      "essay": {
+        "id": "pmal-soldado-2027:m04:redacao",
+        "topic": "Saúde mental dos profissionais de segurança pública"
+      }
+    },
+    {
+      "id": "pmal-soldado-2027:m05",
+      "number": 5,
+      "startDate": "2027-01-10",
+      "endDate": "2027-01-16",
+      "questionTarget": 1050,
+      "tasks": [
+        {
+          "id": "pmal-soldado-2027:m05:portugues",
+          "disciplineId": "pmal-soldado-2027:portugues",
+          "blockId": "pmal-soldado-2027:portugues:b01",
+          "cycle": 5,
+          "questionTarget": 200,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:matematica:b01",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b01",
+          "cycle": 5,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:matematica:b02",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b02",
+          "cycle": 5,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:matematica:b03",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b03",
+          "cycle": 5,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:matematica:b04",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b04",
+          "cycle": 5,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:matematica",
+          "disciplineId": "pmal-soldado-2027:matematica",
+          "blockId": "pmal-soldado-2027:matematica:b05",
+          "cycle": 5,
+          "questionTarget": 26,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:informatica:b01",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b01",
+          "cycle": 5,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:informatica:b02",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b02",
+          "cycle": 5,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:informatica:b03",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b03",
+          "cycle": 5,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:informatica:b04",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b04",
+          "cycle": 5,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:informatica",
+          "disciplineId": "pmal-soldado-2027:informatica",
+          "blockId": "pmal-soldado-2027:informatica:b05",
+          "cycle": 5,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:alagoas:b01",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b01",
+          "cycle": 5,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:alagoas:b02",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b02",
+          "cycle": 5,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:alagoas:b03",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b03",
+          "cycle": 5,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:alagoas:b04",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b04",
+          "cycle": 5,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:alagoas",
+          "disciplineId": "pmal-soldado-2027:alagoas",
+          "blockId": "pmal-soldado-2027:alagoas:b05",
+          "cycle": 5,
+          "questionTarget": 14,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b01",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b01",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b02",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b02",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b06",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b06",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b07",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b07",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b03",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b03",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b08",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b08",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b09",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b09",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b10",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b10",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b04",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b04",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b11",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b11",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b12",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b12",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b13",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b13",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b05",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b14",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b14",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b15",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b15",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b16",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b16",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b17",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b17",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:legislacao-pmal:b18",
+          "disciplineId": "pmal-soldado-2027:legislacao-pmal",
+          "blockId": "pmal-soldado-2027:legislacao-pmal:b18",
+          "cycle": 5,
+          "questionTarget": 12,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:administrativo:b01",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b01",
+          "cycle": 5,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:administrativo:b02",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b02",
+          "cycle": 5,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:administrativo:b03",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b03",
+          "cycle": 5,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:administrativo:b04",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b04",
+          "cycle": 5,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:administrativo",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b06",
+          "cycle": 5,
+          "questionTarget": 7,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:administrativo-controle",
+          "disciplineId": "pmal-soldado-2027:administrativo",
+          "blockId": "pmal-soldado-2027:administrativo:b05",
+          "cycle": 5,
+          "questionTarget": 5,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:constitucional",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b01",
+          "cycle": 5,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:constitucional:b02",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b02",
+          "cycle": 5,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:constitucional:b03",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b03",
+          "cycle": 5,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:constitucional:b04",
+          "disciplineId": "pmal-soldado-2027:constitucional",
+          "blockId": "pmal-soldado-2027:constitucional:b04",
+          "cycle": 5,
+          "questionTarget": 11,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:processo-penal",
+          "disciplineId": "pmal-soldado-2027:processo-penal",
+          "blockId": "pmal-soldado-2027:processo-penal:b01",
+          "cycle": 5,
+          "questionTarget": 15,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:processo-penal:b02",
+          "disciplineId": "pmal-soldado-2027:processo-penal",
+          "blockId": "pmal-soldado-2027:processo-penal:b02",
+          "cycle": 5,
+          "questionTarget": 15,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:penal-militar:b01",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b01",
+          "cycle": 5,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:penal-militar:b02",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b02",
+          "cycle": 5,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:penal-militar:b03",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b03",
+          "cycle": 5,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:penal-militar:b04",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b04",
+          "cycle": 5,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:penal-militar",
+          "disciplineId": "pmal-soldado-2027:penal-militar",
+          "blockId": "pmal-soldado-2027:penal-militar:b05",
+          "cycle": 5,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:processo-penal-militar:b01",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b01",
+          "cycle": 5,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:processo-penal-militar:b02",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b02",
+          "cycle": 5,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:processo-penal-militar:b03",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b03",
+          "cycle": 5,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:processo-penal-militar:b04",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b04",
+          "cycle": 5,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:processo-penal-militar",
+          "disciplineId": "pmal-soldado-2027:processo-penal-militar",
+          "blockId": "pmal-soldado-2027:processo-penal-militar:b05",
+          "cycle": 5,
+          "questionTarget": 22,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:direitos-humanos:b01",
+          "disciplineId": "pmal-soldado-2027:direitos-humanos",
+          "blockId": "pmal-soldado-2027:direitos-humanos:b01",
+          "cycle": 5,
+          "questionTarget": 10,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:direitos-humanos",
+          "disciplineId": "pmal-soldado-2027:direitos-humanos",
+          "blockId": "pmal-soldado-2027:direitos-humanos:b02",
+          "cycle": 5,
+          "questionTarget": 10,
+          "questionLinks": []
+        },
+        {
+          "id": "pmal-soldado-2027:m05:direitos-humanos:b03",
+          "disciplineId": "pmal-soldado-2027:direitos-humanos",
+          "blockId": "pmal-soldado-2027:direitos-humanos:b03",
+          "cycle": 5,
+          "questionTarget": 10,
+          "questionLinks": []
+        }
+      ],
+      "essay": {
+        "id": "pmal-soldado-2027:m05:redacao",
+        "topic": "Golpes digitais e crimes cibernéticos"
+      }
+    }
+  ]
+}

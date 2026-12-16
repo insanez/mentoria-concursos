@@ -1,0 +1,125 @@
+# CLAUDE.md — Mentoria Concursos
+
+Sistema web minimalista para preparação de alunos para concursos públicos, com painel do **Mentor** e painel do **Aluno**, edital verticalizado compartilhável, metas sequenciais (fila ordenada), registro rápido de questões e modo visual configurável com sistema de ranks (*Solo Leveling* E → S).
+
+## Stack & Ferramentas
+
+- **Frontend:** React 19 + Vite 8 + TypeScript + Tailwind CSS v4 + shadcn/ui (Radix UI) + Recharts + Lucide icons
+- **Backend:** um Cloudflare Worker (`worker/`) que serve o build do Vite (Static Assets, SPA) e a API em `/api/*`
+- **Banco:** Cloudflare D1 (SQLite), migrations em `migrations/` aplicadas com `wrangler d1 migrations apply`
+- **IA:** Workers AI (binding `AI`, modelo em `vars.AI_MODEL` do `wrangler.jsonc`)
+- **Testes & Lint:** Vitest + Testing Library + jsdom (API do Worker testada sobre `node:sqlite`), `oxlint`
+
+## Comandos Principais
+
+- `npm run dev` — Só o front-end, com o modo de teste local (`LocalDevMentoriaApi`, localStorage)
+- `npm run cf:dev` — Build + `wrangler dev` (Worker + D1 local). Antes: `npm run db:migrate:local` e `npm run user:create -- --local mentor ...`
+- `npm test` — Todos os testes (`vitest run`)
+- `npm run build` — Checa tipos (app, `vite.config.ts` e `worker/` via `tsconfig.worker.json`) e gera `dist/`
+- `npm run lint` — `oxlint`
+- `npm run cf:deploy` — Build + `wrangler deploy`
+- `npm run db:migrate:remote` — Aplica migrations novas no D1 de produção
+- `npm run user:create -- --local|--remote mentor|student email "Nome" "senha"` — Cria usuário ou redefine senha
+
+## Fonte única e sincronização (GitHub)
+
+- A fonte única do código é o repositório **público** `insanez/mentoria-concursos` (nunca coloque nele dados de alunos, e-mails, senhas ou chaves), branch `main`. `D:\mentoria` é um clone dele. Cópias antigas (OneDrive, zips) não devem ser usadas nem publicadas.
+- Antes de mexer: `git pull --ff-only`. Ao terminar: `npm test`, `npm run build`, commit e `git push`. Se o push for recusado, puxe e junte as mudanças; nunca use `--force` na `main`.
+- Com o Workers Builds conectado, todo push na `main` publica o site. Por isso o ok do Pedro para publicar vale para o push na `main`; trabalho sem ok fica em outro branch.
+- O Workers Builds não aplica migrations: com ok do Pedro, rode `npm run db:migrate:remote` antes do push na `main`.
+
+## Regras e Convenções Importantes
+
+- **Cloudflare:** o projeto tem `wrangler.jsonc`, então use `wrangler` (via `npx`) para tudo que envolve o Worker e o D1.
+- **TypeScript:** `verbatimModuleSyntax: true` e `erasableSyntaxOnly: true` — use sempre `import type` para tipos e não use `enum` nem parameter properties em construtores.
+- **Idioma e UI:** Interface em português (Brasil), compacta, responsiva (desktop + mobile bottom bar), com tema claro e escuro (`src/lib/theme.tsx`).
+- **Sem segredos:** o Worker só usa bindings (D1, AI, Rate Limiting). Nunca adicione chaves com prefixo `VITE_`.
+- **Autorização mora no Worker** (`worker/service.ts`), já que o D1 não tem RLS:
+  - Mentor gerencia tudo. Aluno só lê o próprio perfil, plano, progresso, metas, registros e o edital do concurso vinculado.
+  - Aluno só altera `is_completed`, `completed_at`, `theory_marked_studied` e `student_notes` das próprias metas, e cria/edita/apaga só os próprios registros.
+  - Toda operação nova precisa entrar em `RPC_METHODS` e checar papel/dono antes de gravar. Escreva teste em `worker/app.test.ts`.
+- **Segurança da API:** escritas exigem `Content-Type: application/json` e Origin do próprio site (anti-CSRF); sessão em cookie HttpOnly/SameSite=Lax; senha com PBKDF2-SHA256 (100.000 iterações, limite do Workers).
+- **Contas:** o mentor é criado na tela de primeiro acesso (`/api/auth/setup`, só o e-mail de `BOOTSTRAP_MENTOR_EMAIL`, só sem mentor) ou por `scripts/create-user.mjs`. Alunos entram por convite (`worker/invites.ts`, rota do app `/convite/<token>`): link de uso único, 7 dias, só o hash do token no banco. Senha mínima: 8 para mentor, 4 para aluno (`STUDENT_MIN_PASSWORD`).
+- **Operações em lote usam `db.batch`** (transação única no D1): cadastro de aluno (usuário + plano), importação de edital (não duplica disciplinas/assuntos/subtópicos) e reordenação de metas. Mantenha `LocalDevMentoriaApi` com o mesmo comportamento.
+- **Banco SQLite:** booleanos são 0/1 e listas (`links`) são JSON em texto; converta nos mappers de `worker/service.ts`. O progresso do edital é atualizado por triggers em `migrations/0001_schema.sql`. Nunca edite uma migration já aplicada; crie uma com o próximo número.
+- **Cálculos de domínio (`src/lib/domain.ts`):**
+  - Aproveitamento geral é sempre ponderado (`total_acertos / total_questoes`), nunca média simples de percentuais.
+  - Questões são agregadas por `topic_id` a partir de `study_logs` sem duplicidade entre tópicos, subtópicos e disciplinas.
+  - Resolver questões move tópico `nao_iniciado` → `em_andamento`, sem marcar teoria como `estudado` automaticamente (exige ação explícita).
+  - Planejamento é **sequencial por fila de metas** (`sort_order`), sem calendário semanal.
+
+## Autenticação & Modo Local vs Produção
+
+- **Produção e `cf:dev`:** `CloudflareMentoriaApi` (`src/lib/api.ts`) chama `/api/auth/*`, `/api/rpc` e `/api/parse-syllabus`.
+- **`npm run dev` (Vite puro):** `LocalDevMentoriaApi` (`src/lib/local-dev-api.ts`) com localStorage — mentor `admin`/`admin`, aluno `aluno`/`aluno`, editais PCPE/PCAL e 8 metas de exemplo. `VITE_API_MODE=cloudflare` força a API real. O adaptador local é excluído do build de produção.
+
+## Planos semanais
+
+- `worker/plans.ts`: importação idempotente por IDs estáveis do JSON (insere o que falta e atualiza o que mudou, nunca apaga), `PlanService` e `PLAN_RPC_METHODS` (passam por `/api/rpc`). Disciplina nova no modelo vai para os planos ativos que ainda não a têm (blocos + tarefas das metas não encerradas); planos do histórico e disciplinas já existentes nos planos não mudam.
+- Edital = assuntos do plano: `syncEditalStatements` (roda em toda importação e em `migrations/0017_edital_from_plans.sql`) cria no concurso do modelo (`TEMPLATE_EXAM_IDS`) a disciplina `edital:<disciplina>` e o assunto `edital:<bloco>`. Só insere, nunca renomeia nem apaga. A 0017 também tirou do PCPE a lista resumida antiga (0002), menos os itens com dado de aluno.
+- O aluno só vê o que o mentor liberou e já tem caderno (`studentView` em `worker/plans.ts`): tarefa-base liberada sem caderno não chega ao aluno (salvo se ele já lançou sessão nela) e o Worker recusa sessão nela; os blocos do plano (histórico) vêm filtrados pelas tarefas visíveis; no edital, os assuntos `edital:*` só aparecem para o aluno quando a tarefa do bloco está visível (`studentEditalTopicIds`). Revisões e complementos não exigem caderno. Na tela do mentor a tarefa aparece como "Sem caderno".
+- O modelo `pcpe-agente-2027` serve Agente e Escrivão: Contabilidade só cai para Agente e "Arquivologia (Escrivão)" só para Escrivão (meta semanal 1.140 = 1.050 + 90).
+- `pmal-soldado-2027` (Cebraspe, prova 17/01/2027): 5 metas, 11 disciplinas. Português é um bloco único com todo o edital, repetido nas 5 metas (pedido do Pedro; `migrations/0021_pmal_portugues_unico.sql`). Questões por semana de cada disciplina ajustadas em `migrations/0022_pmal_questoes.sql`. Administrativo tem 6 blocos (Licitações à parte, b06, antes de Controle, b05; `migrations/0023_pmal_licitacoes.sql`). Legislação tem 18 blocos, um por lei (`migrations/0024_pmal_leis.sql`; b01 a b05 foram reaproveitados, então a ordem é a de `order`, não a do id). Cada meta tem o edital inteiro: uma tarefa para cada um dos 59 blocos, `cycle` = número da meta e questões = ceil(meta semanal / nº de blocos), com o resto no último. O padrão do diálogo "Questões por bloco" vem da maior tarefa do modelo na matéria, para salvar sem mudar nada manter essa divisão. `migrations/0020_pmal_exam.sql` só age se o modelo já estiver importado; o normal é "Importar modelos" criar o concurso e o edital.
+- Botão "Edital inteiro em cada meta" no diálogo "Questões por bloco": blocos/semana = nº de assuntos da matéria, dividindo o total da semana (serve para plano já atribuído, em qualquer modelo).
+- Aviso de flashcards (`revisitedTaskIds` em `plan-calc.ts`): em bloco que já tem sessão em outra tarefa anterior, a linha mostra "Flashcards antes" e o pop-up lembra de estudar os cards do assunto, com atalho para o aluno. É automático e não altera `instructions`; some quando a tarefa conclui.
+- `src/lib/plan-calc.ts`: cálculos puros (progresso = Σ min(feitas, meta) / Σ meta, conclusão, sugestão de extras, cobertura). Usado no navegador e nos testes.
+- `src/components/plans/`: telas do mentor e do aluno.
+- Tarefa conclui quando as sessões atingem a meta de questões (`isTaskComplete`): registrar já vale como corrigido, não existe confirmação. A data de conclusão vem das sessões (`TaskStats.completedOn`). As colunas `correction_confirmed`, `completed_at` e `completed_on` de `plan_tasks` ficaram no banco sem uso. Nunca gerar revisões automáticas. Cada sessão conta uma vez.
+- Cartão do topo do aluno (`student/rank-card.tsx`) e rank no seletor do mentor: `fetchAllData` traz `planStudy` (`planStudy()` em `worker/plans.ts`: sessões de todos os planos do aluno + blocos-base visíveis e concluídos do plano ativo) e `rankInput` (`src/lib/rank.ts`) soma isso aos registros avulsos. O aluno recarrega esses dados a cada registro (`plans-page.tsx`).
+- Mentor: a aba "Acompanhar aluno" (`src/components/mentor/mentor-student-page.tsx`) mostra a ficha do aluno ativo (faixa "Visão do mentor", números rápidos, Trocar plano) com Plano semanal, Flashcards e Desempenho em abas. Modelos ficam em "Modelos de plano" (`plans/templates-page.tsx`).
+- Fila móvel (`queuedTaskIds`/`queuedInPlan` em `plan-calc.ts`): o aluno vê no máximo `plan_assignments.open_blocks` blocos-base não concluídos por meta (padrão 3, 0 = sem limite; `migrations/0010_plan_open_blocks.sql`). Os da fila chegam com `locked: true`, sem cadernos nem instruções, e o Worker recusa sessão neles. Bloco já iniciado continua aberto. O mentor muda o número no quadro "Metas do aluno" (RPC `setPlanOpenBlocks`).
+- Meta seguinte (`studentVisibleWeeks`): abre quando o mentor liberou e o aluno concluiu o que enxerga da anterior (`studentSeesTask`); bloco liberado sem caderno não segura. `plan_weeks.opened_at` (`migrations/0019_week_opened_at.sql`) guarda a primeira vez que o aluno viu a meta (gravado no `getPlan` dele); meta já aberta não some se a anterior ganhar bloco depois. Meta sem nenhum bloco visível não abre a seguinte.
+- Intercalação (`interleaveTasks` + `runsOf`): `plan_discipline_settings.run_blocks` = blocos seguidos da matéria (NULL = padrão 2, 0 = automático ~60 questões; `migrations/0011_plan_run_blocks.sql`), ajustado no diálogo "Questões por bloco". O modo de mistura é por aluno: `plan_assignments.mix_mode` (balanced = mais blocos restantes primeiro, padrão; rotation; shuffle e weekly_shuffle = sorteio determinístico com `mix_seed`; performance = pior acerto antes da meta primeiro; `migrations/0013_plan_mix_mode.sql`, RPC `setPlanMix`). Sempre passe `mixOf(detail)` (ou `mixOf({ assignment, disciplines, ...raw })` no worker) onde a ordem importa (lista da meta e fila), para mentor e aluno verem a mesma ordem.
+- Ordem manual: o mentor arrasta os blocos ("Ordem do aluno"); grava `plan_tasks.manual_order` (`migrations/0012_plan_manual_order.sql`, RPC `reorderWeekTasks`, lista vazia = automático). Reorganizar questões por bloco limpa a ordem manual das metas refeitas.
+- "Progresso e liberações" (`src/components/mentor/release-backlog-card.tsx`, na Visão geral do mentor): RPC `releaseBacklog` (só mentor) usa `releaseBacklog()` de `plan-calc.ts` para listar, por aluno com plano ativo, a meta atual e as 2 seguintes com meta não liberada, blocos ocultos, blocos liberados sem caderno e o progresso do que o aluno vê (blocos concluídos e Σ min(feitas, meta) das questões, por meta e por bloco), e marca "Sem tarefa aberta" quando o aluno não tem bloco visível por fazer.
+- Tarefas da meta aparecem em linha única; o clique abre o pop-up com tudo. No pop-up do mentor, as ações dele ficam separadas e "Lançar sessão pelo aluno" grava `plan_sessions.logged_by_mentor = 1` (`migrations/0009_session_logged_by_mentor.sql`).
+
+## Sininho do mentor (avisos)
+
+- `migrations/0018_mentor_notifications.sql`: tabela `mentor_notifications` (`task_done` com `task_kind` base/review/extra, ou `week_done`), `UNIQUE (kind, ref_id)` para não repetir aviso quando o aluno apaga e registra de novo.
+- Gravado em `PlanService.createPlanSession` (`notifyCompletion`) quando a sessão do próprio aluno faz a tarefa atingir a meta de questões; sessão lançada pelo mentor não gera aviso. A meta avisa quando todas as tarefas-base dela estão concluídas (`summarizeWeek().allBaseComplete`).
+- `worker/notifications.ts`: `NotificationService` e `NOTIFICATION_RPC_METHODS` (`listNotifications`, `markNotificationsRead`), só mentor.
+- Tela: `src/components/mentor/notification-bell.tsx` no cabeçalho do `AppShell` (consulta a cada 60 s e ao voltar para a aba; abrir a lista marca tudo como lido; clicar abre "Acompanhar aluno" com o aluno do aviso). Textos em `src/lib/notification-text.ts`. Não funciona no `npm run dev` (sem Worker).
+
+## Flashcards (estilo Anki)
+
+- `migrations/0008_flashcards.sql`: tabelas `flashcards` e `flashcard_reviews`.
+- Estatísticas: `src/lib/flashcard-stats.ts` (`computeFlashcardStats`, função pura) via RPC `flashcardStats(studentId?)`; tela em `src/components/flashcards/flashcard-stats-view.tsx` (aba Estatísticas). Acerto = `correct` (C/E e múltipla) ou avaliação > Errei (aberta); maduro = intervalo ≥ 21 dias.
+- `worker/flashcards.ts`: `FlashcardService` e `FLASHCARD_RPC_METHODS` (passam por `/api/rpc`). Só o próprio aluno cria, edita, estuda e apaga; o mentor só lê (`listFlashcards(studentId)`).
+- Visão do mentor (`mentor-flashcards-page.tsx`, `mentor-card-list.tsx`, `mentor-card-dialog.tsx`): só leitura e sem baixar o conteúdo de todos os cards. RPCs só de mentor: `mentorFlashcardDecks` (contagens), `mentorFlashcardPage` (linhas, 30 por vez, filtros) e `mentorFlashcardDetail` (card completo ao abrir o pop-up). Aluno vinculado a outro mentor dá 404; sem mentor registrado continua visível (`mentorStudent`). "errou N×" conta todas as respostas erradas em `flashcard_reviews`, não `lapses`. `FlashcardsPage` é só do aluno; as partes comuns ficam em `deck-parts.tsx`.
+- `src/lib/srs.ts`: SM-2 do Anki (passos 1 e 10 min, forma com 1 dia, Fácil 4 dias, facilidade inicial 2,5, Difícil ×1,2, lapso reaprende em 10 min). Nenhum intervalo passa do fim do dia da prova (`exams.exam_date` do concurso do aluno ou `plan_templates.exam_date` do plano ativo).
+- `src/lib/card-html.ts`: higienização do HTML dos cards (negrito, itálico, sublinhado, tachado, listas, marca-texto e cor da letra só da paleta). O Worker higieniza ao gravar e o app de novo ao mostrar.
+- `src/components/flashcards/`: página (baralhos por matéria/assunto do plano), editor com barra de formatação, sessão de estudo (Certo/Errado, múltipla escolha, pergunta aberta). Errou a questão: o card volta como "Errei" automaticamente.
+- Plano semanal: após registrar uma sessão com erros, o aluno pode criar cards na hora; o card de Revisões mostra "Fazer Anki deste assunto".
+
+## Banco de Questões (só mentor, por enquanto)
+
+- `migrations/0025_question_bank.sql`: `question_laws` (lei, texto colado e bloco do modelo ligado), `questions` (Certo/Errado, `pending`/`approved`/`discarded`), `question_answers` (todas as respostas; vale a de maior id) e `question_reports`. Já traz 3 leis da PMAL sem texto. Os ids de modelo/bloco não têm FK: a lei pode existir antes do bloco. `questions.block_id` vazio = bloco da lei.
+- `worker/questions.ts`: `QuestionBankService` e `QUESTION_RPC_METHODS`. Todo método chama `requireMentor()`, e o teste percorre a lista inteira com um aluno. Ao liberar para alunos, abra só `listSolveQuestions`, `answerQuestion`, `undoLastAnswer` e `reportQuestion`; os outros devolvem o gabarito. Nada aqui altera metas nem sessões.
+- `worker/question-ai.ts`: geração com Workers AI. Manda um trecho de até 12.000 caracteres por chamada (sem cortar artigo), 10 questões por chamada, e `next_slice` guarda o próximo trecho. `sanitizeQuestions` descarta item incompleto, com gabarito fora de C/E ou cujo `law_excerpt` não esteja na lei, e corrige o artigo. O esquema JSON precisa de `minItems`: sem ele o modelo devolve lista vazia. Usa o `AI_LIMITER` (5 por minuto, o mesmo da importação de edital).
+- Telas em `src/components/questions/`: `question-bank-page.tsx` (leis, revisão e erros reportados), `question-dialogs.tsx` e `solve-view.tsx` (Resolver; barra de baixo só com Anterior, Aleatório, Desfazer última ação e Próxima, a pedido do Pedro).
+- A tela Resolver tem endereço próprio (`src/lib/question-url.ts`): `/resolver?lei=&bloco=&materia=&filtro=nao-resolvidas|errei`. `bloco` é o id do bloco do modelo (`template_block_id`). O histórico do navegador fica em `useMentorNavigation` (`App.tsx`).
+- No plano do mentor, bloco com lei ligada e questões aprovadas mostra "Questões" ao lado da tarefa (`onQuestions` em `plan-detail-view.tsx`).
+- Não funciona no `npm run dev` (sem Worker).
+
+## Estrutura de Arquivos
+
+- `worker/`
+  - `index.ts` — Entrada do Worker: `/api/*` vai para a API, o resto para os assets
+  - `app.ts` — Rotas (`/api/auth/me|login|logout`, `/api/rpc`, `/api/parse-syllabus`), anti-CSRF, rate limiting e tratamento de erros
+  - `service.ts` — Regras de negócio e autorização (`MentoriaService`, `RPC_METHODS`)
+  - `auth.ts`, `crypto.ts` — Sessões e hash de senha
+  - `ai.ts` — Organização de edital com Workers AI (JSON mode)
+  - `db.ts` — Interface mínima do D1; `test/sqlite-d1.ts` é o adaptador de testes
+- `migrations/` — `0001_schema.sql` (tabelas, índices e triggers), `0002_seed_editais.sql` (gerado por `scripts/generate-seed.ts`) e `0003_invites.sql` (convites)
+- `scripts/` — `create-user.mjs` (cria mentor/aluno ou redefine senha) e `generate-seed.ts`
+- `src/App.tsx` — Roteamento por papel (`mentor` / `student`) e abas principais (`MentoriaApp`)
+- `src/components/shared/app-shell.tsx` — Sidebar desktop, barra mobile, seletor de aluno ativo (mentor) e troca de tema
+- `src/components/mentor/`
+  - `mentor-overview-page.tsx` — Visão geral, KPIs, orientação geral, meta semanal e seletor `gamification_mode`
+  - `mentor-planning-page.tsx` — Fila sequencial de metas (criar, editar, reordenar, duplicar, copiar metas entre alunos)
+  - `syllabus-import-dialog.tsx` — Importação de edital colado com parser heurístico (`parseSyllabusText`), edição em árvore e botão **Organizar com IA**
+  - `student-manager-dialog.tsx` — Cadastro e vinculação de alunos a concursos
+- `src/components/shared/` — `edital-view.tsx`, `performance-view.tsx`, `login-screen.tsx`, `status-badges.tsx`
+- `src/components/student/` — `student-current-goal-page.tsx`, `student-goals-page.tsx`, `activity-card.tsx`, `quick-log-dialog.tsx`
+- `src/lib/` — `api.ts` (cliente do Worker), `api-types.ts` (tipos compartilhados com o Worker), `local-dev-api.ts`, `mentoria-context.tsx`, `domain.ts`, `preset-editais.ts`, `syllabus-ai.ts`, `theme.tsx`

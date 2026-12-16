@@ -1,0 +1,4203 @@
+{
+  "schemaVersion": 1,
+  "locale": "pt-BR",
+  "sourceStatus": "Planejamentos da conversa anterior; datas e aderência integral ao edital não revalidadas nesta exportação. Conferir edital e retificações antes de publicar.",
+  "rules": {
+    "method": "estudo reverso por questões",
+    "dailyAverageTarget": 150,
+    "weeklyBaseTarget": 1050,
+    "cyclePolicy": "reiniciar cada disciplina do primeiro bloco após o último; manter demais disciplinas em avanço independente",
+    "reviews": "manual_only",
+    "extraQuestions": {
+      "assignment": "manual_only",
+      "suggestedPerRemainingDay": 150,
+      "formula": "150 * max(0, dias restantes na semana após conclusão da meta base)",
+      "countSeparately": true
+    },
+    "essaysPerWeek": 1
+  },
+  "plans": [
+    {
+      "id": "pcpe-agente-2027",
+      "name": "PCPE 2027",
+      "role": "Agente de Polícia",
+      "examDate": "2027-03-07",
+      "startDate": "2026-12-13",
+      "endDate": "2027-03-06",
+      "officialNoticePage": "https://www.cebraspe.org.br/concursos/PC_PE_26",
+      "weeklyQuestionTarget": 1050,
+      "totalQuestionTarget": 12600,
+      "firstFullCycleWeek": 8,
+      "disciplines": [
+        {
+          "id": "pcpe-agente-2027:portugues",
+          "name": "Português",
+          "weeklyQuestionTarget": 150,
+          "blocks": [
+            {
+              "id": "pcpe-agente-2027:portugues:b01",
+              "order": 1,
+              "topic": "Interpretação, compreensão, gêneros, tipologia e ortografia."
+            },
+            {
+              "id": "pcpe-agente-2027:portugues:b02",
+              "order": 2,
+              "topic": "Classes de palavras, tempos verbais e coesão textual."
+            },
+            {
+              "id": "pcpe-agente-2027:portugues:b03",
+              "order": 3,
+              "topic": "Sintaxe, coordenação e subordinação."
+            },
+            {
+              "id": "pcpe-agente-2027:portugues:b04",
+              "order": 4,
+              "topic": "Pontuação e concordância."
+            },
+            {
+              "id": "pcpe-agente-2027:portugues:b05",
+              "order": 5,
+              "topic": "Regência, crase e colocação pronominal."
+            },
+            {
+              "id": "pcpe-agente-2027:portugues:b06",
+              "order": 6,
+              "topic": "Semântica, reescrita e correspondência oficial."
+            }
+          ]
+        },
+        {
+          "id": "pcpe-agente-2027:contabilidade",
+          "name": "Contabilidade",
+          "weeklyQuestionTarget": 150,
+          "blocks": [
+            {
+              "id": "pcpe-agente-2027:contabilidade:b01",
+              "order": 1,
+              "topic": "Fundamentos, patrimônio, equação patrimonial e situação líquida."
+            },
+            {
+              "id": "pcpe-agente-2027:contabilidade:b02",
+              "order": 2,
+              "topic": "Atos e fatos contábeis, contas, débitos, créditos e plano de contas."
+            },
+            {
+              "id": "pcpe-agente-2027:contabilidade:b03",
+              "order": 3,
+              "topic": "Escrituração, lançamentos, livros e regimes contábeis."
+            },
+            {
+              "id": "pcpe-agente-2027:contabilidade:b04",
+              "order": 4,
+              "topic": "Operações contábeis, compras, vendas, juros, descontos, tributos, aluguéis, variações cambiais e monetárias, folha, provisões, depreciação e baixa de bens."
+            },
+            {
+              "id": "pcpe-agente-2027:contabilidade:b05",
+              "order": 5,
+              "topic": "Balancete de verificação e balanço patrimonial."
+            },
+            {
+              "id": "pcpe-agente-2027:contabilidade:b06",
+              "order": 6,
+              "topic": "DRE e Normas Brasileiras de Contabilidade."
+            }
+          ]
+        },
+        {
+          "id": "pcpe-agente-2027:informatica",
+          "name": "Informática",
+          "weeklyQuestionTarget": 120,
+          "blocks": [
+            {
+              "id": "pcpe-agente-2027:informatica:b01",
+              "order": 1,
+              "topic": "Windows, arquivos, pastas e configurações."
+            },
+            {
+              "id": "pcpe-agente-2027:informatica:b02",
+              "order": 2,
+              "topic": "Word 365: edição, formatação, estilos, tabelas e páginas."
+            },
+            {
+              "id": "pcpe-agente-2027:informatica:b03",
+              "order": 3,
+              "topic": "Excel 365: edição, referências e fórmulas."
+            },
+            {
+              "id": "pcpe-agente-2027:informatica:b04",
+              "order": 4,
+              "topic": "Excel 365: funções, classificação e gráficos."
+            },
+            {
+              "id": "pcpe-agente-2027:informatica:b05",
+              "order": 5,
+              "topic": "PowerPoint 365: apresentações, objetos, slide mestre e animações."
+            },
+            {
+              "id": "pcpe-agente-2027:informatica:b06",
+              "order": 6,
+              "topic": "Redes, internet, intranet, nuvem, e-mail, navegadores, busca, redes sociais, fóruns, deep web, dark web, segurança, malware, antivírus, criptografia e backup."
+            }
+          ]
+        },
+        {
+          "id": "pcpe-agente-2027:estatistica",
+          "name": "Estatística",
+          "weeklyQuestionTarget": 120,
+          "blocks": [
+            {
+              "id": "pcpe-agente-2027:estatistica:b01",
+              "order": 1,
+              "topic": "Estatística descritiva, gráficos, tabelas e medidas de posição."
+            },
+            {
+              "id": "pcpe-agente-2027:estatistica:b02",
+              "order": 2,
+              "topic": "Dispersão, variância, desvio-padrão, assimetria e curtose."
+            },
+            {
+              "id": "pcpe-agente-2027:estatistica:b03",
+              "order": 3,
+              "topic": "Probabilidade, axiomas, probabilidade condicional e independência."
+            },
+            {
+              "id": "pcpe-agente-2027:estatistica:b04",
+              "order": 4,
+              "topic": "Tipos de amostragem e tamanho amostral."
+            }
+          ]
+        },
+        {
+          "id": "pcpe-agente-2027:rlm",
+          "name": "Raciocínio Lógico",
+          "weeklyQuestionTarget": 120,
+          "blocks": [
+            {
+              "id": "pcpe-agente-2027:rlm:b01",
+              "order": 1,
+              "topic": "Conjuntos numéricos, operações com conjuntos e medidas."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b02",
+              "order": 2,
+              "topic": "Razão, proporção, divisão proporcional, porcentagem e regra de três."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b03",
+              "order": 3,
+              "topic": "Equações, inequações, sistemas lineares, funções, gráficos, PA e PG."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b04",
+              "order": 4,
+              "topic": "Argumentação, proposições e tabelas-verdade."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b05",
+              "order": 5,
+              "topic": "Equivalências, negações, leis de De Morgan, diagramas e lógica de primeira ordem."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b06",
+              "order": 6,
+              "topic": "Contagem, probabilidade e problemas aritméticos, geométricos e matriciais."
+            }
+          ]
+        },
+        {
+          "id": "pcpe-agente-2027:penal",
+          "name": "Direito Penal e Legislação Especial",
+          "weeklyQuestionTarget": 100,
+          "blocks": [
+            {
+              "id": "pcpe-agente-2027:penal:b01",
+              "order": 1,
+              "topic": "Princípios, aplicação da lei penal, crime e contravenção, tempo, lugar, territorialidade, extraterritorialidade, prazos e disposições constitucionais penais."
+            },
+            {
+              "id": "pcpe-agente-2027:penal:b02",
+              "order": 2,
+              "topic": "Crimes contra a pessoa."
+            },
+            {
+              "id": "pcpe-agente-2027:penal:b03",
+              "order": 3,
+              "topic": "Crimes contra o patrimônio."
+            },
+            {
+              "id": "pcpe-agente-2027:penal:b04",
+              "order": 4,
+              "topic": "Crimes contra a dignidade sexual e a administração pública."
+            },
+            {
+              "id": "pcpe-agente-2027:penal:b05",
+              "order": 5,
+              "topic": "Hediondos, racismo, tortura e abuso de autoridade."
+            },
+            {
+              "id": "pcpe-agente-2027:penal:b06",
+              "order": 6,
+              "topic": "ECA, organizações criminosas e crimes de trânsito."
+            },
+            {
+              "id": "pcpe-agente-2027:penal:b07",
+              "order": 7,
+              "topic": "Maria da Penha, Drogas e Henry Borel."
+            },
+            {
+              "id": "pcpe-agente-2027:penal:b08",
+              "order": 8,
+              "topic": "Crimes ambientais, Desarmamento e Estatuto da Juventude."
+            }
+          ]
+        },
+        {
+          "id": "pcpe-agente-2027:legislacao-estadual",
+          "name": "Legislação Estadual",
+          "weeklyQuestionTarget": 90,
+          "blocks": [
+            {
+              "id": "pcpe-agente-2027:legislacao-estadual:b01",
+              "order": 1,
+              "topic": "Constituição de Pernambuco, arts. 101 a 105-B."
+            },
+            {
+              "id": "pcpe-agente-2027:legislacao-estadual:b02",
+              "order": 2,
+              "topic": "Lei 6.425/1972 — primeira metade."
+            },
+            {
+              "id": "pcpe-agente-2027:legislacao-estadual:b03",
+              "order": 3,
+              "topic": "Lei 6.425/1972 — segunda metade."
+            },
+            {
+              "id": "pcpe-agente-2027:legislacao-estadual:b04",
+              "order": 4,
+              "topic": "Lei 6.123/1968 — primeira metade."
+            },
+            {
+              "id": "pcpe-agente-2027:legislacao-estadual:b05",
+              "order": 5,
+              "topic": "Lei 6.123/1968 — segunda metade."
+            },
+            {
+              "id": "pcpe-agente-2027:legislacao-estadual:b06",
+              "order": 6,
+              "topic": "LC 137/2008 e LC 317/2015."
+            }
+          ]
+        },
+        {
+          "id": "pcpe-agente-2027:processo-penal",
+          "name": "Processo Penal",
+          "weeklyQuestionTarget": 80,
+          "blocks": [
+            {
+              "id": "pcpe-agente-2027:processo-penal:b01",
+              "order": 1,
+              "topic": "Aplicação da lei processual, inquérito e Lei 12.830/2013."
+            },
+            {
+              "id": "pcpe-agente-2027:processo-penal:b02",
+              "order": 2,
+              "topic": "Provas, perícias, corpo de delito, interrogatório e confissão."
+            },
+            {
+              "id": "pcpe-agente-2027:processo-penal:b03",
+              "order": 3,
+              "topic": "Ofendido, testemunhas, reconhecimento, acareação, documentos, indícios e busca e apreensão."
+            },
+            {
+              "id": "pcpe-agente-2027:processo-penal:b04",
+              "order": 4,
+              "topic": "Prisões e liberdade provisória."
+            },
+            {
+              "id": "pcpe-agente-2027:processo-penal:b05",
+              "order": 5,
+              "topic": "Cautelares e prisão temporária."
+            },
+            {
+              "id": "pcpe-agente-2027:processo-penal:b06",
+              "order": 6,
+              "topic": "Juizados Especiais Criminais e disposições constitucionais."
+            }
+          ]
+        },
+        {
+          "id": "pcpe-agente-2027:constitucional",
+          "name": "Direito Constitucional",
+          "weeklyQuestionTarget": 60,
+          "blocks": [
+            {
+              "id": "pcpe-agente-2027:constitucional:b01",
+              "order": 1,
+              "topic": "Princípios fundamentais, poder constituinte e eficácia das normas."
+            },
+            {
+              "id": "pcpe-agente-2027:constitucional:b02",
+              "order": 2,
+              "topic": "Direitos e garantias fundamentais."
+            },
+            {
+              "id": "pcpe-agente-2027:constitucional:b03",
+              "order": 3,
+              "topic": "Organização do Estado, administração pública e servidores."
+            },
+            {
+              "id": "pcpe-agente-2027:constitucional:b04",
+              "order": 4,
+              "topic": "Poderes, funções essenciais à justiça, defesa do Estado e segurança pública."
+            }
+          ]
+        },
+        {
+          "id": "pcpe-agente-2027:administrativo",
+          "name": "Direito Administrativo",
+          "weeklyQuestionTarget": 60,
+          "blocks": [
+            {
+              "id": "pcpe-agente-2027:administrativo:b01",
+              "order": 1,
+              "topic": "Fundamentos, Estado, governo, regime jurídico e princípios administrativos."
+            },
+            {
+              "id": "pcpe-agente-2027:administrativo:b02",
+              "order": 2,
+              "topic": "Atos, poderes administrativos e abuso de poder."
+            },
+            {
+              "id": "pcpe-agente-2027:administrativo:b03",
+              "order": 3,
+              "topic": "Responsabilidade civil do Estado e serviços públicos."
+            },
+            {
+              "id": "pcpe-agente-2027:administrativo:b04",
+              "order": 4,
+              "topic": "Organização administrativa, centralização, descentralização, concentração, desconcentração, administração direta e indireta."
+            },
+            {
+              "id": "pcpe-agente-2027:administrativo:b05",
+              "order": 5,
+              "topic": "Controle administrativo, improbidade e processo administrativo."
+            },
+            {
+              "id": "pcpe-agente-2027:administrativo:b06",
+              "order": 6,
+              "topic": "Licitações, contratos e agentes públicos."
+            }
+          ]
+        }
+      ],
+      "weeks": [
+        {
+          "id": "pcpe-agente-2027:m01",
+          "number": 1,
+          "startDate": "2026-12-13",
+          "endDate": "2026-12-19",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pcpe-agente-2027:m01:portugues",
+              "disciplineId": "pcpe-agente-2027:portugues",
+              "blockId": "pcpe-agente-2027:portugues:b01",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m01:contabilidade",
+              "disciplineId": "pcpe-agente-2027:contabilidade",
+              "blockId": "pcpe-agente-2027:contabilidade:b01",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m01:informatica",
+              "disciplineId": "pcpe-agente-2027:informatica",
+              "blockId": "pcpe-agente-2027:informatica:b01",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m01:estatistica",
+              "disciplineId": "pcpe-agente-2027:estatistica",
+              "blockId": "pcpe-agente-2027:estatistica:b01",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m01:rlm",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b01",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m01:penal",
+              "disciplineId": "pcpe-agente-2027:penal",
+              "blockId": "pcpe-agente-2027:penal:b01",
+              "cycle": 1,
+              "questionTarget": 100,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m01:legislacao-estadual",
+              "disciplineId": "pcpe-agente-2027:legislacao-estadual",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b01",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m01:processo-penal",
+              "disciplineId": "pcpe-agente-2027:processo-penal",
+              "blockId": "pcpe-agente-2027:processo-penal:b01",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m01:constitucional",
+              "disciplineId": "pcpe-agente-2027:constitucional",
+              "blockId": "pcpe-agente-2027:constitucional:b01",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m01:administrativo",
+              "disciplineId": "pcpe-agente-2027:administrativo",
+              "blockId": "pcpe-agente-2027:administrativo:b01",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pcpe-agente-2027:m01:redacao",
+            "topic": "Integração dos órgãos de segurança pública"
+          }
+        },
+        {
+          "id": "pcpe-agente-2027:m02",
+          "number": 2,
+          "startDate": "2026-12-20",
+          "endDate": "2026-12-26",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pcpe-agente-2027:m02:portugues",
+              "disciplineId": "pcpe-agente-2027:portugues",
+              "blockId": "pcpe-agente-2027:portugues:b02",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m02:contabilidade",
+              "disciplineId": "pcpe-agente-2027:contabilidade",
+              "blockId": "pcpe-agente-2027:contabilidade:b02",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m02:informatica",
+              "disciplineId": "pcpe-agente-2027:informatica",
+              "blockId": "pcpe-agente-2027:informatica:b02",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m02:estatistica",
+              "disciplineId": "pcpe-agente-2027:estatistica",
+              "blockId": "pcpe-agente-2027:estatistica:b02",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m02:rlm",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b02",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m02:penal",
+              "disciplineId": "pcpe-agente-2027:penal",
+              "blockId": "pcpe-agente-2027:penal:b02",
+              "cycle": 1,
+              "questionTarget": 100,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m02:legislacao-estadual",
+              "disciplineId": "pcpe-agente-2027:legislacao-estadual",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b02",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m02:processo-penal",
+              "disciplineId": "pcpe-agente-2027:processo-penal",
+              "blockId": "pcpe-agente-2027:processo-penal:b02",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m02:constitucional",
+              "disciplineId": "pcpe-agente-2027:constitucional",
+              "blockId": "pcpe-agente-2027:constitucional:b02",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m02:administrativo",
+              "disciplineId": "pcpe-agente-2027:administrativo",
+              "blockId": "pcpe-agente-2027:administrativo:b02",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pcpe-agente-2027:m02:redacao",
+            "topic": "Investigação policial e criminalidade"
+          }
+        },
+        {
+          "id": "pcpe-agente-2027:m03",
+          "number": 3,
+          "startDate": "2026-12-27",
+          "endDate": "2027-01-02",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pcpe-agente-2027:m03:portugues",
+              "disciplineId": "pcpe-agente-2027:portugues",
+              "blockId": "pcpe-agente-2027:portugues:b03",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m03:contabilidade",
+              "disciplineId": "pcpe-agente-2027:contabilidade",
+              "blockId": "pcpe-agente-2027:contabilidade:b03",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m03:informatica",
+              "disciplineId": "pcpe-agente-2027:informatica",
+              "blockId": "pcpe-agente-2027:informatica:b03",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m03:estatistica",
+              "disciplineId": "pcpe-agente-2027:estatistica",
+              "blockId": "pcpe-agente-2027:estatistica:b03",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m03:rlm",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b03",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m03:penal",
+              "disciplineId": "pcpe-agente-2027:penal",
+              "blockId": "pcpe-agente-2027:penal:b03",
+              "cycle": 1,
+              "questionTarget": 100,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m03:legislacao-estadual",
+              "disciplineId": "pcpe-agente-2027:legislacao-estadual",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b03",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m03:processo-penal",
+              "disciplineId": "pcpe-agente-2027:processo-penal",
+              "blockId": "pcpe-agente-2027:processo-penal:b03",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m03:constitucional",
+              "disciplineId": "pcpe-agente-2027:constitucional",
+              "blockId": "pcpe-agente-2027:constitucional:b03",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m03:administrativo",
+              "disciplineId": "pcpe-agente-2027:administrativo",
+              "blockId": "pcpe-agente-2027:administrativo:b03",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pcpe-agente-2027:m03:redacao",
+            "topic": "Modernização da Polícia Civil"
+          }
+        },
+        {
+          "id": "pcpe-agente-2027:m04",
+          "number": 4,
+          "startDate": "2027-01-03",
+          "endDate": "2027-01-09",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pcpe-agente-2027:m04:portugues",
+              "disciplineId": "pcpe-agente-2027:portugues",
+              "blockId": "pcpe-agente-2027:portugues:b04",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m04:contabilidade",
+              "disciplineId": "pcpe-agente-2027:contabilidade",
+              "blockId": "pcpe-agente-2027:contabilidade:b04",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m04:informatica",
+              "disciplineId": "pcpe-agente-2027:informatica",
+              "blockId": "pcpe-agente-2027:informatica:b04",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m04:estatistica",
+              "disciplineId": "pcpe-agente-2027:estatistica",
+              "blockId": "pcpe-agente-2027:estatistica:b04",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m04:rlm",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b04",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m04:penal",
+              "disciplineId": "pcpe-agente-2027:penal",
+              "blockId": "pcpe-agente-2027:penal:b04",
+              "cycle": 1,
+              "questionTarget": 100,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m04:legislacao-estadual",
+              "disciplineId": "pcpe-agente-2027:legislacao-estadual",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b04",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m04:processo-penal",
+              "disciplineId": "pcpe-agente-2027:processo-penal",
+              "blockId": "pcpe-agente-2027:processo-penal:b04",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m04:constitucional",
+              "disciplineId": "pcpe-agente-2027:constitucional",
+              "blockId": "pcpe-agente-2027:constitucional:b04",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m04:administrativo",
+              "disciplineId": "pcpe-agente-2027:administrativo",
+              "blockId": "pcpe-agente-2027:administrativo:b04",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pcpe-agente-2027:m04:redacao",
+            "topic": "Violência doméstica"
+          }
+        },
+        {
+          "id": "pcpe-agente-2027:m05",
+          "number": 5,
+          "startDate": "2027-01-10",
+          "endDate": "2027-01-16",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pcpe-agente-2027:m05:portugues",
+              "disciplineId": "pcpe-agente-2027:portugues",
+              "blockId": "pcpe-agente-2027:portugues:b05",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m05:contabilidade",
+              "disciplineId": "pcpe-agente-2027:contabilidade",
+              "blockId": "pcpe-agente-2027:contabilidade:b05",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m05:informatica",
+              "disciplineId": "pcpe-agente-2027:informatica",
+              "blockId": "pcpe-agente-2027:informatica:b05",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m05:estatistica",
+              "disciplineId": "pcpe-agente-2027:estatistica",
+              "blockId": "pcpe-agente-2027:estatistica:b01",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m05:rlm",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b05",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m05:penal",
+              "disciplineId": "pcpe-agente-2027:penal",
+              "blockId": "pcpe-agente-2027:penal:b05",
+              "cycle": 1,
+              "questionTarget": 100,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m05:legislacao-estadual",
+              "disciplineId": "pcpe-agente-2027:legislacao-estadual",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b05",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m05:processo-penal",
+              "disciplineId": "pcpe-agente-2027:processo-penal",
+              "blockId": "pcpe-agente-2027:processo-penal:b05",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m05:constitucional",
+              "disciplineId": "pcpe-agente-2027:constitucional",
+              "blockId": "pcpe-agente-2027:constitucional:b01",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m05:administrativo",
+              "disciplineId": "pcpe-agente-2027:administrativo",
+              "blockId": "pcpe-agente-2027:administrativo:b05",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pcpe-agente-2027:m05:redacao",
+            "topic": "Proteção de dados e sigilo"
+          }
+        },
+        {
+          "id": "pcpe-agente-2027:m06",
+          "number": 6,
+          "startDate": "2027-01-17",
+          "endDate": "2027-01-23",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pcpe-agente-2027:m06:portugues",
+              "disciplineId": "pcpe-agente-2027:portugues",
+              "blockId": "pcpe-agente-2027:portugues:b06",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m06:contabilidade",
+              "disciplineId": "pcpe-agente-2027:contabilidade",
+              "blockId": "pcpe-agente-2027:contabilidade:b06",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m06:informatica",
+              "disciplineId": "pcpe-agente-2027:informatica",
+              "blockId": "pcpe-agente-2027:informatica:b06",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m06:estatistica",
+              "disciplineId": "pcpe-agente-2027:estatistica",
+              "blockId": "pcpe-agente-2027:estatistica:b02",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m06:rlm",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b06",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m06:penal",
+              "disciplineId": "pcpe-agente-2027:penal",
+              "blockId": "pcpe-agente-2027:penal:b06",
+              "cycle": 1,
+              "questionTarget": 100,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m06:legislacao-estadual",
+              "disciplineId": "pcpe-agente-2027:legislacao-estadual",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b06",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m06:processo-penal",
+              "disciplineId": "pcpe-agente-2027:processo-penal",
+              "blockId": "pcpe-agente-2027:processo-penal:b06",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m06:constitucional",
+              "disciplineId": "pcpe-agente-2027:constitucional",
+              "blockId": "pcpe-agente-2027:constitucional:b02",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m06:administrativo",
+              "disciplineId": "pcpe-agente-2027:administrativo",
+              "blockId": "pcpe-agente-2027:administrativo:b06",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pcpe-agente-2027:m06:redacao",
+            "topic": "Crimes cibernéticos"
+          }
+        },
+        {
+          "id": "pcpe-agente-2027:m07",
+          "number": 7,
+          "startDate": "2027-01-24",
+          "endDate": "2027-01-30",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pcpe-agente-2027:m07:portugues",
+              "disciplineId": "pcpe-agente-2027:portugues",
+              "blockId": "pcpe-agente-2027:portugues:b01",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m07:contabilidade",
+              "disciplineId": "pcpe-agente-2027:contabilidade",
+              "blockId": "pcpe-agente-2027:contabilidade:b01",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m07:informatica",
+              "disciplineId": "pcpe-agente-2027:informatica",
+              "blockId": "pcpe-agente-2027:informatica:b01",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m07:estatistica",
+              "disciplineId": "pcpe-agente-2027:estatistica",
+              "blockId": "pcpe-agente-2027:estatistica:b03",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m07:rlm",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b01",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m07:penal",
+              "disciplineId": "pcpe-agente-2027:penal",
+              "blockId": "pcpe-agente-2027:penal:b07",
+              "cycle": 1,
+              "questionTarget": 100,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m07:legislacao-estadual",
+              "disciplineId": "pcpe-agente-2027:legislacao-estadual",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b01",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m07:processo-penal",
+              "disciplineId": "pcpe-agente-2027:processo-penal",
+              "blockId": "pcpe-agente-2027:processo-penal:b01",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m07:constitucional",
+              "disciplineId": "pcpe-agente-2027:constitucional",
+              "blockId": "pcpe-agente-2027:constitucional:b03",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m07:administrativo",
+              "disciplineId": "pcpe-agente-2027:administrativo",
+              "blockId": "pcpe-agente-2027:administrativo:b01",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pcpe-agente-2027:m07:redacao",
+            "topic": "Organizações criminosas"
+          }
+        },
+        {
+          "id": "pcpe-agente-2027:m08",
+          "number": 8,
+          "startDate": "2027-01-31",
+          "endDate": "2027-02-06",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pcpe-agente-2027:m08:portugues",
+              "disciplineId": "pcpe-agente-2027:portugues",
+              "blockId": "pcpe-agente-2027:portugues:b02",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m08:contabilidade",
+              "disciplineId": "pcpe-agente-2027:contabilidade",
+              "blockId": "pcpe-agente-2027:contabilidade:b02",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m08:informatica",
+              "disciplineId": "pcpe-agente-2027:informatica",
+              "blockId": "pcpe-agente-2027:informatica:b02",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m08:estatistica",
+              "disciplineId": "pcpe-agente-2027:estatistica",
+              "blockId": "pcpe-agente-2027:estatistica:b04",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m08:rlm",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b02",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m08:penal",
+              "disciplineId": "pcpe-agente-2027:penal",
+              "blockId": "pcpe-agente-2027:penal:b08",
+              "cycle": 1,
+              "questionTarget": 100,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m08:legislacao-estadual",
+              "disciplineId": "pcpe-agente-2027:legislacao-estadual",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b02",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m08:processo-penal",
+              "disciplineId": "pcpe-agente-2027:processo-penal",
+              "blockId": "pcpe-agente-2027:processo-penal:b02",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m08:constitucional",
+              "disciplineId": "pcpe-agente-2027:constitucional",
+              "blockId": "pcpe-agente-2027:constitucional:b04",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m08:administrativo",
+              "disciplineId": "pcpe-agente-2027:administrativo",
+              "blockId": "pcpe-agente-2027:administrativo:b02",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pcpe-agente-2027:m08:redacao",
+            "topic": "Inteligência policial"
+          }
+        },
+        {
+          "id": "pcpe-agente-2027:m09",
+          "number": 9,
+          "startDate": "2027-02-07",
+          "endDate": "2027-02-13",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pcpe-agente-2027:m09:portugues",
+              "disciplineId": "pcpe-agente-2027:portugues",
+              "blockId": "pcpe-agente-2027:portugues:b03",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m09:contabilidade",
+              "disciplineId": "pcpe-agente-2027:contabilidade",
+              "blockId": "pcpe-agente-2027:contabilidade:b03",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m09:informatica",
+              "disciplineId": "pcpe-agente-2027:informatica",
+              "blockId": "pcpe-agente-2027:informatica:b03",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m09:estatistica",
+              "disciplineId": "pcpe-agente-2027:estatistica",
+              "blockId": "pcpe-agente-2027:estatistica:b01",
+              "cycle": 3,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m09:rlm",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b03",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m09:penal",
+              "disciplineId": "pcpe-agente-2027:penal",
+              "blockId": "pcpe-agente-2027:penal:b01",
+              "cycle": 2,
+              "questionTarget": 100,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m09:legislacao-estadual",
+              "disciplineId": "pcpe-agente-2027:legislacao-estadual",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b03",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m09:processo-penal",
+              "disciplineId": "pcpe-agente-2027:processo-penal",
+              "blockId": "pcpe-agente-2027:processo-penal:b03",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m09:constitucional",
+              "disciplineId": "pcpe-agente-2027:constitucional",
+              "blockId": "pcpe-agente-2027:constitucional:b01",
+              "cycle": 3,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m09:administrativo",
+              "disciplineId": "pcpe-agente-2027:administrativo",
+              "blockId": "pcpe-agente-2027:administrativo:b03",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pcpe-agente-2027:m09:redacao",
+            "topic": "Proteção de crianças e adolescentes"
+          }
+        },
+        {
+          "id": "pcpe-agente-2027:m10",
+          "number": 10,
+          "startDate": "2027-02-14",
+          "endDate": "2027-02-20",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pcpe-agente-2027:m10:portugues",
+              "disciplineId": "pcpe-agente-2027:portugues",
+              "blockId": "pcpe-agente-2027:portugues:b04",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m10:contabilidade",
+              "disciplineId": "pcpe-agente-2027:contabilidade",
+              "blockId": "pcpe-agente-2027:contabilidade:b04",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m10:informatica",
+              "disciplineId": "pcpe-agente-2027:informatica",
+              "blockId": "pcpe-agente-2027:informatica:b04",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m10:estatistica",
+              "disciplineId": "pcpe-agente-2027:estatistica",
+              "blockId": "pcpe-agente-2027:estatistica:b02",
+              "cycle": 3,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m10:rlm",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b04",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m10:penal",
+              "disciplineId": "pcpe-agente-2027:penal",
+              "blockId": "pcpe-agente-2027:penal:b02",
+              "cycle": 2,
+              "questionTarget": 100,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m10:legislacao-estadual",
+              "disciplineId": "pcpe-agente-2027:legislacao-estadual",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b04",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m10:processo-penal",
+              "disciplineId": "pcpe-agente-2027:processo-penal",
+              "blockId": "pcpe-agente-2027:processo-penal:b04",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m10:constitucional",
+              "disciplineId": "pcpe-agente-2027:constitucional",
+              "blockId": "pcpe-agente-2027:constitucional:b02",
+              "cycle": 3,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m10:administrativo",
+              "disciplineId": "pcpe-agente-2027:administrativo",
+              "blockId": "pcpe-agente-2027:administrativo:b04",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pcpe-agente-2027:m10:redacao",
+            "topic": "Crimes ambientais"
+          }
+        },
+        {
+          "id": "pcpe-agente-2027:m11",
+          "number": 11,
+          "startDate": "2027-02-21",
+          "endDate": "2027-02-27",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pcpe-agente-2027:m11:portugues",
+              "disciplineId": "pcpe-agente-2027:portugues",
+              "blockId": "pcpe-agente-2027:portugues:b05",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m11:contabilidade",
+              "disciplineId": "pcpe-agente-2027:contabilidade",
+              "blockId": "pcpe-agente-2027:contabilidade:b05",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m11:informatica",
+              "disciplineId": "pcpe-agente-2027:informatica",
+              "blockId": "pcpe-agente-2027:informatica:b05",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m11:estatistica",
+              "disciplineId": "pcpe-agente-2027:estatistica",
+              "blockId": "pcpe-agente-2027:estatistica:b03",
+              "cycle": 3,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m11:rlm",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b05",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m11:penal",
+              "disciplineId": "pcpe-agente-2027:penal",
+              "blockId": "pcpe-agente-2027:penal:b03",
+              "cycle": 2,
+              "questionTarget": 100,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m11:legislacao-estadual",
+              "disciplineId": "pcpe-agente-2027:legislacao-estadual",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b05",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m11:processo-penal",
+              "disciplineId": "pcpe-agente-2027:processo-penal",
+              "blockId": "pcpe-agente-2027:processo-penal:b05",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m11:constitucional",
+              "disciplineId": "pcpe-agente-2027:constitucional",
+              "blockId": "pcpe-agente-2027:constitucional:b03",
+              "cycle": 3,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m11:administrativo",
+              "disciplineId": "pcpe-agente-2027:administrativo",
+              "blockId": "pcpe-agente-2027:administrativo:b05",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pcpe-agente-2027:m11:redacao",
+            "topic": "Inteligência artificial na segurança pública"
+          }
+        },
+        {
+          "id": "pcpe-agente-2027:m12",
+          "number": 12,
+          "startDate": "2027-02-28",
+          "endDate": "2027-03-06",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pcpe-agente-2027:m12:portugues",
+              "disciplineId": "pcpe-agente-2027:portugues",
+              "blockId": "pcpe-agente-2027:portugues:b06",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m12:contabilidade",
+              "disciplineId": "pcpe-agente-2027:contabilidade",
+              "blockId": "pcpe-agente-2027:contabilidade:b06",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m12:informatica",
+              "disciplineId": "pcpe-agente-2027:informatica",
+              "blockId": "pcpe-agente-2027:informatica:b06",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m12:estatistica",
+              "disciplineId": "pcpe-agente-2027:estatistica",
+              "blockId": "pcpe-agente-2027:estatistica:b04",
+              "cycle": 3,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m12:rlm",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b06",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m12:penal",
+              "disciplineId": "pcpe-agente-2027:penal",
+              "blockId": "pcpe-agente-2027:penal:b04",
+              "cycle": 2,
+              "questionTarget": 100,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m12:legislacao-estadual",
+              "disciplineId": "pcpe-agente-2027:legislacao-estadual",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b06",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m12:processo-penal",
+              "disciplineId": "pcpe-agente-2027:processo-penal",
+              "blockId": "pcpe-agente-2027:processo-penal:b06",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m12:constitucional",
+              "disciplineId": "pcpe-agente-2027:constitucional",
+              "blockId": "pcpe-agente-2027:constitucional:b04",
+              "cycle": 3,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m12:administrativo",
+              "disciplineId": "pcpe-agente-2027:administrativo",
+              "blockId": "pcpe-agente-2027:administrativo:b06",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pcpe-agente-2027:m12:redacao",
+            "topic": "Desafios da polícia judiciária"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pppe-policial-penal-2027",
+      "name": "PPPE 2027",
+      "role": "Policial Penal",
+      "examDate": "2027-03-21",
+      "startDate": "2026-12-13",
+      "endDate": "2027-03-20",
+      "officialNoticePage": "https://www.cebraspe.org.br/concursos/SEAP_PE_26",
+      "weeklyQuestionTarget": 1050,
+      "totalQuestionTarget": 14700,
+      "firstFullCycleWeek": 8,
+      "disciplines": [
+        {
+          "id": "pppe-policial-penal-2027:portugues",
+          "name": "Português",
+          "weeklyQuestionTarget": 120,
+          "blocks": [
+            {
+              "id": "pppe-policial-penal-2027:portugues:b01",
+              "order": 1,
+              "topic": "Interpretação, gêneros textuais e ortografia."
+            },
+            {
+              "id": "pppe-policial-penal-2027:portugues:b02",
+              "order": 2,
+              "topic": "Coesão, referenciação, conectores e verbos."
+            },
+            {
+              "id": "pppe-policial-penal-2027:portugues:b03",
+              "order": 3,
+              "topic": "Sintaxe, coordenação e subordinação."
+            },
+            {
+              "id": "pppe-policial-penal-2027:portugues:b04",
+              "order": 4,
+              "topic": "Pontuação, concordância, crase e colocação pronominal."
+            },
+            {
+              "id": "pppe-policial-penal-2027:portugues:b05",
+              "order": 5,
+              "topic": "Reescrita, substituição textual e níveis de formalidade."
+            }
+          ]
+        },
+        {
+          "id": "pppe-policial-penal-2027:informatica",
+          "name": "Informática",
+          "weeklyQuestionTarget": 70,
+          "blocks": [
+            {
+              "id": "pppe-policial-penal-2027:informatica:b01",
+              "order": 1,
+              "topic": "Windows e gerenciamento de arquivos e programas."
+            },
+            {
+              "id": "pppe-policial-penal-2027:informatica:b02",
+              "order": 2,
+              "topic": "Word e PowerPoint 365."
+            },
+            {
+              "id": "pppe-policial-penal-2027:informatica:b03",
+              "order": 3,
+              "topic": "Excel 365."
+            },
+            {
+              "id": "pppe-policial-penal-2027:informatica:b04",
+              "order": 4,
+              "topic": "Redes, internet, intranet, Edge, Chrome, e-mail, pesquisa, fóruns e redes sociais."
+            },
+            {
+              "id": "pppe-policial-penal-2027:informatica:b05",
+              "order": 5,
+              "topic": "Segurança da informação e LGPD."
+            }
+          ]
+        },
+        {
+          "id": "pppe-policial-penal-2027:etica",
+          "name": "Ética no Serviço Público",
+          "weeklyQuestionTarget": 60,
+          "blocks": [
+            {
+              "id": "pppe-policial-penal-2027:etica:b01",
+              "order": 1,
+              "topic": "Ética, moral, valores, democracia, cidadania e função pública."
+            },
+            {
+              "id": "pppe-policial-penal-2027:etica:b02",
+              "order": 2,
+              "topic": "Lei 8.112/1990: sindicâncias e processo disciplinar, ritos, fases e comissões."
+            },
+            {
+              "id": "pppe-policial-penal-2027:etica:b03",
+              "order": 3,
+              "topic": "Decreto estadual 46.852/2018 — Código de Ética."
+            }
+          ]
+        },
+        {
+          "id": "pppe-policial-penal-2027:legislacao-estadual",
+          "name": "Legislação Estadual",
+          "weeklyQuestionTarget": 130,
+          "blocks": [
+            {
+              "id": "pppe-policial-penal-2027:legislacao-estadual:b01",
+              "order": 1,
+              "topic": "Código Penitenciário de Pernambuco — Lei 15.755/2016, primeira metade."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-estadual:b02",
+              "order": 2,
+              "topic": "Código Penitenciário — segunda metade."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-estadual:b03",
+              "order": 3,
+              "topic": "LC 106/2007 — regime disciplinar."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-estadual:b04",
+              "order": 4,
+              "topic": "Constituição estadual — primeira metade."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-estadual:b05",
+              "order": 5,
+              "topic": "Constituição estadual — segunda metade."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-estadual:b06",
+              "order": 6,
+              "topic": "LC 422/2019, LC 150/2009, LC 487/2022 e EC 53/2020."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-estadual:b07",
+              "order": 7,
+              "topic": "Lei 6.123/1968 — primeira metade."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-estadual:b08",
+              "order": 8,
+              "topic": "Lei 6.123/1968 — segunda metade."
+            }
+          ]
+        },
+        {
+          "id": "pppe-policial-penal-2027:administrativo",
+          "name": "Direito Administrativo",
+          "weeklyQuestionTarget": 80,
+          "blocks": [
+            {
+              "id": "pppe-policial-penal-2027:administrativo:b01",
+              "order": 1,
+              "topic": "Fontes, regime jurídico, princípios, órgãos, organização administrativa e entidades paralelas."
+            },
+            {
+              "id": "pppe-policial-penal-2027:administrativo:b02",
+              "order": 2,
+              "topic": "Atos administrativos: formação, requisitos, atributos, espécies e classificação."
+            },
+            {
+              "id": "pppe-policial-penal-2027:administrativo:b03",
+              "order": 3,
+              "topic": "Atos administrativos: mérito, silêncio, vícios, nulidades, motivos determinantes e extinção."
+            },
+            {
+              "id": "pppe-policial-penal-2027:administrativo:b04",
+              "order": 4,
+              "topic": "Poderes, deveres administrativos, intervenção estatal e bens públicos."
+            },
+            {
+              "id": "pppe-policial-penal-2027:administrativo:b05",
+              "order": 5,
+              "topic": "Licitações, contratos, dispensa, inexigibilidade, convênios e consórcios."
+            },
+            {
+              "id": "pppe-policial-penal-2027:administrativo:b06",
+              "order": 6,
+              "topic": "PPPs, concessões, permissões, autorizações e controle da administração."
+            },
+            {
+              "id": "pppe-policial-penal-2027:administrativo:b07",
+              "order": 7,
+              "topic": "Agentes públicos, provimento, vacância, responsabilidades, Lei 9.784/1999, PAD e improbidade."
+            }
+          ]
+        },
+        {
+          "id": "pppe-policial-penal-2027:constitucional",
+          "name": "Direito Constitucional",
+          "weeklyQuestionTarget": 80,
+          "blocks": [
+            {
+              "id": "pppe-policial-penal-2027:constitucional:b01",
+              "order": 1,
+              "topic": "Constituição, interpretação, classificação, eficácia, mutação, poder constituinte e princípios fundamentais."
+            },
+            {
+              "id": "pppe-policial-penal-2027:constitucional:b02",
+              "order": 2,
+              "topic": "Direitos individuais, coletivos, sociais, políticos, remédios constitucionais e partidos."
+            },
+            {
+              "id": "pppe-policial-penal-2027:constitucional:b03",
+              "order": 3,
+              "topic": "Federação, entes federativos, intervenções, administração pública e servidores."
+            },
+            {
+              "id": "pppe-policial-penal-2027:constitucional:b04",
+              "order": 4,
+              "topic": "Poderes, freios e contrapesos e funções essenciais à justiça."
+            },
+            {
+              "id": "pppe-policial-penal-2027:constitucional:b05",
+              "order": 5,
+              "topic": "Controle de constitucionalidade: difuso, concentrado, ADI, ADC, ADO, ADPF e intervenção."
+            },
+            {
+              "id": "pppe-policial-penal-2027:constitucional:b06",
+              "order": 6,
+              "topic": "Defesa do Estado, forças armadas, segurança pública, tributação e finanças públicas."
+            },
+            {
+              "id": "pppe-policial-penal-2027:constitucional:b07",
+              "order": 7,
+              "topic": "Ordem econômica e social, sistema financeiro, EC 103/2019, indígenas e quilombolas."
+            }
+          ]
+        },
+        {
+          "id": "pppe-policial-penal-2027:penal",
+          "name": "Direito Penal",
+          "weeklyQuestionTarget": 90,
+          "blocks": [
+            {
+              "id": "pppe-policial-penal-2027:penal:b01",
+              "order": 1,
+              "topic": "Aplicação da lei penal, princípios, tempo, espaço, interpretação e prazos."
+            },
+            {
+              "id": "pppe-policial-penal-2027:penal:b02",
+              "order": 2,
+              "topic": "Teoria do crime, fato típico, tentativa e consumação."
+            },
+            {
+              "id": "pppe-policial-penal-2027:penal:b03",
+              "order": 3,
+              "topic": "Ilicitude, culpabilidade, imputabilidade, punibilidade e excesso."
+            },
+            {
+              "id": "pppe-policial-penal-2027:penal:b04",
+              "order": 4,
+              "topic": "Concurso de pessoas, concurso de crimes e crimes contra a pessoa."
+            },
+            {
+              "id": "pppe-policial-penal-2027:penal:b05",
+              "order": 5,
+              "topic": "Crimes patrimoniais e contra a dignidade sexual."
+            },
+            {
+              "id": "pppe-policial-penal-2027:penal:b06",
+              "order": 6,
+              "topic": "Crimes contra a incolumidade, paz e fé públicas e administração pública."
+            }
+          ]
+        },
+        {
+          "id": "pppe-policial-penal-2027:processo-penal",
+          "name": "Processo Penal",
+          "weeklyQuestionTarget": 90,
+          "blocks": [
+            {
+              "id": "pppe-policial-penal-2027:processo-penal:b01",
+              "order": 1,
+              "topic": "Princípios, fontes, sistemas, eficácia da lei processual e imunidades."
+            },
+            {
+              "id": "pppe-policial-penal-2027:processo-penal:b02",
+              "order": 2,
+              "topic": "Inquérito policial, indiciamento, garantias, procedimentos e prazos."
+            },
+            {
+              "id": "pppe-policial-penal-2027:processo-penal:b03",
+              "order": 3,
+              "topic": "Processo criminal, ação penal, sujeitos, impedimentos, suspeições e competência."
+            },
+            {
+              "id": "pppe-policial-penal-2027:processo-penal:b04",
+              "order": 4,
+              "topic": "Juizados federais, TCO, atos processuais, teoria da prova, valoração e provas ilícitas."
+            },
+            {
+              "id": "pppe-policial-penal-2027:processo-penal:b05",
+              "order": 5,
+              "topic": "Meios de prova, busca e apreensão, perícias, corpo de delito e cadeia de custódia."
+            },
+            {
+              "id": "pppe-policial-penal-2027:processo-penal:b06",
+              "order": 6,
+              "topic": "Prisões, flagrante, temporária, preventiva, liberdade provisória, fiança e cautelares."
+            },
+            {
+              "id": "pppe-policial-penal-2027:processo-penal:b07",
+              "order": 7,
+              "topic": "Citação, intimação, interdição de direito, sentença, coisa julgada, remédios constitucionais e procedimentos criminais."
+            }
+          ]
+        },
+        {
+          "id": "pppe-policial-penal-2027:legislacao-especial",
+          "name": "Legislação Especial",
+          "weeklyQuestionTarget": 120,
+          "blocks": [
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b01",
+              "order": 1,
+              "topic": "Lei de Drogas e Abuso de Autoridade."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b02",
+              "order": 2,
+              "topic": "Tortura, Crimes Hediondos e Racismo."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b03",
+              "order": 3,
+              "topic": "ECA, Estatuto da Pessoa Idosa e Estatuto da Juventude."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b04",
+              "order": 4,
+              "topic": "Desarmamento, Crimes Ambientais e Crimes de Trânsito."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b05",
+              "order": 5,
+              "topic": "Maria da Penha, Investigação Criminal, Juizados Especiais e Crimes Eleitorais."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b06",
+              "order": 6,
+              "topic": "Lavagem de Dinheiro, Organizações Criminosas e Interceptação Telefônica."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b07",
+              "order": 7,
+              "topic": "Lei 15.358/2026 — marco legal de combate ao crime organizado."
+            }
+          ]
+        },
+        {
+          "id": "pppe-policial-penal-2027:execucao-penal",
+          "name": "Execução Penal",
+          "weeklyQuestionTarget": 150,
+          "blocks": [
+            {
+              "id": "pppe-policial-penal-2027:execucao-penal:b01",
+              "order": 1,
+              "topic": "LEP: finalidade, aplicação, classificação, assistência e trabalho prisional."
+            },
+            {
+              "id": "pppe-policial-penal-2027:execucao-penal:b02",
+              "order": 2,
+              "topic": "LEP: direitos, deveres, disciplina, faltas e sanções."
+            },
+            {
+              "id": "pppe-policial-penal-2027:execucao-penal:b03",
+              "order": 3,
+              "topic": "LEP: órgãos da execução e estabelecimentos penais."
+            },
+            {
+              "id": "pppe-policial-penal-2027:execucao-penal:b04",
+              "order": 4,
+              "topic": "LEP: penas privativas de liberdade, regimes, progressão, regressão, autorizações de saída e remição."
+            },
+            {
+              "id": "pppe-policial-penal-2027:execucao-penal:b05",
+              "order": 5,
+              "topic": "LEP: livramento, monitoração, demais penas, medidas de segurança, incidentes, procedimento e disposições finais."
+            },
+            {
+              "id": "pppe-policial-penal-2027:execucao-penal:b06",
+              "order": 6,
+              "topic": "Sistema Penitenciário Federal, Lei 11.671/2008 e Decreto 6.877/2009."
+            },
+            {
+              "id": "pppe-policial-penal-2027:execucao-penal:b07",
+              "order": 7,
+              "topic": "Políticas de saúde, educação e mulheres privadas de liberdade; Portarias 1/2014 e 210/2014; Decreto 7.626/2011; Resoluções CNPCP 1/2014, 3/2009 e 9/2009."
+            }
+          ]
+        },
+        {
+          "id": "pppe-policial-penal-2027:direitos-humanos",
+          "name": "Direitos Humanos",
+          "weeklyQuestionTarget": 60,
+          "blocks": [
+            {
+              "id": "pppe-policial-penal-2027:direitos-humanos:b01",
+              "order": 1,
+              "topic": "Teoria geral, fundamentos, evolução histórica e responsabilidade estatal."
+            },
+            {
+              "id": "pppe-policial-penal-2027:direitos-humanos:b02",
+              "order": 2,
+              "topic": "Direitos humanos na CF e incorporação de tratados internacionais."
+            },
+            {
+              "id": "pppe-policial-penal-2027:direitos-humanos:b03",
+              "order": 3,
+              "topic": "Declaração Universal e Convenção Americana de Direitos Humanos."
+            },
+            {
+              "id": "pppe-policial-penal-2027:direitos-humanos:b04",
+              "order": 4,
+              "topic": "Regras mínimas da ONU para pessoas presas."
+            },
+            {
+              "id": "pppe-policial-penal-2027:direitos-humanos:b05",
+              "order": 5,
+              "topic": "PNDH, Decreto 7.037/2009 e conselhos de política criminal, penitenciários e da comunidade."
+            }
+          ]
+        }
+      ],
+      "weeks": [
+        {
+          "id": "pppe-policial-penal-2027:m01",
+          "number": 1,
+          "startDate": "2026-12-13",
+          "endDate": "2026-12-19",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pppe-policial-penal-2027:m01:portugues",
+              "disciplineId": "pppe-policial-penal-2027:portugues",
+              "blockId": "pppe-policial-penal-2027:portugues:b01",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m01:informatica",
+              "disciplineId": "pppe-policial-penal-2027:informatica",
+              "blockId": "pppe-policial-penal-2027:informatica:b01",
+              "cycle": 1,
+              "questionTarget": 70,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m01:etica",
+              "disciplineId": "pppe-policial-penal-2027:etica",
+              "blockId": "pppe-policial-penal-2027:etica:b01",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m01:legislacao-estadual",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b01",
+              "cycle": 1,
+              "questionTarget": 130,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m01:administrativo",
+              "disciplineId": "pppe-policial-penal-2027:administrativo",
+              "blockId": "pppe-policial-penal-2027:administrativo:b01",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m01:constitucional",
+              "disciplineId": "pppe-policial-penal-2027:constitucional",
+              "blockId": "pppe-policial-penal-2027:constitucional:b01",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m01:penal",
+              "disciplineId": "pppe-policial-penal-2027:penal",
+              "blockId": "pppe-policial-penal-2027:penal:b01",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m01:processo-penal",
+              "disciplineId": "pppe-policial-penal-2027:processo-penal",
+              "blockId": "pppe-policial-penal-2027:processo-penal:b01",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m01:legislacao-especial",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b01",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m01:execucao-penal",
+              "disciplineId": "pppe-policial-penal-2027:execucao-penal",
+              "blockId": "pppe-policial-penal-2027:execucao-penal:b01",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m01:direitos-humanos",
+              "disciplineId": "pppe-policial-penal-2027:direitos-humanos",
+              "blockId": "pppe-policial-penal-2027:direitos-humanos:b01",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pppe-policial-penal-2027:m01:redacao",
+            "topic": "Ressocialização no sistema prisional"
+          }
+        },
+        {
+          "id": "pppe-policial-penal-2027:m02",
+          "number": 2,
+          "startDate": "2026-12-20",
+          "endDate": "2026-12-26",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pppe-policial-penal-2027:m02:portugues",
+              "disciplineId": "pppe-policial-penal-2027:portugues",
+              "blockId": "pppe-policial-penal-2027:portugues:b02",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m02:informatica",
+              "disciplineId": "pppe-policial-penal-2027:informatica",
+              "blockId": "pppe-policial-penal-2027:informatica:b02",
+              "cycle": 1,
+              "questionTarget": 70,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m02:etica",
+              "disciplineId": "pppe-policial-penal-2027:etica",
+              "blockId": "pppe-policial-penal-2027:etica:b02",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m02:legislacao-estadual",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b02",
+              "cycle": 1,
+              "questionTarget": 130,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m02:administrativo",
+              "disciplineId": "pppe-policial-penal-2027:administrativo",
+              "blockId": "pppe-policial-penal-2027:administrativo:b02",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m02:constitucional",
+              "disciplineId": "pppe-policial-penal-2027:constitucional",
+              "blockId": "pppe-policial-penal-2027:constitucional:b02",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m02:penal",
+              "disciplineId": "pppe-policial-penal-2027:penal",
+              "blockId": "pppe-policial-penal-2027:penal:b02",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m02:processo-penal",
+              "disciplineId": "pppe-policial-penal-2027:processo-penal",
+              "blockId": "pppe-policial-penal-2027:processo-penal:b02",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m02:legislacao-especial",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b02",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m02:execucao-penal",
+              "disciplineId": "pppe-policial-penal-2027:execucao-penal",
+              "blockId": "pppe-policial-penal-2027:execucao-penal:b02",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m02:direitos-humanos",
+              "disciplineId": "pppe-policial-penal-2027:direitos-humanos",
+              "blockId": "pppe-policial-penal-2027:direitos-humanos:b02",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pppe-policial-penal-2027:m02:redacao",
+            "topic": "Superlotação carcerária"
+          }
+        },
+        {
+          "id": "pppe-policial-penal-2027:m03",
+          "number": 3,
+          "startDate": "2026-12-27",
+          "endDate": "2027-01-02",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pppe-policial-penal-2027:m03:portugues",
+              "disciplineId": "pppe-policial-penal-2027:portugues",
+              "blockId": "pppe-policial-penal-2027:portugues:b03",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m03:informatica",
+              "disciplineId": "pppe-policial-penal-2027:informatica",
+              "blockId": "pppe-policial-penal-2027:informatica:b03",
+              "cycle": 1,
+              "questionTarget": 70,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m03:etica",
+              "disciplineId": "pppe-policial-penal-2027:etica",
+              "blockId": "pppe-policial-penal-2027:etica:b03",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m03:legislacao-estadual",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b03",
+              "cycle": 1,
+              "questionTarget": 130,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m03:administrativo",
+              "disciplineId": "pppe-policial-penal-2027:administrativo",
+              "blockId": "pppe-policial-penal-2027:administrativo:b03",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m03:constitucional",
+              "disciplineId": "pppe-policial-penal-2027:constitucional",
+              "blockId": "pppe-policial-penal-2027:constitucional:b03",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m03:penal",
+              "disciplineId": "pppe-policial-penal-2027:penal",
+              "blockId": "pppe-policial-penal-2027:penal:b03",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m03:processo-penal",
+              "disciplineId": "pppe-policial-penal-2027:processo-penal",
+              "blockId": "pppe-policial-penal-2027:processo-penal:b03",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m03:legislacao-especial",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b03",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m03:execucao-penal",
+              "disciplineId": "pppe-policial-penal-2027:execucao-penal",
+              "blockId": "pppe-policial-penal-2027:execucao-penal:b03",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m03:direitos-humanos",
+              "disciplineId": "pppe-policial-penal-2027:direitos-humanos",
+              "blockId": "pppe-policial-penal-2027:direitos-humanos:b03",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pppe-policial-penal-2027:m03:redacao",
+            "topic": "Direitos humanos e segurança prisional"
+          }
+        },
+        {
+          "id": "pppe-policial-penal-2027:m04",
+          "number": 4,
+          "startDate": "2027-01-03",
+          "endDate": "2027-01-09",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pppe-policial-penal-2027:m04:portugues",
+              "disciplineId": "pppe-policial-penal-2027:portugues",
+              "blockId": "pppe-policial-penal-2027:portugues:b04",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m04:informatica",
+              "disciplineId": "pppe-policial-penal-2027:informatica",
+              "blockId": "pppe-policial-penal-2027:informatica:b04",
+              "cycle": 1,
+              "questionTarget": 70,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m04:etica",
+              "disciplineId": "pppe-policial-penal-2027:etica",
+              "blockId": "pppe-policial-penal-2027:etica:b01",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m04:legislacao-estadual",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b04",
+              "cycle": 1,
+              "questionTarget": 130,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m04:administrativo",
+              "disciplineId": "pppe-policial-penal-2027:administrativo",
+              "blockId": "pppe-policial-penal-2027:administrativo:b04",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m04:constitucional",
+              "disciplineId": "pppe-policial-penal-2027:constitucional",
+              "blockId": "pppe-policial-penal-2027:constitucional:b04",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m04:penal",
+              "disciplineId": "pppe-policial-penal-2027:penal",
+              "blockId": "pppe-policial-penal-2027:penal:b04",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m04:processo-penal",
+              "disciplineId": "pppe-policial-penal-2027:processo-penal",
+              "blockId": "pppe-policial-penal-2027:processo-penal:b04",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m04:legislacao-especial",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b04",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m04:execucao-penal",
+              "disciplineId": "pppe-policial-penal-2027:execucao-penal",
+              "blockId": "pppe-policial-penal-2027:execucao-penal:b04",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m04:direitos-humanos",
+              "disciplineId": "pppe-policial-penal-2027:direitos-humanos",
+              "blockId": "pppe-policial-penal-2027:direitos-humanos:b04",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pppe-policial-penal-2027:m04:redacao",
+            "topic": "Combate às facções criminosas"
+          }
+        },
+        {
+          "id": "pppe-policial-penal-2027:m05",
+          "number": 5,
+          "startDate": "2027-01-10",
+          "endDate": "2027-01-16",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pppe-policial-penal-2027:m05:portugues",
+              "disciplineId": "pppe-policial-penal-2027:portugues",
+              "blockId": "pppe-policial-penal-2027:portugues:b05",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m05:informatica",
+              "disciplineId": "pppe-policial-penal-2027:informatica",
+              "blockId": "pppe-policial-penal-2027:informatica:b05",
+              "cycle": 1,
+              "questionTarget": 70,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m05:etica",
+              "disciplineId": "pppe-policial-penal-2027:etica",
+              "blockId": "pppe-policial-penal-2027:etica:b02",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m05:legislacao-estadual",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b05",
+              "cycle": 1,
+              "questionTarget": 130,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m05:administrativo",
+              "disciplineId": "pppe-policial-penal-2027:administrativo",
+              "blockId": "pppe-policial-penal-2027:administrativo:b05",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m05:constitucional",
+              "disciplineId": "pppe-policial-penal-2027:constitucional",
+              "blockId": "pppe-policial-penal-2027:constitucional:b05",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m05:penal",
+              "disciplineId": "pppe-policial-penal-2027:penal",
+              "blockId": "pppe-policial-penal-2027:penal:b05",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m05:processo-penal",
+              "disciplineId": "pppe-policial-penal-2027:processo-penal",
+              "blockId": "pppe-policial-penal-2027:processo-penal:b05",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m05:legislacao-especial",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b05",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m05:execucao-penal",
+              "disciplineId": "pppe-policial-penal-2027:execucao-penal",
+              "blockId": "pppe-policial-penal-2027:execucao-penal:b05",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m05:direitos-humanos",
+              "disciplineId": "pppe-policial-penal-2027:direitos-humanos",
+              "blockId": "pppe-policial-penal-2027:direitos-humanos:b05",
+              "cycle": 1,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pppe-policial-penal-2027:m05:redacao",
+            "topic": "Educação no sistema penitenciário"
+          }
+        },
+        {
+          "id": "pppe-policial-penal-2027:m06",
+          "number": 6,
+          "startDate": "2027-01-17",
+          "endDate": "2027-01-23",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pppe-policial-penal-2027:m06:portugues",
+              "disciplineId": "pppe-policial-penal-2027:portugues",
+              "blockId": "pppe-policial-penal-2027:portugues:b01",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m06:informatica",
+              "disciplineId": "pppe-policial-penal-2027:informatica",
+              "blockId": "pppe-policial-penal-2027:informatica:b01",
+              "cycle": 2,
+              "questionTarget": 70,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m06:etica",
+              "disciplineId": "pppe-policial-penal-2027:etica",
+              "blockId": "pppe-policial-penal-2027:etica:b03",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m06:legislacao-estadual",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b06",
+              "cycle": 1,
+              "questionTarget": 130,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m06:administrativo",
+              "disciplineId": "pppe-policial-penal-2027:administrativo",
+              "blockId": "pppe-policial-penal-2027:administrativo:b06",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m06:constitucional",
+              "disciplineId": "pppe-policial-penal-2027:constitucional",
+              "blockId": "pppe-policial-penal-2027:constitucional:b06",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m06:penal",
+              "disciplineId": "pppe-policial-penal-2027:penal",
+              "blockId": "pppe-policial-penal-2027:penal:b06",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m06:processo-penal",
+              "disciplineId": "pppe-policial-penal-2027:processo-penal",
+              "blockId": "pppe-policial-penal-2027:processo-penal:b06",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m06:legislacao-especial",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b06",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m06:execucao-penal",
+              "disciplineId": "pppe-policial-penal-2027:execucao-penal",
+              "blockId": "pppe-policial-penal-2027:execucao-penal:b06",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m06:direitos-humanos",
+              "disciplineId": "pppe-policial-penal-2027:direitos-humanos",
+              "blockId": "pppe-policial-penal-2027:direitos-humanos:b01",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pppe-policial-penal-2027:m06:redacao",
+            "topic": "Trabalho prisional e reinserção social"
+          }
+        },
+        {
+          "id": "pppe-policial-penal-2027:m07",
+          "number": 7,
+          "startDate": "2027-01-24",
+          "endDate": "2027-01-30",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pppe-policial-penal-2027:m07:portugues",
+              "disciplineId": "pppe-policial-penal-2027:portugues",
+              "blockId": "pppe-policial-penal-2027:portugues:b02",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m07:informatica",
+              "disciplineId": "pppe-policial-penal-2027:informatica",
+              "blockId": "pppe-policial-penal-2027:informatica:b02",
+              "cycle": 2,
+              "questionTarget": 70,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m07:etica",
+              "disciplineId": "pppe-policial-penal-2027:etica",
+              "blockId": "pppe-policial-penal-2027:etica:b01",
+              "cycle": 3,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m07:legislacao-estadual",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b07",
+              "cycle": 1,
+              "questionTarget": 130,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m07:administrativo",
+              "disciplineId": "pppe-policial-penal-2027:administrativo",
+              "blockId": "pppe-policial-penal-2027:administrativo:b07",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m07:constitucional",
+              "disciplineId": "pppe-policial-penal-2027:constitucional",
+              "blockId": "pppe-policial-penal-2027:constitucional:b07",
+              "cycle": 1,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m07:penal",
+              "disciplineId": "pppe-policial-penal-2027:penal",
+              "blockId": "pppe-policial-penal-2027:penal:b01",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m07:processo-penal",
+              "disciplineId": "pppe-policial-penal-2027:processo-penal",
+              "blockId": "pppe-policial-penal-2027:processo-penal:b07",
+              "cycle": 1,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m07:legislacao-especial",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b07",
+              "cycle": 1,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m07:execucao-penal",
+              "disciplineId": "pppe-policial-penal-2027:execucao-penal",
+              "blockId": "pppe-policial-penal-2027:execucao-penal:b07",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m07:direitos-humanos",
+              "disciplineId": "pppe-policial-penal-2027:direitos-humanos",
+              "blockId": "pppe-policial-penal-2027:direitos-humanos:b02",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pppe-policial-penal-2027:m07:redacao",
+            "topic": "Saúde mental no cárcere"
+          }
+        },
+        {
+          "id": "pppe-policial-penal-2027:m08",
+          "number": 8,
+          "startDate": "2027-01-31",
+          "endDate": "2027-02-06",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pppe-policial-penal-2027:m08:portugues",
+              "disciplineId": "pppe-policial-penal-2027:portugues",
+              "blockId": "pppe-policial-penal-2027:portugues:b03",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m08:informatica",
+              "disciplineId": "pppe-policial-penal-2027:informatica",
+              "blockId": "pppe-policial-penal-2027:informatica:b03",
+              "cycle": 2,
+              "questionTarget": 70,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m08:etica",
+              "disciplineId": "pppe-policial-penal-2027:etica",
+              "blockId": "pppe-policial-penal-2027:etica:b02",
+              "cycle": 3,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m08:legislacao-estadual",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b08",
+              "cycle": 1,
+              "questionTarget": 130,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m08:administrativo",
+              "disciplineId": "pppe-policial-penal-2027:administrativo",
+              "blockId": "pppe-policial-penal-2027:administrativo:b01",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m08:constitucional",
+              "disciplineId": "pppe-policial-penal-2027:constitucional",
+              "blockId": "pppe-policial-penal-2027:constitucional:b01",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m08:penal",
+              "disciplineId": "pppe-policial-penal-2027:penal",
+              "blockId": "pppe-policial-penal-2027:penal:b02",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m08:processo-penal",
+              "disciplineId": "pppe-policial-penal-2027:processo-penal",
+              "blockId": "pppe-policial-penal-2027:processo-penal:b01",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m08:legislacao-especial",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b01",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m08:execucao-penal",
+              "disciplineId": "pppe-policial-penal-2027:execucao-penal",
+              "blockId": "pppe-policial-penal-2027:execucao-penal:b01",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m08:direitos-humanos",
+              "disciplineId": "pppe-policial-penal-2027:direitos-humanos",
+              "blockId": "pppe-policial-penal-2027:direitos-humanos:b03",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pppe-policial-penal-2027:m08:redacao",
+            "topic": "A realidade das mulheres encarceradas"
+          }
+        },
+        {
+          "id": "pppe-policial-penal-2027:m09",
+          "number": 9,
+          "startDate": "2027-02-07",
+          "endDate": "2027-02-13",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pppe-policial-penal-2027:m09:portugues",
+              "disciplineId": "pppe-policial-penal-2027:portugues",
+              "blockId": "pppe-policial-penal-2027:portugues:b04",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m09:informatica",
+              "disciplineId": "pppe-policial-penal-2027:informatica",
+              "blockId": "pppe-policial-penal-2027:informatica:b04",
+              "cycle": 2,
+              "questionTarget": 70,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m09:etica",
+              "disciplineId": "pppe-policial-penal-2027:etica",
+              "blockId": "pppe-policial-penal-2027:etica:b03",
+              "cycle": 3,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m09:legislacao-estadual",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b01",
+              "cycle": 2,
+              "questionTarget": 130,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m09:administrativo",
+              "disciplineId": "pppe-policial-penal-2027:administrativo",
+              "blockId": "pppe-policial-penal-2027:administrativo:b02",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m09:constitucional",
+              "disciplineId": "pppe-policial-penal-2027:constitucional",
+              "blockId": "pppe-policial-penal-2027:constitucional:b02",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m09:penal",
+              "disciplineId": "pppe-policial-penal-2027:penal",
+              "blockId": "pppe-policial-penal-2027:penal:b03",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m09:processo-penal",
+              "disciplineId": "pppe-policial-penal-2027:processo-penal",
+              "blockId": "pppe-policial-penal-2027:processo-penal:b02",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m09:legislacao-especial",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b02",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m09:execucao-penal",
+              "disciplineId": "pppe-policial-penal-2027:execucao-penal",
+              "blockId": "pppe-policial-penal-2027:execucao-penal:b02",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m09:direitos-humanos",
+              "disciplineId": "pppe-policial-penal-2027:direitos-humanos",
+              "blockId": "pppe-policial-penal-2027:direitos-humanos:b04",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pppe-policial-penal-2027:m09:redacao",
+            "topic": "Tecnologia e segurança penitenciária"
+          }
+        },
+        {
+          "id": "pppe-policial-penal-2027:m10",
+          "number": 10,
+          "startDate": "2027-02-14",
+          "endDate": "2027-02-20",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pppe-policial-penal-2027:m10:portugues",
+              "disciplineId": "pppe-policial-penal-2027:portugues",
+              "blockId": "pppe-policial-penal-2027:portugues:b05",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m10:informatica",
+              "disciplineId": "pppe-policial-penal-2027:informatica",
+              "blockId": "pppe-policial-penal-2027:informatica:b05",
+              "cycle": 2,
+              "questionTarget": 70,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m10:etica",
+              "disciplineId": "pppe-policial-penal-2027:etica",
+              "blockId": "pppe-policial-penal-2027:etica:b01",
+              "cycle": 4,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m10:legislacao-estadual",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b02",
+              "cycle": 2,
+              "questionTarget": 130,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m10:administrativo",
+              "disciplineId": "pppe-policial-penal-2027:administrativo",
+              "blockId": "pppe-policial-penal-2027:administrativo:b03",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m10:constitucional",
+              "disciplineId": "pppe-policial-penal-2027:constitucional",
+              "blockId": "pppe-policial-penal-2027:constitucional:b03",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m10:penal",
+              "disciplineId": "pppe-policial-penal-2027:penal",
+              "blockId": "pppe-policial-penal-2027:penal:b04",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m10:processo-penal",
+              "disciplineId": "pppe-policial-penal-2027:processo-penal",
+              "blockId": "pppe-policial-penal-2027:processo-penal:b03",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m10:legislacao-especial",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b03",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m10:execucao-penal",
+              "disciplineId": "pppe-policial-penal-2027:execucao-penal",
+              "blockId": "pppe-policial-penal-2027:execucao-penal:b03",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m10:direitos-humanos",
+              "disciplineId": "pppe-policial-penal-2027:direitos-humanos",
+              "blockId": "pppe-policial-penal-2027:direitos-humanos:b05",
+              "cycle": 2,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pppe-policial-penal-2027:m10:redacao",
+            "topic": "Reincidência criminal"
+          }
+        },
+        {
+          "id": "pppe-policial-penal-2027:m11",
+          "number": 11,
+          "startDate": "2027-02-21",
+          "endDate": "2027-02-27",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pppe-policial-penal-2027:m11:portugues",
+              "disciplineId": "pppe-policial-penal-2027:portugues",
+              "blockId": "pppe-policial-penal-2027:portugues:b01",
+              "cycle": 3,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m11:informatica",
+              "disciplineId": "pppe-policial-penal-2027:informatica",
+              "blockId": "pppe-policial-penal-2027:informatica:b01",
+              "cycle": 3,
+              "questionTarget": 70,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m11:etica",
+              "disciplineId": "pppe-policial-penal-2027:etica",
+              "blockId": "pppe-policial-penal-2027:etica:b02",
+              "cycle": 4,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m11:legislacao-estadual",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b03",
+              "cycle": 2,
+              "questionTarget": 130,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m11:administrativo",
+              "disciplineId": "pppe-policial-penal-2027:administrativo",
+              "blockId": "pppe-policial-penal-2027:administrativo:b04",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m11:constitucional",
+              "disciplineId": "pppe-policial-penal-2027:constitucional",
+              "blockId": "pppe-policial-penal-2027:constitucional:b04",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m11:penal",
+              "disciplineId": "pppe-policial-penal-2027:penal",
+              "blockId": "pppe-policial-penal-2027:penal:b05",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m11:processo-penal",
+              "disciplineId": "pppe-policial-penal-2027:processo-penal",
+              "blockId": "pppe-policial-penal-2027:processo-penal:b04",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m11:legislacao-especial",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b04",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m11:execucao-penal",
+              "disciplineId": "pppe-policial-penal-2027:execucao-penal",
+              "blockId": "pppe-policial-penal-2027:execucao-penal:b04",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m11:direitos-humanos",
+              "disciplineId": "pppe-policial-penal-2027:direitos-humanos",
+              "blockId": "pppe-policial-penal-2027:direitos-humanos:b01",
+              "cycle": 3,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pppe-policial-penal-2027:m11:redacao",
+            "topic": "Alternativas ao encarceramento"
+          }
+        },
+        {
+          "id": "pppe-policial-penal-2027:m12",
+          "number": 12,
+          "startDate": "2027-02-28",
+          "endDate": "2027-03-06",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pppe-policial-penal-2027:m12:portugues",
+              "disciplineId": "pppe-policial-penal-2027:portugues",
+              "blockId": "pppe-policial-penal-2027:portugues:b02",
+              "cycle": 3,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m12:informatica",
+              "disciplineId": "pppe-policial-penal-2027:informatica",
+              "blockId": "pppe-policial-penal-2027:informatica:b02",
+              "cycle": 3,
+              "questionTarget": 70,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m12:etica",
+              "disciplineId": "pppe-policial-penal-2027:etica",
+              "blockId": "pppe-policial-penal-2027:etica:b03",
+              "cycle": 4,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m12:legislacao-estadual",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b04",
+              "cycle": 2,
+              "questionTarget": 130,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m12:administrativo",
+              "disciplineId": "pppe-policial-penal-2027:administrativo",
+              "blockId": "pppe-policial-penal-2027:administrativo:b05",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m12:constitucional",
+              "disciplineId": "pppe-policial-penal-2027:constitucional",
+              "blockId": "pppe-policial-penal-2027:constitucional:b05",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m12:penal",
+              "disciplineId": "pppe-policial-penal-2027:penal",
+              "blockId": "pppe-policial-penal-2027:penal:b06",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m12:processo-penal",
+              "disciplineId": "pppe-policial-penal-2027:processo-penal",
+              "blockId": "pppe-policial-penal-2027:processo-penal:b05",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m12:legislacao-especial",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b05",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m12:execucao-penal",
+              "disciplineId": "pppe-policial-penal-2027:execucao-penal",
+              "blockId": "pppe-policial-penal-2027:execucao-penal:b05",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m12:direitos-humanos",
+              "disciplineId": "pppe-policial-penal-2027:direitos-humanos",
+              "blockId": "pppe-policial-penal-2027:direitos-humanos:b02",
+              "cycle": 3,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pppe-policial-penal-2027:m12:redacao",
+            "topic": "Valorização dos policiais penais"
+          }
+        },
+        {
+          "id": "pppe-policial-penal-2027:m13",
+          "number": 13,
+          "startDate": "2027-03-07",
+          "endDate": "2027-03-13",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pppe-policial-penal-2027:m13:portugues",
+              "disciplineId": "pppe-policial-penal-2027:portugues",
+              "blockId": "pppe-policial-penal-2027:portugues:b03",
+              "cycle": 3,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m13:informatica",
+              "disciplineId": "pppe-policial-penal-2027:informatica",
+              "blockId": "pppe-policial-penal-2027:informatica:b03",
+              "cycle": 3,
+              "questionTarget": 70,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m13:etica",
+              "disciplineId": "pppe-policial-penal-2027:etica",
+              "blockId": "pppe-policial-penal-2027:etica:b01",
+              "cycle": 5,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m13:legislacao-estadual",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b05",
+              "cycle": 2,
+              "questionTarget": 130,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m13:administrativo",
+              "disciplineId": "pppe-policial-penal-2027:administrativo",
+              "blockId": "pppe-policial-penal-2027:administrativo:b06",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m13:constitucional",
+              "disciplineId": "pppe-policial-penal-2027:constitucional",
+              "blockId": "pppe-policial-penal-2027:constitucional:b06",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m13:penal",
+              "disciplineId": "pppe-policial-penal-2027:penal",
+              "blockId": "pppe-policial-penal-2027:penal:b01",
+              "cycle": 3,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m13:processo-penal",
+              "disciplineId": "pppe-policial-penal-2027:processo-penal",
+              "blockId": "pppe-policial-penal-2027:processo-penal:b06",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m13:legislacao-especial",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b06",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m13:execucao-penal",
+              "disciplineId": "pppe-policial-penal-2027:execucao-penal",
+              "blockId": "pppe-policial-penal-2027:execucao-penal:b06",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m13:direitos-humanos",
+              "disciplineId": "pppe-policial-penal-2027:direitos-humanos",
+              "blockId": "pppe-policial-penal-2027:direitos-humanos:b03",
+              "cycle": 3,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pppe-policial-penal-2027:m13:redacao",
+            "topic": "Participação social na execução penal"
+          }
+        },
+        {
+          "id": "pppe-policial-penal-2027:m14",
+          "number": 14,
+          "startDate": "2027-03-14",
+          "endDate": "2027-03-20",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pppe-policial-penal-2027:m14:portugues",
+              "disciplineId": "pppe-policial-penal-2027:portugues",
+              "blockId": "pppe-policial-penal-2027:portugues:b04",
+              "cycle": 3,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m14:informatica",
+              "disciplineId": "pppe-policial-penal-2027:informatica",
+              "blockId": "pppe-policial-penal-2027:informatica:b04",
+              "cycle": 3,
+              "questionTarget": 70,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m14:etica",
+              "disciplineId": "pppe-policial-penal-2027:etica",
+              "blockId": "pppe-policial-penal-2027:etica:b02",
+              "cycle": 5,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m14:legislacao-estadual",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b06",
+              "cycle": 2,
+              "questionTarget": 130,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m14:administrativo",
+              "disciplineId": "pppe-policial-penal-2027:administrativo",
+              "blockId": "pppe-policial-penal-2027:administrativo:b07",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m14:constitucional",
+              "disciplineId": "pppe-policial-penal-2027:constitucional",
+              "blockId": "pppe-policial-penal-2027:constitucional:b07",
+              "cycle": 2,
+              "questionTarget": 80,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m14:penal",
+              "disciplineId": "pppe-policial-penal-2027:penal",
+              "blockId": "pppe-policial-penal-2027:penal:b02",
+              "cycle": 3,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m14:processo-penal",
+              "disciplineId": "pppe-policial-penal-2027:processo-penal",
+              "blockId": "pppe-policial-penal-2027:processo-penal:b07",
+              "cycle": 2,
+              "questionTarget": 90,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m14:legislacao-especial",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b07",
+              "cycle": 2,
+              "questionTarget": 120,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m14:execucao-penal",
+              "disciplineId": "pppe-policial-penal-2027:execucao-penal",
+              "blockId": "pppe-policial-penal-2027:execucao-penal:b07",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m14:direitos-humanos",
+              "disciplineId": "pppe-policial-penal-2027:direitos-humanos",
+              "blockId": "pppe-policial-penal-2027:direitos-humanos:b04",
+              "cycle": 3,
+              "questionTarget": 60,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pppe-policial-penal-2027:m14:redacao",
+            "topic": "Desafios do sistema prisional brasileiro"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pmpe-soldado-2027",
+      "name": "PMPE 2027",
+      "role": "Soldado",
+      "examDate": "2027-02-21",
+      "startDate": "2026-12-13",
+      "endDate": "2027-02-20",
+      "officialNoticePage": "https://www.institutoaocp.org.br/concursos/714",
+      "weeklyQuestionTarget": 1050,
+      "totalQuestionTarget": 10500,
+      "firstFullCycleWeek": 8,
+      "disciplines": [
+        {
+          "id": "pmpe-soldado-2027:portugues",
+          "name": "Língua Portuguesa",
+          "weeklyQuestionTarget": 200,
+          "blocks": [
+            {
+              "id": "pmpe-soldado-2027:portugues:b01",
+              "order": 1,
+              "topic": "Compreensão e interpretação de textos, tipologias e gêneros textuais, figuras de linguagem e variação linguística."
+            },
+            {
+              "id": "pmpe-soldado-2027:portugues:b02",
+              "order": 2,
+              "topic": "Ortografia oficial, acentuação gráfica, processos de formação e significação das palavras."
+            },
+            {
+              "id": "pmpe-soldado-2027:portugues:b03",
+              "order": 3,
+              "topic": "Emprego das classes de palavras e funções do \"que\" e do \"se\"."
+            },
+            {
+              "id": "pmpe-soldado-2027:portugues:b04",
+              "order": 4,
+              "topic": "Sintaxe da oração e do período, relações semânticas entre orações e parágrafos e mecanismos de coesão."
+            },
+            {
+              "id": "pmpe-soldado-2027:portugues:b05",
+              "order": 5,
+              "topic": "Pontuação, crase e colocação pronominal."
+            },
+            {
+              "id": "pmpe-soldado-2027:portugues:b06",
+              "order": 6,
+              "topic": "Concordância nominal e verbal e regência nominal e verbal."
+            }
+          ]
+        },
+        {
+          "id": "pmpe-soldado-2027:historia-pe",
+          "name": "História de Pernambuco",
+          "weeklyQuestionTarget": 150,
+          "blocks": [
+            {
+              "id": "pmpe-soldado-2027:historia-pe:b01",
+              "order": 1,
+              "topic": "Ocupação e colonização: contatos iniciais com os nativos, Capitanias Hereditárias, Duarte Coelho e a importância do açúcar."
+            },
+            {
+              "id": "pmpe-soldado-2027:historia-pe:b02",
+              "order": 2,
+              "topic": "Formação de Olinda e Recife, presença holandesa e governo de Maurício de Nassau."
+            },
+            {
+              "id": "pmpe-soldado-2027:historia-pe:b03",
+              "order": 3,
+              "topic": "Resistência: formação de quilombos, Insurreição Pernambucana (1654) e Guerra dos Mascates (1710)."
+            },
+            {
+              "id": "pmpe-soldado-2027:historia-pe:b04",
+              "order": 4,
+              "topic": "Movimentos emancipacionistas: Revolução Pernambucana (1817), Confederação do Equador (1824), Guerra dos Cabanos (1835) e Revolução Praieira (1848)."
+            },
+            {
+              "id": "pmpe-soldado-2027:historia-pe:b05",
+              "order": 5,
+              "topic": "Pernambuco republicano, cultura popular (frevo, maracatu, culinária e festas) e aspectos afro-brasileiros."
+            }
+          ]
+        },
+        {
+          "id": "pmpe-soldado-2027:rlm",
+          "name": "Raciocínio Lógico",
+          "weeklyQuestionTarget": 160,
+          "blocks": [
+            {
+              "id": "pmpe-soldado-2027:rlm:b01",
+              "order": 1,
+              "topic": "Proposições, conectivos lógicos e tabelas-verdade."
+            },
+            {
+              "id": "pmpe-soldado-2027:rlm:b02",
+              "order": 2,
+              "topic": "Equivalência e implicação lógica, negações, quantificadores e falácias."
+            },
+            {
+              "id": "pmpe-soldado-2027:rlm:b03",
+              "order": 3,
+              "topic": "Lógica de argumentação (analogias, inferências, deduções, argumentos válidos) e diagramas lógicos."
+            },
+            {
+              "id": "pmpe-soldado-2027:rlm:b04",
+              "order": 4,
+              "topic": "Princípios de contagem, princípio multiplicativo, permutações, arranjos e combinações."
+            },
+            {
+              "id": "pmpe-soldado-2027:rlm:b05",
+              "order": 5,
+              "topic": "Probabilidade."
+            }
+          ]
+        },
+        {
+          "id": "pmpe-soldado-2027:informatica",
+          "name": "Informática",
+          "weeklyQuestionTarget": 170,
+          "blocks": [
+            {
+              "id": "pmpe-soldado-2027:informatica:b01",
+              "order": 1,
+              "topic": "Internet e intranet, navegadores, serviços de internet e computação em nuvem."
+            },
+            {
+              "id": "pmpe-soldado-2027:informatica:b02",
+              "order": 2,
+              "topic": "Segurança da informação: ameaças, vulnerabilidades, malwares, phishing, criptografia, autenticação e boas práticas."
+            },
+            {
+              "id": "pmpe-soldado-2027:informatica:b03",
+              "order": 3,
+              "topic": "Armazenamento e backup (tipos e restauração) e organização de computadores: processador, memórias e periféricos."
+            },
+            {
+              "id": "pmpe-soldado-2027:informatica:b04",
+              "order": 4,
+              "topic": "Windows 11: arquivos, pastas, programas, configurações, Painel de Controle e Prompt de Comando."
+            },
+            {
+              "id": "pmpe-soldado-2027:informatica:b05",
+              "order": 5,
+              "topic": "Word 2019 e Writer; PowerPoint 2019 e Impress."
+            },
+            {
+              "id": "pmpe-soldado-2027:informatica:b06",
+              "order": 6,
+              "topic": "Excel 2019 e Calc: fórmulas, funções, gráficos e tabelas."
+            }
+          ]
+        },
+        {
+          "id": "pmpe-soldado-2027:constitucional",
+          "name": "Direito Constitucional",
+          "weeklyQuestionTarget": 170,
+          "blocks": [
+            {
+              "id": "pmpe-soldado-2027:constitucional:b01",
+              "order": 1,
+              "topic": "Princípios fundamentais e direitos e deveres individuais e coletivos (art. 5º)."
+            },
+            {
+              "id": "pmpe-soldado-2027:constitucional:b02",
+              "order": 2,
+              "topic": "Direitos sociais, nacionalidade, direitos políticos e remédios constitucionais."
+            },
+            {
+              "id": "pmpe-soldado-2027:constitucional:b03",
+              "order": 3,
+              "topic": "Organização do Estado: organização político-administrativa, repartição de competências, União, Estados e Municípios."
+            },
+            {
+              "id": "pmpe-soldado-2027:constitucional:b04",
+              "order": 4,
+              "topic": "Administração pública, servidores públicos e militares dos Estados (art. 42)."
+            },
+            {
+              "id": "pmpe-soldado-2027:constitucional:b05",
+              "order": 5,
+              "topic": "Organização dos Poderes (Legislativo, Executivo e Judiciário) e funções essenciais à Justiça."
+            },
+            {
+              "id": "pmpe-soldado-2027:constitucional:b06",
+              "order": 6,
+              "topic": "Defesa do Estado e das instituições democráticas e segurança pública (art. 144)."
+            }
+          ]
+        },
+        {
+          "id": "pmpe-soldado-2027:dh-legislacao",
+          "name": "Direitos Humanos e Legislação Extravagante",
+          "weeklyQuestionTarget": 200,
+          "blocks": [
+            {
+              "id": "pmpe-soldado-2027:dh-legislacao:b01",
+              "order": 1,
+              "topic": "Teoria geral, evolução histórica e gerações dos direitos humanos; incorporação dos tratados (CF, art. 5º, §§ 2º e 3º)."
+            },
+            {
+              "id": "pmpe-soldado-2027:dh-legislacao:b02",
+              "order": 2,
+              "topic": "Declaração Universal dos Direitos Humanos (1948) e Pacto de San José da Costa Rica (Decreto 678/1992)."
+            },
+            {
+              "id": "pmpe-soldado-2027:dh-legislacao:b03",
+              "order": 3,
+              "topic": "ECA (Lei 8.069/1990): ato infracional, apreensão, atuação policial, Conselho Tutelar e crimes."
+            },
+            {
+              "id": "pmpe-soldado-2027:dh-legislacao:b04",
+              "order": 4,
+              "topic": "Abuso de Autoridade (Lei 13.869/2019) e Tortura (Lei 9.455/1997)."
+            },
+            {
+              "id": "pmpe-soldado-2027:dh-legislacao:b05",
+              "order": 5,
+              "topic": "Maria da Penha (Lei 11.340/2006) e crimes de preconceito de raça ou de cor (Lei 7.716/1989)."
+            },
+            {
+              "id": "pmpe-soldado-2027:dh-legislacao:b06",
+              "order": 6,
+              "topic": "Crimes Hediondos (Lei 8.072/1990) e Lei de Drogas (Lei 11.343/2006)."
+            },
+            {
+              "id": "pmpe-soldado-2027:dh-legislacao:b07",
+              "order": 7,
+              "topic": "Crimes Ambientais (Lei 9.605/1998), Estatuto da Pessoa Idosa (Lei 10.741/2003) e Estatuto da Juventude (Lei 12.852/2013)."
+            },
+            {
+              "id": "pmpe-soldado-2027:dh-legislacao:b08",
+              "order": 8,
+              "topic": "Estatuto dos Policiais Militares de Pernambuco (Lei estadual 6.783/1974)."
+            }
+          ]
+        }
+      ],
+      "weeks": [
+        {
+          "id": "pmpe-soldado-2027:m01",
+          "number": 1,
+          "startDate": "2026-12-13",
+          "endDate": "2026-12-19",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pmpe-soldado-2027:m01:portugues",
+              "disciplineId": "pmpe-soldado-2027:portugues",
+              "blockId": "pmpe-soldado-2027:portugues:b01",
+              "cycle": 1,
+              "questionTarget": 200,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m01:historia-pe",
+              "disciplineId": "pmpe-soldado-2027:historia-pe",
+              "blockId": "pmpe-soldado-2027:historia-pe:b01",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m01:rlm",
+              "disciplineId": "pmpe-soldado-2027:rlm",
+              "blockId": "pmpe-soldado-2027:rlm:b01",
+              "cycle": 1,
+              "questionTarget": 160,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m01:informatica",
+              "disciplineId": "pmpe-soldado-2027:informatica",
+              "blockId": "pmpe-soldado-2027:informatica:b01",
+              "cycle": 1,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m01:constitucional",
+              "disciplineId": "pmpe-soldado-2027:constitucional",
+              "blockId": "pmpe-soldado-2027:constitucional:b01",
+              "cycle": 1,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m01:dh-legislacao",
+              "disciplineId": "pmpe-soldado-2027:dh-legislacao",
+              "blockId": "pmpe-soldado-2027:dh-legislacao:b01",
+              "cycle": 1,
+              "questionTarget": 200,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pmpe-soldado-2027:m01:redacao",
+            "topic": "Policiamento ostensivo e prevenção da violência urbana"
+          }
+        },
+        {
+          "id": "pmpe-soldado-2027:m02",
+          "number": 2,
+          "startDate": "2026-12-20",
+          "endDate": "2026-12-26",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pmpe-soldado-2027:m02:portugues",
+              "disciplineId": "pmpe-soldado-2027:portugues",
+              "blockId": "pmpe-soldado-2027:portugues:b02",
+              "cycle": 1,
+              "questionTarget": 200,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m02:historia-pe",
+              "disciplineId": "pmpe-soldado-2027:historia-pe",
+              "blockId": "pmpe-soldado-2027:historia-pe:b02",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m02:rlm",
+              "disciplineId": "pmpe-soldado-2027:rlm",
+              "blockId": "pmpe-soldado-2027:rlm:b02",
+              "cycle": 1,
+              "questionTarget": 160,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m02:informatica",
+              "disciplineId": "pmpe-soldado-2027:informatica",
+              "blockId": "pmpe-soldado-2027:informatica:b02",
+              "cycle": 1,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m02:constitucional",
+              "disciplineId": "pmpe-soldado-2027:constitucional",
+              "blockId": "pmpe-soldado-2027:constitucional:b02",
+              "cycle": 1,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m02:dh-legislacao",
+              "disciplineId": "pmpe-soldado-2027:dh-legislacao",
+              "blockId": "pmpe-soldado-2027:dh-legislacao:b02",
+              "cycle": 1,
+              "questionTarget": 200,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pmpe-soldado-2027:m02:redacao",
+            "topic": "Violência contra a mulher e o papel da polícia"
+          }
+        },
+        {
+          "id": "pmpe-soldado-2027:m03",
+          "number": 3,
+          "startDate": "2026-12-27",
+          "endDate": "2027-01-02",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pmpe-soldado-2027:m03:portugues",
+              "disciplineId": "pmpe-soldado-2027:portugues",
+              "blockId": "pmpe-soldado-2027:portugues:b03",
+              "cycle": 1,
+              "questionTarget": 200,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m03:historia-pe",
+              "disciplineId": "pmpe-soldado-2027:historia-pe",
+              "blockId": "pmpe-soldado-2027:historia-pe:b03",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m03:rlm",
+              "disciplineId": "pmpe-soldado-2027:rlm",
+              "blockId": "pmpe-soldado-2027:rlm:b03",
+              "cycle": 1,
+              "questionTarget": 160,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m03:informatica",
+              "disciplineId": "pmpe-soldado-2027:informatica",
+              "blockId": "pmpe-soldado-2027:informatica:b03",
+              "cycle": 1,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m03:constitucional",
+              "disciplineId": "pmpe-soldado-2027:constitucional",
+              "blockId": "pmpe-soldado-2027:constitucional:b03",
+              "cycle": 1,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m03:dh-legislacao",
+              "disciplineId": "pmpe-soldado-2027:dh-legislacao",
+              "blockId": "pmpe-soldado-2027:dh-legislacao:b03",
+              "cycle": 1,
+              "questionTarget": 200,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pmpe-soldado-2027:m03:redacao",
+            "topic": "Câmeras corporais e transparência na atividade policial"
+          }
+        },
+        {
+          "id": "pmpe-soldado-2027:m04",
+          "number": 4,
+          "startDate": "2027-01-03",
+          "endDate": "2027-01-09",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pmpe-soldado-2027:m04:portugues",
+              "disciplineId": "pmpe-soldado-2027:portugues",
+              "blockId": "pmpe-soldado-2027:portugues:b04",
+              "cycle": 1,
+              "questionTarget": 200,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m04:historia-pe",
+              "disciplineId": "pmpe-soldado-2027:historia-pe",
+              "blockId": "pmpe-soldado-2027:historia-pe:b04",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m04:rlm",
+              "disciplineId": "pmpe-soldado-2027:rlm",
+              "blockId": "pmpe-soldado-2027:rlm:b04",
+              "cycle": 1,
+              "questionTarget": 160,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m04:informatica",
+              "disciplineId": "pmpe-soldado-2027:informatica",
+              "blockId": "pmpe-soldado-2027:informatica:b04",
+              "cycle": 1,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m04:constitucional",
+              "disciplineId": "pmpe-soldado-2027:constitucional",
+              "blockId": "pmpe-soldado-2027:constitucional:b04",
+              "cycle": 1,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m04:dh-legislacao",
+              "disciplineId": "pmpe-soldado-2027:dh-legislacao",
+              "blockId": "pmpe-soldado-2027:dh-legislacao:b04",
+              "cycle": 1,
+              "questionTarget": 200,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pmpe-soldado-2027:m04:redacao",
+            "topic": "Saúde mental dos profissionais de segurança pública"
+          }
+        },
+        {
+          "id": "pmpe-soldado-2027:m05",
+          "number": 5,
+          "startDate": "2027-01-10",
+          "endDate": "2027-01-16",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pmpe-soldado-2027:m05:portugues",
+              "disciplineId": "pmpe-soldado-2027:portugues",
+              "blockId": "pmpe-soldado-2027:portugues:b05",
+              "cycle": 1,
+              "questionTarget": 200,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m05:historia-pe",
+              "disciplineId": "pmpe-soldado-2027:historia-pe",
+              "blockId": "pmpe-soldado-2027:historia-pe:b05",
+              "cycle": 1,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m05:rlm",
+              "disciplineId": "pmpe-soldado-2027:rlm",
+              "blockId": "pmpe-soldado-2027:rlm:b05",
+              "cycle": 1,
+              "questionTarget": 160,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m05:informatica",
+              "disciplineId": "pmpe-soldado-2027:informatica",
+              "blockId": "pmpe-soldado-2027:informatica:b05",
+              "cycle": 1,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m05:constitucional",
+              "disciplineId": "pmpe-soldado-2027:constitucional",
+              "blockId": "pmpe-soldado-2027:constitucional:b05",
+              "cycle": 1,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m05:dh-legislacao",
+              "disciplineId": "pmpe-soldado-2027:dh-legislacao",
+              "blockId": "pmpe-soldado-2027:dh-legislacao:b05",
+              "cycle": 1,
+              "questionTarget": 200,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pmpe-soldado-2027:m05:redacao",
+            "topic": "Juventude, drogas e criminalidade"
+          }
+        },
+        {
+          "id": "pmpe-soldado-2027:m06",
+          "number": 6,
+          "startDate": "2027-01-17",
+          "endDate": "2027-01-23",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pmpe-soldado-2027:m06:portugues",
+              "disciplineId": "pmpe-soldado-2027:portugues",
+              "blockId": "pmpe-soldado-2027:portugues:b06",
+              "cycle": 1,
+              "questionTarget": 200,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m06:historia-pe",
+              "disciplineId": "pmpe-soldado-2027:historia-pe",
+              "blockId": "pmpe-soldado-2027:historia-pe:b01",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m06:rlm",
+              "disciplineId": "pmpe-soldado-2027:rlm",
+              "blockId": "pmpe-soldado-2027:rlm:b01",
+              "cycle": 2,
+              "questionTarget": 160,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m06:informatica",
+              "disciplineId": "pmpe-soldado-2027:informatica",
+              "blockId": "pmpe-soldado-2027:informatica:b06",
+              "cycle": 1,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m06:constitucional",
+              "disciplineId": "pmpe-soldado-2027:constitucional",
+              "blockId": "pmpe-soldado-2027:constitucional:b06",
+              "cycle": 1,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m06:dh-legislacao",
+              "disciplineId": "pmpe-soldado-2027:dh-legislacao",
+              "blockId": "pmpe-soldado-2027:dh-legislacao:b06",
+              "cycle": 1,
+              "questionTarget": 200,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pmpe-soldado-2027:m06:redacao",
+            "topic": "Polícia comunitária e confiança da população"
+          }
+        },
+        {
+          "id": "pmpe-soldado-2027:m07",
+          "number": 7,
+          "startDate": "2027-01-24",
+          "endDate": "2027-01-30",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pmpe-soldado-2027:m07:portugues",
+              "disciplineId": "pmpe-soldado-2027:portugues",
+              "blockId": "pmpe-soldado-2027:portugues:b01",
+              "cycle": 2,
+              "questionTarget": 200,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m07:historia-pe",
+              "disciplineId": "pmpe-soldado-2027:historia-pe",
+              "blockId": "pmpe-soldado-2027:historia-pe:b02",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m07:rlm",
+              "disciplineId": "pmpe-soldado-2027:rlm",
+              "blockId": "pmpe-soldado-2027:rlm:b02",
+              "cycle": 2,
+              "questionTarget": 160,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m07:informatica",
+              "disciplineId": "pmpe-soldado-2027:informatica",
+              "blockId": "pmpe-soldado-2027:informatica:b01",
+              "cycle": 2,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m07:constitucional",
+              "disciplineId": "pmpe-soldado-2027:constitucional",
+              "blockId": "pmpe-soldado-2027:constitucional:b01",
+              "cycle": 2,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m07:dh-legislacao",
+              "disciplineId": "pmpe-soldado-2027:dh-legislacao",
+              "blockId": "pmpe-soldado-2027:dh-legislacao:b07",
+              "cycle": 1,
+              "questionTarget": 200,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pmpe-soldado-2027:m07:redacao",
+            "topic": "Golpes digitais e crimes cibernéticos"
+          }
+        },
+        {
+          "id": "pmpe-soldado-2027:m08",
+          "number": 8,
+          "startDate": "2027-01-31",
+          "endDate": "2027-02-06",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pmpe-soldado-2027:m08:portugues",
+              "disciplineId": "pmpe-soldado-2027:portugues",
+              "blockId": "pmpe-soldado-2027:portugues:b02",
+              "cycle": 2,
+              "questionTarget": 200,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m08:historia-pe",
+              "disciplineId": "pmpe-soldado-2027:historia-pe",
+              "blockId": "pmpe-soldado-2027:historia-pe:b03",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m08:rlm",
+              "disciplineId": "pmpe-soldado-2027:rlm",
+              "blockId": "pmpe-soldado-2027:rlm:b03",
+              "cycle": 2,
+              "questionTarget": 160,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m08:informatica",
+              "disciplineId": "pmpe-soldado-2027:informatica",
+              "blockId": "pmpe-soldado-2027:informatica:b02",
+              "cycle": 2,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m08:constitucional",
+              "disciplineId": "pmpe-soldado-2027:constitucional",
+              "blockId": "pmpe-soldado-2027:constitucional:b02",
+              "cycle": 2,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m08:dh-legislacao",
+              "disciplineId": "pmpe-soldado-2027:dh-legislacao",
+              "blockId": "pmpe-soldado-2027:dh-legislacao:b08",
+              "cycle": 1,
+              "questionTarget": 200,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pmpe-soldado-2027:m08:redacao",
+            "topic": "Racismo e abordagem policial"
+          }
+        },
+        {
+          "id": "pmpe-soldado-2027:m09",
+          "number": 9,
+          "startDate": "2027-02-07",
+          "endDate": "2027-02-13",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pmpe-soldado-2027:m09:portugues",
+              "disciplineId": "pmpe-soldado-2027:portugues",
+              "blockId": "pmpe-soldado-2027:portugues:b03",
+              "cycle": 2,
+              "questionTarget": 200,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m09:historia-pe",
+              "disciplineId": "pmpe-soldado-2027:historia-pe",
+              "blockId": "pmpe-soldado-2027:historia-pe:b04",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m09:rlm",
+              "disciplineId": "pmpe-soldado-2027:rlm",
+              "blockId": "pmpe-soldado-2027:rlm:b04",
+              "cycle": 2,
+              "questionTarget": 160,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m09:informatica",
+              "disciplineId": "pmpe-soldado-2027:informatica",
+              "blockId": "pmpe-soldado-2027:informatica:b03",
+              "cycle": 2,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m09:constitucional",
+              "disciplineId": "pmpe-soldado-2027:constitucional",
+              "blockId": "pmpe-soldado-2027:constitucional:b03",
+              "cycle": 2,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m09:dh-legislacao",
+              "disciplineId": "pmpe-soldado-2027:dh-legislacao",
+              "blockId": "pmpe-soldado-2027:dh-legislacao:b01",
+              "cycle": 2,
+              "questionTarget": 200,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pmpe-soldado-2027:m09:redacao",
+            "topic": "Combate ao crime organizado"
+          }
+        },
+        {
+          "id": "pmpe-soldado-2027:m10",
+          "number": 10,
+          "startDate": "2027-02-14",
+          "endDate": "2027-02-20",
+          "questionTarget": 1050,
+          "tasks": [
+            {
+              "id": "pmpe-soldado-2027:m10:portugues",
+              "disciplineId": "pmpe-soldado-2027:portugues",
+              "blockId": "pmpe-soldado-2027:portugues:b04",
+              "cycle": 2,
+              "questionTarget": 200,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m10:historia-pe",
+              "disciplineId": "pmpe-soldado-2027:historia-pe",
+              "blockId": "pmpe-soldado-2027:historia-pe:b05",
+              "cycle": 2,
+              "questionTarget": 150,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m10:rlm",
+              "disciplineId": "pmpe-soldado-2027:rlm",
+              "blockId": "pmpe-soldado-2027:rlm:b05",
+              "cycle": 2,
+              "questionTarget": 160,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m10:informatica",
+              "disciplineId": "pmpe-soldado-2027:informatica",
+              "blockId": "pmpe-soldado-2027:informatica:b04",
+              "cycle": 2,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m10:constitucional",
+              "disciplineId": "pmpe-soldado-2027:constitucional",
+              "blockId": "pmpe-soldado-2027:constitucional:b04",
+              "cycle": 2,
+              "questionTarget": 170,
+              "questionLinks": []
+            },
+            {
+              "id": "pmpe-soldado-2027:m10:dh-legislacao",
+              "disciplineId": "pmpe-soldado-2027:dh-legislacao",
+              "blockId": "pmpe-soldado-2027:dh-legislacao:b02",
+              "cycle": 2,
+              "questionTarget": 200,
+              "questionLinks": []
+            }
+          ],
+          "essay": {
+            "id": "pmpe-soldado-2027:m10:redacao",
+            "topic": "Direitos humanos e atividade policial"
+          }
+        }
+      ]
+    }
+  ]
+}

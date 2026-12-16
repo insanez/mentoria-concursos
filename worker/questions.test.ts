@@ -1,0 +1,301 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it } from 'vitest';
+import type {
+  AnswerResult,
+  GenerateResult,
+  Question,
+  QuestionBlockOption,
+  QuestionLaw,
+  QuestionLawDetail,
+  QuestionReport,
+  SolveQuestion,
+  UndoResult,
+} from '../src/lib/question-types';
+import { handleApi, type AppEnv } from './app';
+import { hashPassword } from './crypto';
+import { sanitizeQuestions, sliceLaw } from './question-ai';
+import { QUESTION_RPC_METHODS } from './questions';
+import { createTestDb } from './test/sqlite-d1';
+
+const BASE = 'https://mentoria.example.com';
+const LAW = 'pmal-estatuto';
+const BLOCK = 'pmal-soldado-2027:legislacao-pmal:b01';
+const LAW_TEXT = `LEI DE TESTE
+Art. 1º Este Estatuto regula a situação, os deveres e os direitos dos policiais militares.
+Art. 2º A carreira policial militar é caracterizada por atividade contínua.
+§ 1º   A carreira é privativa do pessoal
+da ativa.`;
+
+let env: AppEnv;
+let db: ReturnType<typeof createTestDb>;
+let mentor: string;
+let student: string;
+let prompts: string[];
+
+async function call(path: string, body?: unknown, cookie?: string) {
+  const res = await handleApi(
+    new Request(`${BASE}${path}`, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: {
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(cookie ? { Cookie: cookie } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }),
+    env,
+  );
+  return { status: res.status, data: (await res.json()) as Record<string, unknown>, setCookie: res.headers.get('Set-Cookie') };
+}
+
+async function loginAs(email: string, password: string) {
+  const res = await call('/api/auth/login', { email, password });
+  expect(res.status).toBe(200);
+  return res.setCookie!.split(';')[0];
+}
+
+async function rpc<T = unknown>(cookie: string, method: string, ...args: unknown[]) {
+  const res = await call('/api/rpc', { method, args }, cookie);
+  return { status: res.status, result: res.data.result as T, error: res.data.error as string | undefined };
+}
+
+async function ok<T = unknown>(cookie: string, method: string, ...args: unknown[]): Promise<T> {
+  const res = await rpc<T>(cookie, method, ...args);
+  if (res.status !== 200) throw new Error(`${method}: ${res.status} ${res.error}`);
+  return res.result;
+}
+
+const item = (over: Record<string, unknown> = {}) => ({
+  article: 'art. 2º, § 1º',
+  intro: 'Acerca do Estatuto, julgue o item a seguir.',
+  statement: 'A carreira policial militar é privativa do pessoal da ativa.',
+  answer: 'C',
+  law_excerpt: 'A carreira é privativa do pessoal da ativa.',
+  explanation: 'É o que diz o § 1º do art. 2º.',
+  ...over,
+});
+
+/** A IA de mentira devolve estes itens, uma lista por chamada (a última se repete). */
+function fakeAi(...replies: unknown[]) {
+  let n = 0;
+  env.AI = {
+    run: async (_model, input) => {
+      prompts.push(JSON.stringify(input.messages));
+      const reply = replies[Math.min(n++, replies.length - 1)];
+      if (reply instanceof Error) throw reply;
+      return { response: reply };
+    },
+  };
+}
+
+const lawInput = async (over: Record<string, unknown> = {}) => {
+  const l = await ok<QuestionLawDetail>(mentor, 'getQuestionLaw', LAW);
+  return { name: l.name, reference: l.reference, template_id: l.template_id, block_id: l.block_id, law_text: LAW_TEXT, ...over };
+};
+
+/** Grava questões direto no banco e devolve os ids. */
+function seed(rows: { answer?: string; status?: string; law?: string }[]): number[] {
+  return rows.map((r, i) =>
+    Number(
+      db.raw
+        .prepare(
+          `INSERT INTO questions (law_id, article, intro, statement, answer, law_excerpt, explanation, status, created_at, updated_at)
+           VALUES (?, 'art. 1º', 'Julgue o item.', ?, ?, 'trecho da lei', 'explicação', ?, '', '')`,
+        )
+        .run(r.law ?? LAW, `Enunciado ${i}`, r.answer ?? 'C', r.status ?? 'approved').lastInsertRowid,
+    ),
+  );
+}
+
+beforeEach(async () => {
+  db = createTestDb();
+  env = { DB: db };
+  prompts = [];
+  const insert = db.raw.prepare('INSERT INTO users (id, role, full_name, email, password_hash) VALUES (?, ?, ?, ?, ?)');
+  insert.run('mentor-1', 'mentor', 'Mentor', 'mentor@x.com', await hashPassword('senha-mentor'));
+  insert.run('aluno-1', 'student', 'Ana', 'aluno@x.com', await hashPassword('1234'));
+  mentor = await loginAs('mentor@x.com', 'senha-mentor');
+  student = await loginAs('aluno@x.com', '1234');
+});
+
+describe('acesso ao banco de questões', () => {
+  it('recusa o aluno em todas as operações, sem gravar nada', async () => {
+    const [id] = seed([{}]);
+    const args: Record<string, unknown[]> = {
+      getQuestionLaw: [LAW],
+      createQuestionLaw: [{ name: 'Lei' }],
+      updateQuestionLaw: [LAW, { name: 'Outra' }],
+      generateQuestions: [LAW, 5],
+      updateQuestion: [id, item()],
+      setQuestionStatus: [id, 'discarded'],
+      answerQuestion: [id, 'C'],
+      reportQuestion: [id, 'erro'],
+      resolveQuestionReport: [1],
+    };
+    for (const method of QUESTION_RPC_METHODS) {
+      const res = await rpc(student, method, ...(args[method] ?? []));
+      expect([method, res.status]).toEqual([method, 403]);
+    }
+    const count = (table: string) => (db.raw.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n;
+    expect(count('question_answers')).toBe(0);
+    expect(count('question_reports')).toBe(0);
+    expect(count('question_laws')).toBe(3);
+  });
+
+  it('exige login', async () => {
+    expect((await rpc('', 'listQuestionLaws')).status).toBe(401);
+  });
+});
+
+describe('leis', () => {
+  it('traz as três leis da PMAL sem texto, ligadas aos blocos do modelo', async () => {
+    await ok(mentor, 'importPlanTemplates');
+    const laws = await ok<QuestionLaw[]>(mentor, 'listQuestionLaws');
+    expect(laws.map((l) => l.reference).sort()).toEqual(['Decreto 37.042/1996', 'Lei 14.751/2023', 'Lei 5.346/1992']);
+    for (const l of laws) {
+      expect(l.text_length).toBe(0);
+      expect(l.block_topic).toContain(l.reference);
+      expect(l.discipline_name).toMatch(/Legislação/);
+    }
+  });
+
+  it('cola o texto, cria lei ligada a um bloco e recusa bloco inexistente', async () => {
+    await ok(mentor, 'importPlanTemplates');
+    const saved = await ok<QuestionLaw>(mentor, 'updateQuestionLaw', LAW, await lawInput());
+    expect(saved.text_length).toBe(LAW_TEXT.length);
+    const blocks = await ok<QuestionBlockOption[]>(mentor, 'listQuestionBlocks');
+    const target = blocks.find((b) => b.template_id === 'pcpe-agente-2027')!;
+    const created = await ok<QuestionLaw>(mentor, 'createQuestionLaw', { name: ' Lei X ', block_id: target.id });
+    expect(created).toMatchObject({ name: 'Lei X', template_id: 'pcpe-agente-2027', discipline_name: target.discipline_name });
+    expect((await rpc(mentor, 'createQuestionLaw', { name: 'Y', block_id: 'nao-existe' })).status).toBe(400);
+    expect((await rpc(mentor, 'createQuestionLaw', { name: ' ' })).status).toBe(400);
+  });
+
+  it('mantém a ligação da lei mesmo antes de o modelo ser importado', async () => {
+    const saved = await ok<QuestionLaw>(mentor, 'updateQuestionLaw', LAW, await lawInput());
+    expect(saved.block_id).toBe(BLOCK);
+  });
+});
+
+describe('geração com IA', () => {
+  it('grava só os itens válidos, como pendentes', async () => {
+    await ok(mentor, 'updateQuestionLaw', LAW, await lawInput());
+    fakeAi({
+      questions: [
+        item({ law_excerpt: 'a CARREIRA é  privativa do pessoal da ativa.' }),
+        item({ statement: 'Sem trecho na lei.', law_excerpt: 'Trecho inventado que não existe na lei.' }),
+        item({ statement: 'Gabarito inválido.', answer: 'X' }),
+        item({ statement: 'Sem explicação.', explanation: '' }),
+        item(), // repetido
+      ],
+    });
+    expect(await ok<GenerateResult>(mentor, 'generateQuestions', LAW)).toEqual({ created: 1, rejected: 4 });
+    const pending = await ok<Question[]>(mentor, 'listQuestions', { status: 'pending', law_id: LAW });
+    expect(pending).toHaveLength(1);
+    expect(pending[0]).toMatchObject({ source: 'ai', answer: 'C', article: 'art. 2º, § 1º' });
+    // De novo: já existe no banco.
+    expect((await ok<GenerateResult>(mentor, 'generateQuestions', LAW)).created).toBe(0);
+    expect(await ok<SolveQuestion[]>(mentor, 'listSolveQuestions', {})).toEqual([]);
+  });
+
+  it('percorre a lei um trecho por vez e recomeça quando o texto muda', async () => {
+    const art = (n: number) => `Art. ${n} ${`palavra${n} `.repeat(1200)}`;
+    await ok(mentor, 'updateQuestionLaw', LAW, await lawInput({ law_text: [1, 2, 3].map(art).join('\n') }));
+    fakeAi({ questions: [] });
+    await ok(mentor, 'generateQuestions', LAW, 20);
+    await ok(mentor, 'generateQuestions', LAW, 10);
+    expect(prompts.map((p) => [1, 2, 3].filter((n) => p.includes(`palavra${n} `)))).toEqual([[1], [2], [3]]);
+    await ok(mentor, 'updateQuestionLaw', LAW, await lawInput());
+    await ok(mentor, 'generateQuestions', LAW, 10);
+    expect(prompts[3]).toContain('LEI DE TESTE');
+  });
+
+  it('aproveita a chamada que deu certo e relata erro quando todas falham', async () => {
+    await ok(mentor, 'updateQuestionLaw', LAW, await lawInput());
+    fakeAi(new Error('fora do ar'), { questions: [item()] });
+    expect((await ok<GenerateResult>(mentor, 'generateQuestions', LAW, 20)).created).toBe(1);
+    fakeAi(new Error('fora do ar'));
+    expect((await rpc(mentor, 'generateQuestions', LAW, 5)).status).toBe(502);
+  });
+
+  it('valida quantidade, texto, binding e limite de uso', async () => {
+    fakeAi({ questions: [item()] });
+    expect((await rpc(mentor, 'generateQuestions', LAW, 5)).error).toMatch(/Cole o texto/);
+    await ok(mentor, 'updateQuestionLaw', LAW, await lawInput());
+    expect((await rpc(mentor, 'generateQuestions', LAW, 21)).status).toBe(400);
+    expect((await rpc(mentor, 'generateQuestions', LAW, 0)).status).toBe(400);
+    env.AI_LIMITER = { limit: async () => ({ success: false }) };
+    expect((await rpc(mentor, 'generateQuestions', LAW, 5)).status).toBe(429);
+    env.AI = undefined;
+    expect((await rpc(mentor, 'generateQuestions', LAW, 5)).status).toBe(501);
+    expect(prompts).toHaveLength(0);
+  });
+
+  it('corrige o artigo quando o trecho é de outro e não corta artigo no meio', () => {
+    const { valid } = sanitizeQuestions({ questions: [item({ article: 'art. 9º' })] }, LAW_TEXT);
+    expect(valid[0].article).toBe('art. 2º');
+    expect(sliceLaw(LAW_TEXT, 150).map((s) => s.slice(0, 7))).toEqual(['LEI DE ', 'Art. 2º']);
+    expect(sliceLaw('  ')).toEqual([]);
+  });
+});
+
+describe('revisão e resolução', () => {
+  it('edita, aprova e descarta; só a aprovada aparece para resolver, sem gabarito', async () => {
+    const [a, b] = seed([{ status: 'pending' }, { status: 'pending' }]);
+    const edited = await ok<Question>(mentor, 'updateQuestion', a, item({ answer: 'E' }));
+    expect(edited).toMatchObject({ answer: 'E', status: 'pending' });
+    expect((await rpc(mentor, 'updateQuestion', a, item({ answer: 'X' }))).status).toBe(400);
+    expect((await rpc(mentor, 'answerQuestion', a, 'C')).status).toBe(400);
+    await ok(mentor, 'setQuestionStatus', a, 'approved');
+    await ok(mentor, 'setQuestionStatus', b, 'discarded');
+    expect((await rpc(mentor, 'setQuestionStatus', a, 'outra')).status).toBe(400);
+    const list = await ok<SolveQuestion[]>(mentor, 'listSolveQuestions', { block_id: BLOCK });
+    expect(list.map((q) => q.id)).toEqual([a]);
+    expect(Object.keys(list[0])).not.toEqual(expect.arrayContaining(['answer']));
+    expect(JSON.stringify(list)).not.toContain('explanation');
+    const law = (await ok<QuestionLaw[]>(mentor, 'listQuestionLaws')).find((l) => l.id === LAW)!;
+    expect(law).toMatchObject({ approved: 1, pending: 0, reported: 0 });
+  });
+
+  it('responde, filtra não resolvidas e erradas, e desfaz a última resposta', async () => {
+    const [a, b, c] = seed([{ answer: 'C' }, { answer: 'E' }, { law: 'pmal-regulamento-disciplinar' }]);
+    const ids = async (filter: unknown) => (await ok<SolveQuestion[]>(mentor, 'listSolveQuestions', filter)).map((q) => q.id);
+    expect(await ok<AnswerResult>(mentor, 'answerQuestion', a, 'C')).toMatchObject({
+      correct: true, answer: 'C', law_excerpt: 'trecho da lei', article: 'art. 1º', explanation: 'explicação',
+    });
+    expect((await ok<AnswerResult>(mentor, 'answerQuestion', b, 'C')).correct).toBe(false);
+    expect((await rpc(mentor, 'answerQuestion', a, 'talvez')).status).toBe(400);
+    expect(await ids({ scope: 'unanswered' })).toEqual([c]);
+    expect(await ids({ scope: 'wrong' })).toEqual([b]);
+    expect(await ids({ law_id: LAW, scope: 'all' })).toEqual([a, b]);
+    // Vale a última resposta: acertou depois, sai das erradas; desfazer traz de volta.
+    await ok(mentor, 'answerQuestion', b, 'E');
+    expect(await ids({ scope: 'wrong' })).toEqual([]);
+    expect(await ok<UndoResult>(mentor, 'undoLastAnswer')).toEqual({ question_id: b, last_correct: 0 });
+    expect(await ids({ scope: 'wrong' })).toEqual([b]);
+    expect(await ok<UndoResult>(mentor, 'undoLastAnswer')).toEqual({ question_id: b, last_correct: null });
+    expect(await ok<UndoResult>(mentor, 'undoLastAnswer')).toEqual({ question_id: a, last_correct: null });
+    expect(await ok(mentor, 'undoLastAnswer')).toBeNull();
+  });
+
+  it('desfazer não apaga resposta de outra pessoa', async () => {
+    const [a] = seed([{}]);
+    db.raw.prepare("INSERT INTO question_answers (user_id, question_id, answer, correct, created_at) VALUES ('aluno-1', ?, 'C', 1, '')").run(a);
+    expect(await ok(mentor, 'undoLastAnswer')).toBeNull();
+    expect(db.raw.prepare('SELECT COUNT(*) AS n FROM question_answers').get()).toEqual({ n: 1 });
+  });
+
+  it('reporta erro, conta uma vez por questão e resolve', async () => {
+    const [a] = seed([{}]);
+    expect((await rpc(mentor, 'reportQuestion', a, ' ')).status).toBe(400);
+    await ok(mentor, 'reportQuestion', a, 'Gabarito errado');
+    await ok(mentor, 'reportQuestion', a, 'Artigo errado');
+    const reported = async () => (await ok<QuestionLaw[]>(mentor, 'listQuestionLaws')).find((l) => l.id === LAW)!.reported;
+    expect(await reported()).toBe(1);
+    const reports = await ok<QuestionReport[]>(mentor, 'listQuestionReports');
+    expect(reports.map((r) => r.note)).toEqual(['Gabarito errado', 'Artigo errado']);
+    expect(reports[0].question.id).toBe(a);
+    for (const r of reports) await ok(mentor, 'resolveQuestionReport', r.id);
+    expect(await reported()).toBe(0);
+    expect((await rpc(mentor, 'resolveQuestionReport', 999)).status).toBe(404);
+  });
+});
