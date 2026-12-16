@@ -21,12 +21,17 @@ Sistema web minimalista para preparação de alunos para concursos públicos, co
 - `npm run db:migrate:remote` — Aplica migrations novas no D1 de produção
 - `npm run user:create -- --local|--remote mentor|student email "Nome" "senha"` — Cria usuário ou redefine senha
 
-## Fonte única e sincronização (GitHub)
+## Fonte única e sincronização (GitHub) — regra fixa do Pedro
 
-- A fonte única do código é o repositório **público** `insanez/mentoria-concursos` (nunca coloque nele dados de alunos, e-mails, senhas ou chaves), branch `main`. `D:\mentoria` é um clone dele. Cópias antigas (OneDrive, zips) não devem ser usadas nem publicadas.
-- Antes de mexer: `git pull --ff-only`. Ao terminar: `npm test`, `npm run build`, commit e `git push`. Se o push for recusado, puxe e junte as mudanças; nunca use `--force` na `main`.
-- O Workers Builds está conectado (desde 2026-12-16): todo push na `main` publica o site, então não rode `npm run cf:deploy` no dia a dia. Por isso o ok do Pedro para publicar vale para o push na `main`; trabalho sem ok fica em outro branch.
-- O Workers Builds não aplica migrations: com ok do Pedro, rode `npm run db:migrate:remote` antes do push na `main`.
+Use o GitHub sempre, por conta própria, sem esperar o Pedro pedir. Ele trabalha do celular, do notebook e do computador, e cópias diferentes já se sobrescreveram.
+
+- A fonte única é o repositório **público** `insanez/mentoria-concursos`, branch `main`. Nunca coloque nele dados de alunos, e-mails, senhas ou chaves. Cópias antigas (OneDrive, zips) não devem ser usadas nem publicadas.
+- **Antes de ler ou mudar código:** `git status` e `git pull --ff-only`. Se a pasta não for um clone, clone o repositório em vez de usar a cópia. Se houver mudança local não salva, não descarte: descubra de quem é antes.
+- **Ao terminar uma mudança:** `npm test` e `npm run build`, commit com mensagem em português e push. Não deixe trabalho só no aparelho.
+- **Sem ok do Pedro para publicar:** envie para um branch próprio (`git push -u origin <branch>`) e diga a ele o que está esperando o ok. Push em branch não publica o site.
+- **Com ok do Pedro:** junte na `main` e dê push. O Workers Builds (conectado desde 2026-12-16) publica sozinho; depois confira se o build passou e o site abre. Não rode `npm run cf:deploy` no dia a dia.
+- **Migration nova:** o Workers Builds não aplica. Com ok do Pedro, rode `npm run db:migrate:remote` antes do push na `main`.
+- Se o push for recusado, puxe e junte as mudanças. Nunca use `--force` na `main`.
 
 ## Regras e Convenções Importantes
 
