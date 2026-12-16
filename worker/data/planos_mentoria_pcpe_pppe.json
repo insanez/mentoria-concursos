@@ -1956,33 +1956,98 @@
               "topic": "Lei de Drogas e Abuso de Autoridade."
             },
             {
-              "id": "pppe-policial-penal-2027:legislacao-especial:b02",
+              "id": "pppe-policial-penal-2027:legislacao-especial:b08",
               "order": 2,
-              "topic": "Tortura, Crimes Hediondos e Racismo."
+              "topic": "Lei de Drogas (Lei 11.343/2006)."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b09",
+              "order": 3,
+              "topic": "Abuso de Autoridade (Lei 13.869/2019)."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b02",
+              "order": 4,
+              "topic": "Tortura (Lei 9.455/1997)."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b10",
+              "order": 5,
+              "topic": "Crimes Hediondos (Lei 8.072/1990)."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b11",
+              "order": 6,
+              "topic": "Racismo (Lei 7.716/1989)."
             },
             {
               "id": "pppe-policial-penal-2027:legislacao-especial:b03",
-              "order": 3,
-              "topic": "ECA, Estatuto da Pessoa Idosa e Estatuto da Juventude."
+              "order": 7,
+              "topic": "Estatuto da Criança e do Adolescente (Lei 8.069/1990)."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b12",
+              "order": 8,
+              "topic": "Estatuto da Pessoa Idosa (Lei 10.741/2003)."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b13",
+              "order": 9,
+              "topic": "Estatuto da Juventude (Lei 12.852/2013)."
             },
             {
               "id": "pppe-policial-penal-2027:legislacao-especial:b04",
-              "order": 4,
-              "topic": "Desarmamento, Crimes Ambientais e Crimes de Trânsito."
+              "order": 10,
+              "topic": "Estatuto do Desarmamento (Lei 10.826/2003)."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b14",
+              "order": 11,
+              "topic": "Crimes Ambientais (Lei 9.605/1998)."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b15",
+              "order": 12,
+              "topic": "Crimes de Trânsito (Código de Trânsito Brasileiro, Lei 9.503/1997)."
             },
             {
               "id": "pppe-policial-penal-2027:legislacao-especial:b05",
-              "order": 5,
-              "topic": "Maria da Penha, Investigação Criminal, Juizados Especiais e Crimes Eleitorais."
+              "order": 13,
+              "topic": "Maria da Penha (Lei 11.340/2006)."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b16",
+              "order": 14,
+              "topic": "Investigação Criminal conduzida pelo Delegado de Polícia (Lei 12.830/2013)."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b17",
+              "order": 15,
+              "topic": "Juizados Especiais Criminais (Lei 9.099/1995)."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b18",
+              "order": 16,
+              "topic": "Crimes Eleitorais (Código Eleitoral, Lei 4.737/1965)."
             },
             {
               "id": "pppe-policial-penal-2027:legislacao-especial:b06",
-              "order": 6,
-              "topic": "Lavagem de Dinheiro, Organizações Criminosas e Interceptação Telefônica."
+              "order": 17,
+              "topic": "Lavagem de Dinheiro (Lei 9.613/1998)."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b19",
+              "order": 18,
+              "topic": "Organizações Criminosas (Lei 12.850/2013)."
+            },
+            {
+              "id": "pppe-policial-penal-2027:legislacao-especial:b20",
+              "order": 19,
+              "topic": "Interceptação Telefônica (Lei 9.296/1996)."
             },
             {
               "id": "pppe-policial-penal-2027:legislacao-especial:b07",
-              "order": 7,
+              "order": 20,
               "topic": "Lei 15.358/2026 — marco legal de combate ao crime organizado."
             }
           ]
@@ -2240,7 +2305,23 @@
               "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
               "blockId": "pppe-policial-penal-2027:legislacao-especial:b02",
               "cycle": 1,
-              "questionTarget": 120,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m02:legislacao-especial:b10",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b10",
+              "cycle": 1,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m02:legislacao-especial:b11",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b11",
+              "cycle": 1,
+              "questionTarget": 40,
               "questionLinks": []
             },
             {
@@ -2341,7 +2422,23 @@
               "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
               "blockId": "pppe-policial-penal-2027:legislacao-especial:b03",
               "cycle": 1,
-              "questionTarget": 120,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m03:legislacao-especial:b12",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b12",
+              "cycle": 1,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m03:legislacao-especial:b13",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b13",
+              "cycle": 1,
+              "questionTarget": 40,
               "questionLinks": []
             },
             {
@@ -2442,7 +2539,23 @@
               "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
               "blockId": "pppe-policial-penal-2027:legislacao-especial:b04",
               "cycle": 1,
-              "questionTarget": 120,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m04:legislacao-especial:b14",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b14",
+              "cycle": 1,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m04:legislacao-especial:b15",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b15",
+              "cycle": 1,
+              "questionTarget": 40,
               "questionLinks": []
             },
             {
@@ -2543,7 +2656,31 @@
               "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
               "blockId": "pppe-policial-penal-2027:legislacao-especial:b05",
               "cycle": 1,
-              "questionTarget": 120,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m05:legislacao-especial:b16",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b16",
+              "cycle": 1,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m05:legislacao-especial:b17",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b17",
+              "cycle": 1,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m05:legislacao-especial:b18",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b18",
+              "cycle": 1,
+              "questionTarget": 30,
               "questionLinks": []
             },
             {
@@ -2644,7 +2781,23 @@
               "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
               "blockId": "pppe-policial-penal-2027:legislacao-especial:b06",
               "cycle": 1,
-              "questionTarget": 120,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m06:legislacao-especial:b19",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b19",
+              "cycle": 1,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m06:legislacao-especial:b20",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b20",
+              "cycle": 1,
+              "questionTarget": 40,
               "questionLinks": []
             },
             {
@@ -2844,9 +2997,17 @@
             {
               "id": "pppe-policial-penal-2027:m08:legislacao-especial",
               "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
-              "blockId": "pppe-policial-penal-2027:legislacao-especial:b01",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b08",
               "cycle": 2,
-              "questionTarget": 120,
+              "questionTarget": 60,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m08:legislacao-especial:b09",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b09",
+              "cycle": 2,
+              "questionTarget": 60,
               "questionLinks": []
             },
             {
@@ -2947,7 +3108,23 @@
               "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
               "blockId": "pppe-policial-penal-2027:legislacao-especial:b02",
               "cycle": 2,
-              "questionTarget": 120,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m09:legislacao-especial:b10",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b10",
+              "cycle": 2,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m09:legislacao-especial:b11",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b11",
+              "cycle": 2,
+              "questionTarget": 40,
               "questionLinks": []
             },
             {
@@ -3048,7 +3225,23 @@
               "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
               "blockId": "pppe-policial-penal-2027:legislacao-especial:b03",
               "cycle": 2,
-              "questionTarget": 120,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m10:legislacao-especial:b12",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b12",
+              "cycle": 2,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m10:legislacao-especial:b13",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b13",
+              "cycle": 2,
+              "questionTarget": 40,
               "questionLinks": []
             },
             {
@@ -3149,7 +3342,23 @@
               "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
               "blockId": "pppe-policial-penal-2027:legislacao-especial:b04",
               "cycle": 2,
-              "questionTarget": 120,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m11:legislacao-especial:b14",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b14",
+              "cycle": 2,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m11:legislacao-especial:b15",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b15",
+              "cycle": 2,
+              "questionTarget": 40,
               "questionLinks": []
             },
             {
@@ -3250,7 +3459,31 @@
               "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
               "blockId": "pppe-policial-penal-2027:legislacao-especial:b05",
               "cycle": 2,
-              "questionTarget": 120,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m12:legislacao-especial:b16",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b16",
+              "cycle": 2,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m12:legislacao-especial:b17",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b17",
+              "cycle": 2,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m12:legislacao-especial:b18",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b18",
+              "cycle": 2,
+              "questionTarget": 30,
               "questionLinks": []
             },
             {
@@ -3351,7 +3584,23 @@
               "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
               "blockId": "pppe-policial-penal-2027:legislacao-especial:b06",
               "cycle": 2,
-              "questionTarget": 120,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m13:legislacao-especial:b19",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b19",
+              "cycle": 2,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pppe-policial-penal-2027:m13:legislacao-especial:b20",
+              "disciplineId": "pppe-policial-penal-2027:legislacao-especial",
+              "blockId": "pppe-policial-penal-2027:legislacao-especial:b20",
+              "cycle": 2,
+              "questionTarget": 40,
               "questionLinks": []
             },
             {

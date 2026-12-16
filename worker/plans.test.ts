@@ -112,6 +112,34 @@ function plansUntil0024(): PlanFile {
   return file;
 }
 
+/** Os modelos como estavam até a migração 0025: Legislação Especial do PPPE com 7 blocos agrupados, um por meta. */
+const PPPE_LAW = 'pppe-policial-penal-2027:legislacao-especial';
+const OLD_PPPE_LAWS = [
+  'Lei de Drogas e Abuso de Autoridade.',
+  'Tortura, Crimes Hediondos e Racismo.',
+  'ECA, Estatuto da Pessoa Idosa e Estatuto da Juventude.',
+  'Desarmamento, Crimes Ambientais e Crimes de Trânsito.',
+  'Maria da Penha, Investigação Criminal, Juizados Especiais e Crimes Eleitorais.',
+  'Lavagem de Dinheiro, Organizações Criminosas e Interceptação Telefônica.',
+  'Lei 15.358/2026 — marco legal de combate ao crime organizado.',
+];
+function plansUntil0026(): PlanFile {
+  const file = structuredClone(BUNDLED_PLANS);
+  const p = file.plans.find((x) => x.id === 'pppe-policial-penal-2027')!;
+  p.disciplines.find((d) => d.id === PPPE_LAW)!.blocks = OLD_PPPE_LAWS.map((topic, i) => ({
+    id: `${PPPE_LAW}:b0${i + 1}`,
+    order: i + 1,
+    topic,
+  }));
+  for (const w of p.weeks) {
+    w.tasks = w.tasks.filter((t) => t.disciplineId !== PPPE_LAW || !/:b\d+$/.test(t.id));
+    const t = w.tasks.find((x) => x.disciplineId === PPPE_LAW)!;
+    t.blockId = `${PPPE_LAW}:b0${((w.number - 1) % 7) + 1}`;
+    t.questionTarget = 120;
+  }
+  return file;
+}
+
 /**
  * Os modelos como estavam até a migração 0023: no PMAL, um bloco por matéria em cada meta
  * (na meta 5, dois de Administrativo). Depois disso cada meta passou a ter o edital inteiro.
@@ -143,12 +171,12 @@ function blockAt(detail: PlanDetail, discipline: string, week: number) {
 }
 
 describe('importação dos modelos', () => {
-  it('importa 4 planos, 41 metas, 641 tarefas e 41 redações, sem duplicar ao repetir', async () => {
+  it('importa 4 planos, 41 metas, 664 tarefas e 41 redações, sem duplicar ao repetir', async () => {
     const first = await ok<PlanImportResult>(mentor, 'importPlanTemplates');
-    expect(first).toMatchObject({ templates: 4, weeks: 41, tasks: 641, essays: 41, updated: 0 });
+    expect(first).toMatchObject({ templates: 4, weeks: 41, tasks: 664, essays: 41, updated: 0 });
     expect(first.inserted).toBeGreaterThan(0);
     const again = await ok<PlanImportResult>(mentor, 'importPlanTemplates');
-    expect(again).toMatchObject({ templates: 4, weeks: 41, tasks: 641, essays: 41, inserted: 0, updated: 0 });
+    expect(again).toMatchObject({ templates: 4, weeks: 41, tasks: 664, essays: 41, inserted: 0, updated: 0 });
 
     const overview = await ok<PlanOverview>(mentor, 'planOverview');
     const byId = Object.fromEntries(overview.templates.map((t) => [t.id, t]));
@@ -255,6 +283,7 @@ describe('sequência de blocos', () => {
     const blocksPerDiscipline = new Map<string, number>();
     for (const b of d.blocks) blocksPerDiscipline.set(b.discipline_id, (blocksPerDiscipline.get(b.discipline_id) ?? 0) + 1);
     for (const t of d.tasks) {
+      if (t.discipline_id === 'pppe-policial-penal-2027:legislacao-especial') continue; // uma lei por bloco (teste próprio)
       const week = d.weeks.find((w) => w.id === t.week_id)!;
       const n = blocksPerDiscipline.get(t.discipline_id!)!;
       const i = week.number - 1;
@@ -262,6 +291,29 @@ describe('sequência de blocos', () => {
       expect(block.position).toBe((i % n) + 1);
       expect(t.cycle).toBe(Math.floor(i / n) + 1);
     }
+  });
+
+  it('PPPE: Legislação Especial tem um bloco por lei a partir da meta 2, com 120 questões por meta', async () => {
+    const d = await assign('pppe-policial-penal-2027');
+    const laws = (week: number) => {
+      const w = d.weeks.find((x) => x.number === week)!;
+      return d.tasks
+        .filter((t) => t.week_id === w.id && t.discipline_name === 'Legislação Especial')
+        .sort((a, b) => a.position - b.position)
+        .map((t) => ({ topic: d.blocks.find((b) => b.id === t.block_id)!.topic, q: t.question_target, cycle: t.cycle }));
+    };
+    expect(laws(1)).toEqual([{ topic: 'Lei de Drogas e Abuso de Autoridade.', q: 120, cycle: 1 }]);
+    expect(laws(2).map((x) => x.topic)).toEqual([
+      'Tortura (Lei 9.455/1997).',
+      'Crimes Hediondos (Lei 8.072/1990).',
+      'Racismo (Lei 7.716/1989).',
+    ]);
+    expect(laws(5).map((x) => x.q)).toEqual([30, 30, 30, 30]);
+    expect(laws(8)).toEqual([
+      { topic: 'Lei de Drogas (Lei 11.343/2006).', q: 60, cycle: 2 },
+      { topic: 'Abuso de Autoridade (Lei 13.869/2019).', q: 60, cycle: 2 },
+    ]);
+    for (const w of d.weeks) expect(laws(w.number).reduce((s, x) => s + x.q, 0)).toBe(120);
   });
 });
 
@@ -883,6 +935,67 @@ describe('edital a partir dos planos', () => {
     });
   });
 
+  describe('migração 0026 (uma lei por bloco no PPPE a partir da meta 2)', () => {
+    const sql = readFileSync(new URL('../migrations/0026_pppe_leis.sql', import.meta.url), 'utf8');
+    const newBlocks = BUNDLED_PLANS.plans.find((p) => p.id === 'pppe-policial-penal-2027')!.disciplines.find((d) => d.id === PPPE_LAW)!.blocks;
+    const others = () => db.raw.prepare('SELECT * FROM plan_tasks WHERE discipline_id <> ? ORDER BY id').all(PPPE_LAW);
+    const lawsOf = (d: PlanDetail, week: number) => {
+      const w = d.weeks.find((x) => x.number === week)!;
+      return d.tasks
+        .filter((t) => t.week_id === w.id && t.discipline_id === PPPE_LAW)
+        .sort((a, b) => a.position - b.position)
+        .map((t) => ({ topic: d.blocks.find((b) => b.id === t.block_id)!.topic, q: t.question_target, cycle: t.cycle }));
+    };
+    async function assignOld() {
+      await importPlanTemplates(db, plansUntil0026());
+      const a = await ok<{ id: string }>(mentor, 'assignPlan', 'aluno-1', 'pppe-policial-penal-2027');
+      return a.id;
+    }
+
+    it('atualiza modelo e edital sem apagar nada; reimportar depois não muda nada', async () => {
+      await importPlanTemplates(db, plansUntil0026());
+      db.raw.exec(sql);
+      expect(await importPlanTemplates(db)).toMatchObject({ inserted: 0, updated: 0 });
+      const titles = db.raw.prepare('SELECT title FROM topics WHERE subject_id = ? ORDER BY sort_order').all(`edital:${PPPE_LAW}`).map((r) => r.title);
+      expect(titles).toEqual(newBlocks.map((b) => b.topic.replace(/\.$/, '')));
+      // As tabelas auxiliares não ficam no banco.
+      expect(db.raw.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name LIKE '_m0026%'").get()).toEqual({ n: 0 });
+    });
+
+    it('divide as leis no plano ativo a partir da meta 2, com o mesmo resultado de um plano novo', async () => {
+      const id = await assignOld();
+      const before = await ok<PlanDetail>(mentor, 'getPlan', id);
+      const othersBefore = others();
+      db.raw.exec(sql);
+      const d = await ok<PlanDetail>(mentor, 'getPlan', id);
+      expect(others()).toEqual(othersBefore);
+      const ids = new Set(d.tasks.map((t) => t.id));
+      expect(before.tasks.every((t) => ids.has(t.id))).toBe(true); // nenhuma tarefa apagada
+      expect(lawsOf(d, 1)).toEqual(lawsOf(before, 1));
+      const fresh = await assign('pppe-policial-penal-2027', 'aluno-2');
+      for (const w of d.weeks) expect(lawsOf(d, w.number)).toEqual(lawsOf(fresh, w.number));
+      expect(lawsOf(d, 5).map((x) => x.q)).toEqual([30, 30, 30, 30]);
+      // Rodar de novo não muda nada.
+      const tasksAfter = db.raw.prepare('SELECT * FROM plan_tasks ORDER BY id').all();
+      db.raw.exec(sql);
+      expect(db.raw.prepare('SELECT * FROM plan_tasks ORDER BY id').all()).toEqual(tasksAfter);
+    });
+
+    it('não divide o grupo que já tem caderno; os outros grupos são divididos', async () => {
+      const id = await assignOld();
+      const before = await ok<PlanDetail>(mentor, 'getPlan', id);
+      const meta2 = before.weeks.find((w) => w.number === 2)!;
+      db.raw.prepare('UPDATE plan_tasks SET links = ? WHERE week_id = ? AND discipline_id = ?').run(CADERNO, meta2.id, PPPE_LAW);
+      db.raw.exec(sql);
+      const d = await ok<PlanDetail>(mentor, 'getPlan', id);
+      // Tortura, Hediondos e Racismo seguem juntos nas metas 2 e 9 (o bloco é o mesmo).
+      expect(lawsOf(d, 2)).toEqual([{ topic: OLD_PPPE_LAWS[1], q: 120, cycle: 1 }]);
+      expect(lawsOf(d, 9)).toEqual([{ topic: OLD_PPPE_LAWS[1], q: 120, cycle: 2 }]);
+      expect(lawsOf(d, 3)).toHaveLength(3);
+      expect(lawsOf(d, 8).map((x) => x.topic)).toEqual(['Lei de Drogas (Lei 11.343/2006).', 'Abuso de Autoridade (Lei 13.869/2019).']);
+    });
+  });
+
   it('o aluno só vê no edital os assuntos do plano que o mentor liberou com caderno', async () => {
     const d = await assign('pcpe-agente-2027', 'aluno-1', { release: false });
     db.raw
@@ -1296,7 +1409,7 @@ describe('reimportar modelo com disciplina nova (Arquivologia no PCPE)', () => {
     await ok(student, 'createPlanSession', { task_id: first.id, correct: 5, wrong: 1 });
 
     const r = await importPlanTemplates(db, BUNDLED_PLANS, '2026-12-15');
-    expect(r).toMatchObject({ templates: 4, tasks: 641, studentBlocksAdded: 5, studentTasksAdded: 12 });
+    expect(r).toMatchObject({ templates: 4, tasks: 664, studentBlocksAdded: 5, studentTasksAdded: 12 });
     expect(r.inserted).toBe(1 + 5 + 12); // disciplina + blocos + tarefas no modelo
     expect(r.updated).toBe(1 + 12); // cabeçalho do plano + meta de cada semana (1.050 -> 1.140)
     const tpl = db.raw.prepare('SELECT * FROM plan_templates WHERE id = ?').get('pcpe-agente-2027') as Record<string, unknown>;
