@@ -1345,6 +1345,44 @@ describe('reorganizar por questões por bloco', () => {
     expect((await rpc(mentor, 'regeneratePlan', d.assignment.id, { from_week: 1, per_block: { [id]: 0 } })).status).toBe(400);
     expect((await rpc(mentor, 'regeneratePlan', d.assignment.id, { from_week: 99, per_block: {} })).status).toBe(400);
   });
+
+  it('meta já começada fica com o número de blocos combinado, sem pular blocos (PMAL)', async () => {
+    const LAW = 'pmal-soldado-2027:legislacao-pmal';
+    const d = await assign('pmal-soldado-2027');
+    const meta1 = d.weeks.find((w) => w.number === 1)!;
+    const laws = d.tasks.filter((t) => t.week_id === meta1.id && t.discipline_id === LAW).sort((a, b) => a.position - b.position);
+    // O aluno já mexeu em 4 leis da meta 1: duas concluídas (12 de 12) e duas pela metade.
+    const session = db.raw.prepare(
+      "INSERT INTO plan_sessions (id, task_id, student_id, session_date, correct, wrong, resolved, created_at) VALUES (?, ?, 'aluno-1', '2026-12-14', ?, 0, ?, 'x')",
+    );
+    for (const [i, n] of [[0, 12], [1, 5], [6, 12], [9, 3]] as const) session.run(`s-${i}`, laws[i].id, n, n);
+
+    // 36 por bloco: 216 / 36 = 6 blocos por meta.
+    await ok(mentor, 'regeneratePlan', d.assignment.id, { from_week: 1, per_block: { [LAW]: 36 } });
+    const after = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
+    const lawsOf = (week: number) => {
+      const w = after.weeks.find((x) => x.number === week)!;
+      return after.tasks
+        .filter((t) => t.week_id === w.id && t.discipline_id === LAW && t.kind === 'base')
+        .map((t) => ({ law: after.blocks.find((b) => b.id === t.block_id)!.position, cycle: t.cycle, target: t.question_target }))
+        .sort((a, b) => a.cycle - b.cycle || a.law - b.law);
+    };
+    // Meta 1: as 4 leis começadas contam; as pela metade passam a 36; entram as leis 3 e 4 (nada pulado).
+    expect(lawsOf(1)).toEqual([
+      { law: 1, cycle: 1, target: 12 },
+      { law: 2, cycle: 1, target: 36 },
+      { law: 3, cycle: 1, target: 36 },
+      { law: 4, cycle: 1, target: 36 },
+      { law: 7, cycle: 1, target: 12 },
+      { law: 10, cycle: 1, target: 36 },
+    ]);
+    // Meta 2 segue de onde a meta 1 parou, pulando as leis 7 e 10, que já estão na meta 1.
+    expect(lawsOf(2).map((x) => x.law)).toEqual([5, 6, 8, 9, 11, 12]);
+    expect(lawsOf(3).map((x) => x.law)).toEqual([13, 14, 15, 16, 17, 18]);
+    expect(lawsOf(4)).toEqual([1, 2, 3, 4, 5, 6].map((law) => ({ law, cycle: 2, target: 36 })));
+    for (const w of after.weeks) expect(lawsOf(w.number)).toHaveLength(6);
+    expect(after.sessions).toHaveLength(4);
+  });
 });
 
 describe('liberação de metas e ordem intercalada', () => {

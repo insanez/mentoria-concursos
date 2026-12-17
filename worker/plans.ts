@@ -853,6 +853,13 @@ export class PlanService {
             t.question_target, JSON.stringify(t.links), t.instructions, t.position, this.user.id, now, now, t.week_id),
       );
     }
+    for (const r of plan.resizes) {
+      stmts.push(
+        this.db
+          .prepare("UPDATE plan_tasks SET question_target = ?, updated_at = ? WHERE id = ? AND kind = 'base'")
+          .bind(r.question_target, now, r.task_id),
+      );
+    }
     // A ordem é refeita a partir da meta escolhida: a ordem manual dessas metas volta ao automático.
     for (const w of detail.weeks.filter((x) => x.number >= fromWeek)) {
       stmts.push(this.db.prepare("UPDATE plan_tasks SET manual_order = NULL WHERE week_id = ? AND kind = 'base'").bind(w.id));
