@@ -84,14 +84,15 @@ const detail: PlanDetail = {
   today: '2026-12-13',
 };
 
-function setup(isMentor: boolean) {
-  render(<PlanDetailView detail={detail} isMentor={isMentor} onReload={vi.fn(async () => {})} onError={vi.fn()} />);
+function setup(isMentor: boolean, d: PlanDetail = detail) {
+  render(<PlanDetailView detail={d} isMentor={isMentor} onReload={vi.fn(async () => {})} onError={vi.fn()} />);
 }
 
 describe('tarefas da meta em linha única', () => {
   it('mostra cada tarefa em uma linha e abre o pop-up com tudo ao clicar (aluno)', () => {
-    setup(false);
-    const row = screen.getByRole('button', { name: /Português: Interpretação.*50 de 150 questões/ });
+    // Sem sessão: com qualquer sessão o bloco já conta como concluído.
+    setup(false, { ...detail, sessions: [] });
+    const row = screen.getByRole('button', { name: /Português: Interpretação.*0 de 150 questões/ });
     expect(screen.queryByText('Corrija todas as questões.')).toBeNull();
     fireEvent.click(row);
     const dialog = screen.getByRole('dialog');
@@ -151,6 +152,7 @@ describe('tarefas da meta em linha única', () => {
   it('aluno: blocos na fila ficam recolhidos e não abrem o pop-up', () => {
     const queued = {
       ...detail,
+      sessions: [],
       tasks: [task({}), task({ id: 't3', position: 2, locked: true, links: [], instructions: null })],
     };
     render(<PlanDetailView detail={queued} isMentor={false} onReload={vi.fn(async () => {})} onError={vi.fn()} />);

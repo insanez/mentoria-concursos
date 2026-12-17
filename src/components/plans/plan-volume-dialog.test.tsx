@@ -69,12 +69,12 @@ describe('ajustar questões por bloco', () => {
     fireEvent.change(perBlock(), { target: { value: '30' } });
     expect(weekly().value).toBe('30');
     expect(blocksWeek().value).toBe('1');
-    // 4 blocos de 30: a semana sobe para 120. O bloco 1, já começado (60 feitas), fica com 60 e conta como um
-    // dos 4 blocos da meta 1; a meta 2 faz a 2ª volta inteira e começa a 3ª.
+    // 4 blocos de 30: a semana sobe para 120. O bloco 1 já tem sessão (concluído) e fica como está na meta 1;
+    // a meta 2 começa a 2ª volta.
     fireEvent.change(blocksWeek(), { target: { value: '4' } });
     expect(weekly().value).toBe('120');
     expect(perBlock().value).toBe('30');
-    expect(blocksWeek().closest('tr')!.textContent).toContain('1 → 3');
+    expect(blocksWeek().closest('tr')!.textContent).toContain('1 → 2');
     // Mudar o total da semana mantém o bloco e refaz os blocos.
     fireEvent.change(weekly(), { target: { value: '150' } });
     expect(blocksWeek().value).toBe('5');

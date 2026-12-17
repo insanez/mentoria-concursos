@@ -1287,8 +1287,8 @@ export class PlanService {
 
   /**
    * Resposta do aluno no banco de questões: entra na sessão automática do dia da primeira tarefa
-   * com "Questões do banco" deste bloco (`template_block_id`) que ele enxerga, fora da fila e ainda
-   * não concluída (meta mais antiga primeiro). Devolve o id da sessão, ou null quando nenhuma tarefa
+   * com "Questões do banco" deste bloco (`template_block_id`) que ele enxerga, fora da fila e com
+   * questões ainda abaixo da meta do bloco (meta mais antiga primeiro). Devolve o id da sessão, ou null quando nenhuma tarefa
    * recebe a resposta (aí ela conta só no total geral do aluno).
    */
   async recordBankAnswer(templateBlockId: string | null, correct: boolean): Promise<string | null> {
@@ -1316,7 +1316,8 @@ export class PlanService {
           t.block_id !== null &&
           blockIds.has(t.block_id) &&
           !queued.has(t.id) &&
-          !isTaskComplete(t, stats.get(t.id)),
+          // Preenche o bloco até a meta de questões (com uma sessão ele já conta como concluído).
+          (stats.get(t.id)?.done ?? 0) < t.question_target,
       )
       .sort((a, b) => (weekNumber.get(a.week_id) ?? 0) - (weekNumber.get(b.week_id) ?? 0) || a.position - b.position)[0];
     if (!task) return null;
