@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import { buildRanking, rankingPoints, rankingShortName } from './ranking';
+
+describe('ranking', () => {
+  it('pontos = questões + 20 por hora', () => {
+    expect(rankingPoints(317, 478)).toBe(476);
+    expect(rankingPoints(40, 0)).toBe(40);
+  });
+
+  it('nome curto com inicial do sobrenome', () => {
+    expect(rankingShortName('israel de lima silva')).toBe('Israel S.');
+    expect(rankingShortName('Nychollas')).toBe('Nychollas');
+    expect(rankingShortName('  ')).toBe('Aluno');
+  });
+
+  it('empate desempata por questões; fora do ranking vai para o fim sem posição', () => {
+    const r = buildRanking([
+      { student_id: 'a', full_name: 'A', rank: 'E', questions: 20, minutes: 60, hidden: false },
+      { student_id: 'b', full_name: 'B', rank: 'E', questions: 40, minutes: 0, hidden: false },
+      { student_id: 'c', full_name: 'C', rank: 'E', questions: 999, minutes: 0, hidden: true },
+    ]);
+    expect(r.map((x) => [x.student_id, x.position])).toEqual([
+      ['b', 1],
+      ['a', 2],
+      ['c', null],
+    ]);
+  });
+});

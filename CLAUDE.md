@@ -81,6 +81,11 @@ Use o GitHub sempre, por conta própria, sem esperar o Pedro pedir. Ele trabalha
 - "Progresso e liberações" (`src/components/mentor/release-backlog-card.tsx`, na Visão geral do mentor): RPC `releaseBacklog` (só mentor) usa `releaseBacklog()` de `plan-calc.ts` para listar, por aluno com plano ativo, a meta atual e as 2 seguintes com meta não liberada, blocos ocultos, blocos liberados sem caderno e o progresso do que o aluno vê (blocos concluídos e Σ min(feitas, meta) das questões, por meta e por bloco), e marca "Sem tarefa aberta" quando o aluno não tem bloco visível por fazer.
 - Tarefas da meta aparecem em linha única; o clique abre o pop-up com tudo. No pop-up do mentor, as ações dele ficam separadas e "Lançar sessão pelo aluno" grava `plan_sessions.logged_by_mentor = 1` (`migrations/0009_session_logged_by_mentor.sql`).
 
+## Ranking da mentoria
+
+- Menu "Ranking" (aluno e mentor), `src/components/ranking/ranking-page.tsx`. Um ranking geral só (desde o começo), sem % de acerto (pedido do Pedro, para não desanimar): pontos = questões + 20 por hora (`rankingPoints` em `src/lib/ranking.ts`). Questões = registros avulsos + sessões de todos os planos + respostas soltas do banco (o mesmo `rankInput` do rank); horas = `plan_sessions.duration_minutes`. Empate: mais questões, depois mais horas.
+- `worker/ranking.ts`: `RankingService` e `RANKING_RPC_METHODS` (`getRanking`, `setRankingHidden`). O aluno recebe os colegas só pelo nome curto ("Israel S.", `rankingShortName`), sem ids, e não vê quem o mentor tirou do ranking (`migrations/0029_ranking_hidden.sql`, botão "No ranking", só mentor). Não funciona no `npm run dev` (sem Worker).
+
 ## Sininho do mentor (avisos)
 
 - `migrations/0018_mentor_notifications.sql`: tabela `mentor_notifications` (`task_done` com `task_kind` base/review/extra, ou `week_done`), `UNIQUE (kind, ref_id)` para não repetir aviso quando o aluno apaga e registra de novo.

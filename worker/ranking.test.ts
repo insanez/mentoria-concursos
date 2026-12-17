@@ -1,0 +1,110 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { RankingResult } from '../src/lib/ranking';
+import type { PlanDetail } from '../src/lib/plan-types';
+import { handleApi, type AppEnv } from './app';
+import { hashPassword } from './crypto';
+import { createTestDb } from './test/sqlite-d1';
+
+const BASE = 'https://mentoria.example.com';
+let env: AppEnv;
+let db: ReturnType<typeof createTestDb>;
+let mentor: string;
+let student: string;
+
+async function call(path: string, body?: unknown, cookie?: string) {
+  const res = await handleApi(
+    new Request(`${BASE}${path}`, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: {
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(cookie ? { Cookie: cookie } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }),
+    env,
+  );
+  return { status: res.status, data: (await res.json()) as Record<string, unknown>, setCookie: res.headers.get('Set-Cookie') };
+}
+
+async function loginAs(email: string, password: string) {
+  const res = await call('/api/auth/login', { email, password });
+  expect(res.status).toBe(200);
+  return res.setCookie!.split(';')[0];
+}
+
+async function rpc<T = unknown>(cookie: string, method: string, ...args: unknown[]) {
+  const res = await call('/api/rpc', { method, args }, cookie);
+  return { status: res.status, result: res.data.result as T, error: res.data.error as string | undefined };
+}
+
+async function ok<T = unknown>(cookie: string, method: string, ...args: unknown[]): Promise<T> {
+  const res = await rpc<T>(cookie, method, ...args);
+  if (res.status !== 200) throw new Error(`${method}: ${res.status} ${res.error}`);
+  return res.result;
+}
+
+const CADERNO = JSON.stringify([{ title: 'Caderno', url: 'https://example.com/caderno' }]);
+
+let other: string;
+
+async function assign(studentId: string) {
+  const a = await ok<{ id: string }>(mentor, 'assignPlan', studentId, 'pcpe-agente-2027');
+  db.raw.prepare('UPDATE plan_weeks SET released = 1 WHERE assignment_id = ?').run(a.id);
+  db.raw.prepare('UPDATE plan_tasks SET released = 1, links = ? WHERE assignment_id = ?').run(CADERNO, a.id);
+  await ok(mentor, 'setPlanOpenBlocks', a.id, 0);
+  return ok<PlanDetail>(mentor, 'getPlan', a.id);
+}
+
+beforeEach(async () => {
+  db = createTestDb();
+  env = { DB: db };
+  const insert = db.raw.prepare('INSERT INTO users (id, role, full_name, email, password_hash) VALUES (?, ?, ?, ?, ?)');
+  insert.run('mentor-1', 'mentor', 'Mentor', 'mentor@x.com', await hashPassword('senha-mentor'));
+  insert.run('aluno-1', 'student', 'ana beatriz lima', 'aluno@x.com', await hashPassword('1234'));
+  insert.run('aluno-2', 'student', 'Bruno Soares', 'bruno@x.com', await hashPassword('1234'));
+  insert.run('aluno-3', 'student', 'Aluno Teste', 'teste@x.com', await hashPassword('1234'));
+  mentor = await loginAs('mentor@x.com', 'senha-mentor');
+  student = await loginAs('aluno@x.com', '1234');
+  other = await loginAs('bruno@x.com', '1234');
+  await ok(mentor, 'importPlanTemplates');
+  const ana = await assign('aluno-1');
+  const bruno = await assign('aluno-2');
+  const base = (d: PlanDetail) => d.tasks.filter((t) => t.kind === 'base');
+  // Ana: 30 questões em 60 min (30 + 20 = 50 pts). Bruno: 40 questões sem tempo (40 pts).
+  await ok(student, 'createPlanSession', { task_id: base(ana)[0].id, correct: 10, wrong: 20, duration_minutes: 60 });
+  await ok(other, 'createPlanSession', { task_id: base(bruno)[0].id, correct: 40, wrong: 0 });
+});
+
+describe('ranking da mentoria', () => {
+  it('ordena por questões + horas, sem % de acerto', async () => {
+    const r = await ok<RankingResult>(mentor, 'getRanking');
+    expect(r.rows.map((x) => [x.name, x.points, x.position])).toEqual([
+      ['ana beatriz lima', 50, 1],
+      ['Bruno Soares', 40, 2],
+      ['Aluno Teste', 0, 3],
+    ]);
+    expect(r.rows[0]).toMatchObject({ questions: 30, minutes: 60, student_id: 'aluno-1' });
+    expect(JSON.stringify(r)).not.toMatch(/accuracy|correct/);
+  });
+
+  it('o aluno vê os colegas só pelo nome curto, sem ids e sem quem foi tirado', async () => {
+    await ok(mentor, 'setRankingHidden', 'aluno-3', true);
+    const r = await ok<RankingResult>(other, 'getRanking');
+    expect(r.rows.map((x) => [x.name, x.is_me])).toEqual([
+      ['Ana L.', false],
+      ['Bruno S.', true],
+    ]);
+    expect(JSON.stringify(r)).not.toMatch(/aluno-\d|student_id|hidden/);
+    const m = await ok<RankingResult>(mentor, 'getRanking');
+    expect(m.rows.find((x) => x.student_id === 'aluno-3')).toMatchObject({ hidden: true, position: null });
+    await ok(mentor, 'setRankingHidden', 'aluno-3', false);
+    expect((await ok<RankingResult>(other, 'getRanking')).rows).toHaveLength(3);
+  });
+
+  it('só o mentor tira aluno do ranking', async () => {
+    const res = await rpc(student, 'setRankingHidden', 'aluno-2', true);
+    expect(res.status).toBe(403);
+    expect((await rpc(mentor, 'setRankingHidden', 'nao-existe', true)).status).toBe(404);
+  });
+});

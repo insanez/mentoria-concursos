@@ -10,6 +10,7 @@ import {
   Moon,
   RefreshCw,
   Sun,
+  Trophy,
   UserPlus,
   UserRound,
 } from 'lucide-react';
@@ -33,8 +34,8 @@ import { computeStudentRank, rankInput, type Rank } from '@/lib/rank';
 import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
-export type MentorTab = 'plans' | 'overview' | 'templates' | 'questions' | 'edital';
-export type StudentTab = 'plan' | 'flashcards' | 'questions' | 'edital' | 'performance';
+export type MentorTab = 'plans' | 'overview' | 'ranking' | 'templates' | 'questions' | 'edital';
+export type StudentTab = 'plan' | 'flashcards' | 'ranking' | 'questions' | 'edital' | 'performance';
 export type NavTab = MentorTab | StudentTab;
 
 interface NavItem {
@@ -46,6 +47,7 @@ interface NavItem {
 const MENTOR_NAV: NavItem[] = [
   { id: 'plans', label: 'Acompanhar aluno', icon: UserRound },
   { id: 'overview', label: 'Visão geral', icon: LayoutDashboard },
+  { id: 'ranking', label: 'Ranking', icon: Trophy },
   { id: 'templates', label: 'Modelos de plano', icon: CalendarRange },
   { id: 'questions', label: 'Banco de questões', icon: FileQuestion },
   { id: 'edital', label: 'Edital', icon: BookOpen },
@@ -54,6 +56,7 @@ const MENTOR_NAV: NavItem[] = [
 const STUDENT_NAV: NavItem[] = [
   { id: 'plan', label: 'Plano semanal', icon: CalendarRange },
   { id: 'flashcards', label: 'Flashcards', icon: Layers3 },
+  { id: 'ranking', label: 'Ranking', icon: Trophy },
   { id: 'questions', label: 'Questões', icon: FileQuestion },
   { id: 'edital', label: 'Meu edital', icon: BookOpen },
   { id: 'performance', label: 'Meu desempenho', icon: BarChart3 },
