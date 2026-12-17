@@ -277,13 +277,50 @@ describe('visão do mentor', () => {
       (await rpc(cookie, 'mentorFlashcardDecks', 'aluno-1')).status,
       (await rpc(cookie, 'mentorFlashcardPage', 'aluno-1', { subject: 'Direito Penal' })).status,
       (await rpc(cookie, 'mentorFlashcardDetail', 'aluno-1', 'c0')).status,
+      (await rpc(cookie, 'mentorUpdateFlashcard', 'aluno-1', 'c0', ceCard)).status,
     ];
-    expect(await statuses(mentor)).toEqual([200, 200, 200]); // sem student_plans
+    expect(await statuses(mentor)).toEqual([200, 200, 200, 200]); // sem student_plans
     db.raw.prepare("INSERT INTO student_plans (id, student_id, mentor_id) VALUES ('sp-1', 'aluno-1', NULL)").run();
-    expect(await statuses(mentor)).toEqual([200, 200, 200]);
+    expect(await statuses(mentor)).toEqual([200, 200, 200, 200]);
     db.raw.prepare("UPDATE student_plans SET mentor_id = 'mentor-1'").run();
-    expect(await statuses(mentor)).toEqual([200, 200, 200]);
-    expect(await statuses(mentor2)).toEqual([404, 404, 404]);
+    expect(await statuses(mentor)).toEqual([200, 200, 200, 200]);
+    expect(await statuses(mentor2)).toEqual([404, 404, 404, 404]);
+  });
+
+  it('mentor edita o conteúdo sem mexer no agendamento nem no histórico', async () => {
+    const card = await ok<Flashcard>(student, 'createFlashcard', ceCard);
+    await ok(student, 'reviewFlashcard', card.id, { rating: 4, correct: true });
+    await ok(student, 'reviewFlashcard', card.id, { rating: 3, correct: false });
+    const before = await ok<MentorCardDetail>(mentor, 'mentorFlashcardDetail', 'aluno-1', card.id);
+    const saved = await ok<Flashcard>(mentor, 'mentorUpdateFlashcard', 'aluno-1', card.id, {
+      subject: 'Processo Penal', topic: 'Inquérito', kind: 'mc', front_html: 'Novo <b>enunciado</b><script>x</script>', options: ['a', 'b'], answer: 0,
+      comment_html: 'Comentário do mentor', origin: 'doubt',
+    });
+    const content = {
+      subject: 'Processo Penal', topic: 'Inquérito', kind: 'mc', front_html: 'Novo <b>enunciado</b>', options: ['a', 'b'], answer: '0',
+      comment_html: 'Comentário do mentor', origin: 'doubt',
+    };
+    expect(saved).toEqual({ ...before.card, ...content, updated_at: saved.updated_at });
+    const after = await ok<MentorCardDetail>(mentor, 'mentorFlashcardDetail', 'aluno-1', card.id);
+    expect(after).toMatchObject({ answers: 2, errors: 1, card: content });
+    expect((await ok<FlashcardList>(student, 'listFlashcards')).cards).toEqual([saved]);
+  });
+
+  it('edição do mentor: valida como a do aluno e respeita o dono do card', async () => {
+    seed(1);
+    const edit = async (who: string, studentId: unknown, id: unknown, input: unknown) => (await rpc(who, 'mentorUpdateFlashcard', studentId, id, input)).status;
+    expect(await edit(student, 'aluno-1', 'c0', ceCard)).toBe(403);
+    expect(await edit(other, 'aluno-1', 'c0', ceCard)).toBe(403);
+    expect(await edit(mentor, 'aluno-2', 'c0', ceCard)).toBe(404);
+    expect(await edit(mentor, 'aluno-1', 'nada', ceCard)).toBe(404);
+    expect(await edit(mentor, undefined, 'c0', ceCard)).toBe(400);
+    expect(await edit(mentor, 'aluno-1', 'c0', { ...ceCard, answer: 'X' })).toBe(400);
+    expect(await edit(mentor, 'aluno-1', 'c0', { ...ceCard, front_html: '<b> </b>' })).toBe(400);
+    expect(await edit(mentor, 'aluno-1', 'c0', undefined)).toBe(400);
+    expect((await page({ subject: 'Direito Penal' })).rows[0].front).toBe('Card 0');
+    for (const method of ['deleteFlashcard', 'resetFlashcard', 'updateFlashcard']) {
+      expect((await rpc(mentor, method, 'c0', ceCard)).status).toBe(403);
+    }
   });
 
   it('card precisa ser do aluno informado; aluno inexistente dá 404', async () => {

@@ -82,6 +82,7 @@ export function CardEditorDialog({
   card,
   defaults,
   suggestions,
+  onSave,
   onSaved,
 }: {
   open: boolean;
@@ -90,6 +91,8 @@ export function CardEditorDialog({
   card: Flashcard | null;
   defaults?: CardDefaults;
   suggestions: SubjectSuggestion[];
+  /** Mentor editando o card de um aluno: troca a gravação e mostra "Cancelar". Padrão: o aluno edita o próprio card. */
+  onSave?: (id: string, input: FlashcardInput) => Promise<Flashcard>;
   onSaved: (card: Flashcard) => void;
 }) {
   const uid = useId();
@@ -151,7 +154,7 @@ export function CardEditorDialog({
     setSaving(true);
     setError(null);
     try {
-      const saved = card ? await flashcardsApi.update(card.id, input) : await flashcardsApi.create(input);
+      const saved = card ? await (onSave ?? flashcardsApi.update)(card.id, input) : await flashcardsApi.create(input);
       onSaved(saved);
       if (another && !card) {
         setForm((f) => initialState(null, defaults, f));
@@ -392,6 +395,10 @@ export function CardEditorDialog({
             <Button type="button" variant="outline" disabled={saving} onClick={() => void save(true)}>
               <span className="sm:hidden">Salvar + outro</span>
               <span className="hidden sm:inline">Salvar e criar outro</span>
+            </Button>
+          ) : onSave ? (
+            <Button type="button" variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>
+              Cancelar
             </Button>
           ) : (
             <span />

@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pencil } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { cardHtmlToText } from '@/lib/card-html';
 import { dueLabel } from '@/lib/flashcard-deck';
-import type { MentorCardDetail } from '@/lib/flashcard-types';
+import type { Flashcard, MentorCardDetail } from '@/lib/flashcard-types';
 import { flashcardsApi } from '@/lib/flashcards-api';
 import { PLAN_TIMEZONE } from '@/lib/plan-calc';
 import { cn } from '@/lib/utils';
+import { CardEditorDialog, type SubjectSuggestion } from './card-editor-dialog';
 import { CardHtml } from './rich-text-editor';
 
 const LETTERS = 'ABCDE';
@@ -17,14 +18,19 @@ const RIGHT = 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** Card completo do aluno, só leitura. Busca o conteúdo ao abrir e ao trocar de card. */
+/**
+ * Card completo do aluno. Busca o conteúdo ao abrir e ao trocar de card. "Editar" troca o pop-up
+ * pelo mesmo editor que o aluno usa; salvar ou cancelar volta para cá.
+ */
 export function MentorCardDialog({
   studentId,
   cardId,
   position,
   total,
+  suggestions,
   onPrev,
   onNext,
+  onEdited,
   onClose,
 }: {
   studentId: string;
@@ -32,13 +38,16 @@ export function MentorCardDialog({
   /** Posição na lista filtrada, a partir de 1. */
   position: number;
   total: number;
+  suggestions: SubjectSuggestion[];
   /** null = não há card para esse lado. */
   onPrev: (() => void) | null;
   onNext: (() => void) | null;
+  onEdited: (card: Flashcard, before: Flashcard) => void;
   onClose: () => void;
 }) {
   const [details, setDetails] = useState<Record<string, MentorCardDetail>>({});
   const [failed, setFailed] = useState<{ id: string; message: string } | null>(null);
+  const [editing, setEditing] = useState(false);
   const detail = details[cardId];
 
   useEffect(() => {
@@ -60,7 +69,7 @@ export function MentorCardDialog({
 
   const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {});
   keyHandler.current = (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (editing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     const go = e.key === 'ArrowLeft' ? onPrev : e.key === 'ArrowRight' ? onNext : null;
     if (!go) return;
     e.preventDefault();
@@ -73,14 +82,32 @@ export function MentorCardDialog({
   }, []);
 
   const card = detail?.card;
+  if (editing && card) {
+    return (
+      <CardEditorDialog
+        open
+        onOpenChange={(open) => !open && setEditing(false)}
+        card={card}
+        suggestions={suggestions}
+        onSave={(id, input) => flashcardsApi.mentorUpdate(studentId, id, input)}
+        onSaved={(saved) => {
+          setDetails((all) => ({ ...all, [saved.id]: { ...all[saved.id], card: saved } }));
+          onEdited(saved, card);
+        }}
+      />
+    );
+  }
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="flex max-w-2xl flex-col gap-0 overflow-hidden p-0 max-sm:inset-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none max-sm:border-0">
         <div className="flex flex-wrap items-center gap-2 border-b border-border py-3 pr-12 pl-4">
-          <DialogTitle className="text-sm">{card ? KIND_LABELS[card.kind] : 'Card do aluno'}</DialogTitle>
-          <DialogDescription className="min-w-0 basis-full sm:flex-1 sm:basis-0">
+          <DialogTitle className="text-sm max-sm:flex-1">{card ? KIND_LABELS[card.kind] : 'Card do aluno'}</DialogTitle>
+          <DialogDescription className="min-w-0 basis-full max-sm:order-last sm:flex-1 sm:basis-0">
             {card ? `${card.subject}${card.topic ? ` › ${card.topic}` : ''}` : 'Carregando…'}
           </DialogDescription>
+          <Button variant="outline" size="xs" disabled={!card} onClick={() => setEditing(true)}>
+            <Pencil className="h-3 w-3" /> Editar
+          </Button>
         </div>
 
         <div key={cardId} className="min-h-40 flex-1 space-y-4 overflow-y-auto p-4">

@@ -21,8 +21,10 @@ export const flashcardsApi = {
   reset: (id: string) => rpcCall<Flashcard>('resetFlashcard', id),
   stats: (studentId?: string | null) => rpcCall<FlashcardStats>('flashcardStats', studentId ?? null),
   review: (id: string, input: ReviewFlashcardInput) => rpcCall<Flashcard>('reviewFlashcard', id, input),
-  // Só mentor: contagens, linhas (30 por vez) e o card completo ao abrir.
+  // Só mentor: contagens, linhas (30 por vez), o card completo ao abrir e a edição do conteúdo.
   mentorDecks: (studentId: string) => rpcCall<MentorDecks>('mentorFlashcardDecks', studentId),
   mentorCards: (studentId: string, query: MentorCardQuery) => rpcCall<MentorCardPage>('mentorFlashcardPage', studentId, query),
   mentorCard: (studentId: string, id: string) => rpcCall<MentorCardDetail>('mentorFlashcardDetail', studentId, id),
+  mentorUpdate: (studentId: string, id: string, input: FlashcardInput) =>
+    rpcCall<Flashcard>('mentorUpdateFlashcard', studentId, id, input),
 };

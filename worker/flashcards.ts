@@ -1,6 +1,6 @@
 // Flashcards do aluno (estilo Anki). O aluno cria, edita, apaga e estuda os próprios cards;
-// o mentor só lê os cards e o resumo de cada aluno.
-import { cardHtmlToText, sanitizeCardHtml } from '../src/lib/card-html';
+// o mentor lê os cards e o resumo de cada aluno e pode corrigir o conteúdo de um card.
+import { cardHtmlToText, cardRowText, sanitizeCardHtml } from '../src/lib/card-html';
 import type {
   Flashcard,
   FlashcardInput,
@@ -42,6 +42,7 @@ export const FLASHCARD_RPC_METHODS = [
   'mentorFlashcardDecks',
   'mentorFlashcardPage',
   'mentorFlashcardDetail',
+  'mentorUpdateFlashcard',
 ] as const;
 export type FlashcardRpcMethod = (typeof FLASHCARD_RPC_METHODS)[number];
 
@@ -49,9 +50,8 @@ const KINDS: FlashcardKind[] = ['ce', 'mc', 'open'];
 const ORIGINS: FlashcardOrigin[] = ['wrong', 'doubt'];
 const MAX_HTML = 20_000;
 
-/** Lista do mentor: linhas por página e tamanho do enunciado na linha. */
+/** Lista do mentor: linhas por página. */
 const MENTOR_PAGE = 30;
-const ROW_FRONT_MAX = 200;
 const MENTOR_FILTERS: MentorCardFilter[] = ['all', 'ce', 'mc', 'open', 'most_wrong', 'no_comment'];
 
 /** Acertou? Mesma regra de `isHit` (src/lib/flashcard-stats.ts). */
@@ -273,7 +273,7 @@ export class FlashcardService {
     };
   }
 
-  // ---------------------------- visão do mentor (só leitura) ----------------------------
+  // ---------------------------- visão do mentor ----------------------------
 
   /**
    * Só mentor, e só aluno que não esteja vinculado a outro mentor. Aluno sem mentor registrado
@@ -382,7 +382,7 @@ export class FlashcardService {
         id: String(r.id),
         kind: r.kind as FlashcardKind,
         origin: (r.origin ?? null) as FlashcardOrigin | null,
-        front: cardHtmlToText(String(r.front_html)).slice(0, ROW_FRONT_MAX),
+        front: cardRowText(String(r.front_html)),
         errors: Number(r.errors),
         suspended: r.suspended === 1,
         state: r.state as Flashcard['state'],
@@ -413,6 +413,15 @@ export class FlashcardService {
       errors: Number(reviews?.errors ?? 0),
       ...this.dayBounds(),
     };
+  }
+
+  /** Mentor corrige o conteúdo do card. Agendamento e histórico ficam como estão. */
+  async mentorUpdateFlashcard(studentId?: unknown, id?: unknown, input?: unknown): Promise<Flashcard> {
+    const target = await this.mentorStudent(studentId);
+    if (typeof id !== 'string' || !id) throw new HttpError(400, 'Card inválido.');
+    const row = await this.db.prepare('SELECT id FROM flashcards WHERE id = ? AND student_id = ?').bind(id, target).first<Row>();
+    if (!row) throw new HttpError(404, 'Card não encontrado.');
+    return this.saveContent(id, input);
   }
 
   async createFlashcard(input: unknown): Promise<Flashcard> {
@@ -449,6 +458,11 @@ export class FlashcardService {
 
   async updateFlashcard(id: unknown, input: unknown): Promise<Flashcard> {
     const card = await this.loadOwn(id);
+    return this.saveContent(card.id, input);
+  }
+
+  /** Grava só o conteúdo (quem chama já conferiu o dono). Não toca no agendamento. */
+  private async saveContent(id: string, input: unknown): Promise<Flashcard> {
     const c = validateFlashcardInput(input);
     await this.db
       .prepare(
@@ -466,10 +480,10 @@ export class FlashcardService {
         c.answer,
         c.origin,
         nowIso(),
-        card.id,
+        id,
       )
       .run();
-    return this.reload(card.id);
+    return this.reload(id);
   }
 
   async deleteFlashcard(id: unknown): Promise<void> {

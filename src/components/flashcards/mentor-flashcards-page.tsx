@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { isLocalDevMode } from '@/lib/api';
 import { formatDateBr } from '@/lib/domain';
-import { sameText, sortDecks, type DeckCounts, type DeckFilter, type MentorDecks } from '@/lib/flashcard-deck';
+import { buildSuggestions, sameText, sortDecks, type DeckCounts, type DeckFilter, type MentorDecks } from '@/lib/flashcard-deck';
 import { flashcardsApi } from '@/lib/flashcards-api';
 import { useMentoria } from '@/lib/mentoria-context';
 import { useActivePlan } from '@/lib/use-active-plan';
@@ -13,8 +13,8 @@ import { FlashcardStatsView } from './flashcard-stats-view';
 import { MentorCardList } from './mentor-card-list';
 
 /**
- * Flashcards do aluno ativo, vistos pelo mentor (só leitura). Baixa só as contagens; as linhas
- * vêm ao abrir um baralho e o card completo ao abrir o pop-up.
+ * Flashcards do aluno ativo, vistos pelo mentor, que pode editar o conteúdo dos cards. Baixa só as
+ * contagens; as linhas vêm ao abrir um baralho e o card completo ao abrir o pop-up.
  */
 export function MentorFlashcardsPage() {
   const { activeStudentId, students } = useMentoria();
@@ -47,6 +47,11 @@ export function MentorFlashcardsPage() {
       .map((b) => b.discipline_name);
     return sortDecks(data?.decks ?? [], order);
   }, [data, plan]);
+
+  const suggestions = useMemo(
+    () => buildSuggestions(plan?.blocks ?? [], decks.flatMap((d) => d.topics.map((t) => ({ subject: d.subject, topic: t.topic })))),
+    [plan, decks],
+  );
 
   // Veio das Estatísticas: leva a tela até o baralho aberto.
   useEffect(() => {
@@ -89,7 +94,15 @@ export function MentorFlashcardsPage() {
             </Button>
           }
         />
-        {expanded ? <MentorCardList studentId={activeStudentId} subject={filter.subject} topic={filter.topic} /> : null}
+        {expanded ? (
+          <MentorCardList
+            studentId={activeStudentId}
+            subject={filter.subject}
+            topic={filter.topic}
+            suggestions={suggestions}
+            onMoved={() => void load()}
+          />
+        ) : null}
       </div>
     );
   };
