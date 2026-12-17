@@ -386,7 +386,7 @@ describe('atribuição', () => {
     expect(after.tasks.find((t) => t.id === week1[4].id)!.locked).toBe(true);
   });
 
-  it('fila móvel no sorteio com limite: atingir as questões conclui o bloco e abre o próximo; a meta seguinte abre com todos concluídos', async () => {
+  it('fila móvel no sorteio com limite: registrar sessão conclui o bloco e abre o próximo; a meta seguinte abre com todos concluídos', async () => {
     const d = await assign('pppe-policial-penal-2027');
     await ok(mentor, 'setPlanMix', d.assignment.id, 'shuffle', false);
     await ok(mentor, 'setPlanOpenBlocks', d.assignment.id, 5);
@@ -409,20 +409,20 @@ describe('atribuição', () => {
     await ok(student, 'createPlanSession', { task_id: half.id, correct: 1, wrong: 0 });
 
     const after = await view();
-    // Os 3 prontos estão concluídos e não ocupam mais vaga: outros 3 entraram.
-    expect(after.open).toHaveLength(8);
-    expect(after.locked).toHaveLength(total - 8);
+    // Os 4 com sessão (até o pela metade) estão concluídos e não ocupam mais vaga: outros 4 entraram.
+    expect(after.open).toHaveLength(9);
+    expect(after.locked).toHaveLength(total - 9);
     const afterStats = computeTaskStats(after.p.tasks, after.p.sessions);
     expect(after.base.filter((t) => isTaskComplete(t, afterStats.get(t.id))).map((t) => t.id).sort()).toEqual(
-      reached.map((t) => t.id).sort(),
+      [...reached, half].map((t) => t.id).sort(),
     );
-    // O bloco pela metade segue ocupando a vaga dele, e o que entrou aceita sessão.
+    // O que entrou aceita sessão.
     const entered = after.open.find((t) => !start.open.some((x) => x.id === t.id))!;
     expect(entered.links.length).toBeGreaterThan(0);
     const extra = { task_id: entered.id, correct: 1, wrong: 0 };
     expect((await rpc(student, 'createPlanSession', extra)).status).toBe(200);
 
-    // Meta seguinte: abre quando todos os blocos atingem as questões.
+    // Meta seguinte: abre quando todos os blocos têm sessão.
     expect(after.p.weeks.map((w) => w.number)).toEqual([1]);
     for (let left = (await view()).base; left.length > 0; ) {
       const { open, p } = await view();
@@ -471,22 +471,21 @@ describe('sessões e conclusão', () => {
     expect(reloaded.sessions).toHaveLength(1);
   });
 
-  it('conclui sozinha ao atingir as questões, sem confirmação; apagar sessão desfaz', async () => {
+  it('conclui sozinha com a primeira sessão, mesmo abaixo da meta de questões; apagar a sessão desfaz', async () => {
     const d = await assign();
     const task = d.tasks.find((t) => t.question_target === 150)!;
-    await ok(student, 'createPlanSession', { task_id: task.id, correct: 80, wrong: 20 });
     const complete = async () => {
       const p = await ok<PlanDetail>(student, 'getPlan', d.assignment.id);
       const st = computeTaskStats(p.tasks, p.sessions).get(task.id);
       return { complete: isTaskComplete(p.tasks.find((x) => x.id === task.id)!, st), on: st?.completedOn ?? null };
     };
     expect(await complete()).toEqual({ complete: false, on: null });
-    const s2 = await ok<{ id: string; session_date: string }>(student, 'createPlanSession', { task_id: task.id, correct: 40, wrong: 10 });
-    expect(await complete()).toEqual({ complete: true, on: s2.session_date });
+    const s1 = await ok<{ id: string; session_date: string }>(student, 'createPlanSession', { task_id: task.id, correct: 80, wrong: 20 });
+    expect(await complete()).toEqual({ complete: true, on: s1.session_date });
     // A confirmação não existe mais.
     expect((await rpc(student, 'setTaskCorrection', task.id, false)).status).toBe(400);
 
-    await ok(student, 'deletePlanSession', s2.id);
+    await ok(student, 'deletePlanSession', s1.id);
     expect(await complete()).toEqual({ complete: false, on: null });
   });
 
@@ -561,9 +560,11 @@ describe('cálculos', () => {
     expect(s.baseTarget + s.extraSuggestion).toBe(1500);
   });
 
-  it('faltando uma questão não há conclusão nem sugestão', () => {
+  it('com um bloco sem sessão não há conclusão nem sugestão; com sessão abaixo da meta, há', () => {
     const { week, tasks, sessions } = weekFixture();
-    sessions[1] = { ...sessions[1], correct: 299, resolved: 349 };
+    const partial = [sessions[0], { ...sessions[1], correct: 1, wrong: 0, blank: 0, resolved: 1 }];
+    expect(summarizeWeek(week, tasks, computeTaskStats(tasks, partial)).allBaseComplete).toBe(true);
+    sessions.pop();
     const s = summarizeWeek(week, tasks, computeTaskStats(tasks, sessions));
     expect(s.completedBase).toBe(1);
     expect(s.allBaseComplete).toBe(false);
@@ -1351,7 +1352,7 @@ describe('reorganizar por questões por bloco', () => {
     const d = await assign('pmal-soldado-2027');
     const meta1 = d.weeks.find((w) => w.number === 1)!;
     const laws = d.tasks.filter((t) => t.week_id === meta1.id && t.discipline_id === LAW).sort((a, b) => a.position - b.position);
-    // O aluno já mexeu em 4 leis da meta 1: duas concluídas (12 de 12) e duas pela metade.
+    // O aluno já mexeu em 4 leis da meta 1: duas com 12 de 12 e duas pela metade (todas contam como concluídas).
     const session = db.raw.prepare(
       "INSERT INTO plan_sessions (id, task_id, student_id, session_date, correct, wrong, resolved, created_at) VALUES (?, ?, 'aluno-1', '2026-12-14', ?, 0, ?, 'x')",
     );
@@ -1367,14 +1368,14 @@ describe('reorganizar por questões por bloco', () => {
         .map((t) => ({ law: after.blocks.find((b) => b.id === t.block_id)!.position, cycle: t.cycle, target: t.question_target }))
         .sort((a, b) => a.cycle - b.cycle || a.law - b.law);
     };
-    // Meta 1: as 4 leis começadas contam; as pela metade passam a 36; entram as leis 3 e 4 (nada pulado).
+    // Meta 1: as 4 leis com sessão já estão concluídas e contam como blocos; entram as leis 3 e 4 (nada pulado).
     expect(lawsOf(1)).toEqual([
       { law: 1, cycle: 1, target: 12 },
-      { law: 2, cycle: 1, target: 36 },
+      { law: 2, cycle: 1, target: 12 },
       { law: 3, cycle: 1, target: 36 },
       { law: 4, cycle: 1, target: 36 },
       { law: 7, cycle: 1, target: 12 },
-      { law: 10, cycle: 1, target: 36 },
+      { law: 10, cycle: 1, target: 12 },
     ]);
     // Meta 2 segue de onde a meta 1 parou, pulando as leis 7 e 10, que já estão na meta 1.
     expect(lawsOf(2).map((x) => x.law)).toEqual([5, 6, 8, 9, 11, 12]);
@@ -1701,11 +1702,13 @@ describe('falta liberar (visão do mentor)', () => {
     await ok(student, 'createPlanSession', { task_id: base1[1].id, correct: 7, wrong: 3 });
     [b] = await ok<Backlog>(mentor, 'releaseBacklog');
     const w1 = b.weeks[0] as unknown as {
-      progress: { questions_done: number };
+      progress: { questions_done: number; blocks_done: number };
       open: Array<{ id: string; done: number; target: number }>;
     };
+    // Com uma sessão o bloco conta como concluído (sai dos abertos), e as questões contam no progresso.
     expect(w1.progress.questions_done).toBe(Math.min(10, base1[1].question_target));
-    expect(w1.open.find((t) => t.id === base1[1].id)).toMatchObject({ done: Math.min(10, base1[1].question_target) });
+    expect(w1.progress.blocks_done).toBe(1);
+    expect(w1.open.find((t) => t.id === base1[1].id)).toBeUndefined();
     expect(b.weeks[1].progress.blocks_total).toBe(0); // meta 2 não liberada
   });
 });

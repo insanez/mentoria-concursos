@@ -364,7 +364,7 @@ export function PlanDetailView({
           ) : null}
           {!isMentor && detail.locked_weeks > 0 ? (
             <p className="text-[11px] text-muted-foreground -mt-2">
-              A próxima meta é liberada quando você concluir todas as tarefas desta (atingir as questões de cada uma).
+              A próxima meta é liberada quando você concluir todas as tarefas desta (registrar uma sessão em cada uma).
             </p>
           ) : null}
 
