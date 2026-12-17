@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/select';
 import { RankBadge } from '@/components/shared/rank-badge';
 import { getTodayKey } from '@/lib/domain';
+import { STUDENT_QUESTIONS_ENABLED } from '@/lib/question-types';
 import { useMentoria } from '@/lib/mentoria-context';
 import { computeStudentRank, rankInput, type Rank } from '@/lib/rank';
 import { useTheme } from '@/lib/theme';
@@ -56,7 +57,7 @@ const STUDENT_NAV: NavItem[] = [
   { id: 'questions', label: 'Questões', icon: FileQuestion },
   { id: 'edital', label: 'Meu edital', icon: BookOpen },
   { id: 'performance', label: 'Meu desempenho', icon: BarChart3 },
-];
+].filter((item) => STUDENT_QUESTIONS_ENABLED || item.id !== 'questions') as NavItem[];
 
 export function AppShell({
   activeTab,

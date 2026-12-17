@@ -15,7 +15,8 @@ import type {
 import { handleApi, type AppEnv } from './app';
 import { hashPassword } from './crypto';
 import { sanitizeQuestions, sliceLaw } from './question-ai';
-import { QUESTION_RPC_METHODS, STUDENT_QUESTION_METHODS } from './questions';
+import { STUDENT_QUESTIONS_ENABLED } from '../src/lib/question-types';
+import { QUESTION_RPC_METHODS, QuestionBankService, STUDENT_QUESTION_METHODS } from './questions';
 import { createTestDb } from './test/sqlite-d1';
 
 const BASE = 'https://mentoria.example.com';
@@ -107,6 +108,26 @@ function seed(rows: { answer?: string; status?: string; law?: string }[]): numbe
   );
 }
 
+/**
+ * O aluno direto no serviço: a tela dele pode estar desligada na API (STUDENT_QUESTIONS_ENABLED),
+ * mas o recorte por concurso já fica testado para quando for ligada.
+ */
+const studentBank = () =>
+  new QuestionBankService(db, { id: 'aluno-1', role: 'student', full_name: 'Ana', email: 'aluno@x.com', created_at: '' });
+async function studentOk<T = unknown>(method: string, ...args: unknown[]): Promise<T> {
+  const fn = studentBank()[method as 'listSolveFilters'] as (...a: unknown[]) => Promise<unknown>;
+  return (await fn.apply(studentBank(), args)) as T;
+}
+/** Status HTTP que o serviço daria ao aluno (200 quando dá certo). */
+async function asStudent(method: string, ...args: unknown[]): Promise<number> {
+  try {
+    await studentOk(method, ...args);
+    return 200;
+  } catch (err) {
+    return (err as { status?: number }).status ?? 500;
+  }
+}
+
 beforeEach(async () => {
   db = createTestDb();
   env = { DB: db };
@@ -119,7 +140,7 @@ beforeEach(async () => {
 });
 
 describe('acesso ao banco de questões', () => {
-  it('recusa o aluno em tudo que não é resolver, sem gravar nada', async () => {
+  it('recusa o aluno (tudo, enquanto a tela dele está desligada), sem gravar nada', async () => {
     const [id] = seed([{}]);
     const args: Record<string, unknown[]> = {
       getQuestionLaw: [LAW],
@@ -133,7 +154,7 @@ describe('acesso ao banco de questões', () => {
       resolveQuestionReport: [1],
     };
     for (const method of QUESTION_RPC_METHODS) {
-      if (STUDENT_QUESTION_METHODS.includes(method)) continue;
+      if (STUDENT_QUESTIONS_ENABLED && STUDENT_QUESTION_METHODS.includes(method)) continue;
       const res = await rpc(student, method, ...(args[method] ?? []));
       expect([method, res.status]).toEqual([method, 403]);
     }
@@ -144,10 +165,10 @@ describe('acesso ao banco de questões', () => {
 
   it('aluno sem plano ativo não vê, não responde e não reporta nenhuma questão', async () => {
     const [id] = seed([{}]);
-    expect(await ok(student, 'listSolveFilters')).toEqual([]);
-    expect(await ok(student, 'listSolveQuestions', {})).toEqual([]);
-    expect((await rpc(student, 'answerQuestion', id, 'C')).status).toBe(404);
-    expect((await rpc(student, 'reportQuestion', id, 'erro')).status).toBe(404);
+    expect(await studentOk('listSolveFilters')).toEqual([]);
+    expect(await studentOk('listSolveQuestions', {})).toEqual([]);
+    expect(await asStudent('answerQuestion', id, 'C')).toBe(404);
+    expect(await asStudent('reportQuestion', id, 'erro')).toBe(404);
     const count = (table: string) => (db.raw.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n;
     expect(count('question_answers')).toBe(0);
     expect(count('question_reports')).toBe(0);
@@ -158,17 +179,17 @@ describe('acesso ao banco de questões', () => {
     db.raw.prepare("INSERT INTO question_laws (id, name, template_id, created_at, updated_at) VALUES ('outra', 'Lei de outro concurso', 'pcpe-agente-2027', '', '')").run();
     const [mine, pending, other] = seed([{}, { status: 'pending' }, { law: 'outra' }]);
     await ok(mentor, 'assignPlan', 'aluno-1', 'pmal-soldado-2027');
-    const list = await ok<SolveQuestion[]>(student, 'listSolveQuestions', {});
+    const list = await studentOk<SolveQuestion[]>('listSolveQuestions', {});
     expect(list.map((q) => q.id)).toEqual([mine]);
     expect(JSON.stringify(list)).not.toContain('explanation');
-    expect((await rpc(student, 'answerQuestion', other, 'C')).status).toBe(404);
-    expect((await rpc(student, 'answerQuestion', pending, 'C')).status).toBe(400);
-    expect((await ok<AnswerResult>(student, 'answerQuestion', mine, 'E')).correct).toBe(false);
-    await ok(student, 'reportQuestion', mine, 'Gabarito errado');
+    expect(await asStudent('answerQuestion', other, 'C')).toBe(404);
+    expect(await asStudent('answerQuestion', pending, 'C')).toBe(400);
+    expect((await studentOk<AnswerResult>('answerQuestion', mine, 'E')).correct).toBe(false);
+    await studentOk('reportQuestion', mine, 'Gabarito errado');
     expect((await ok<QuestionReport[]>(mentor, 'listQuestionReports')).map((r) => r.note)).toEqual(['Gabarito errado']);
     // A resposta do aluno é só dele: não aparece para o mentor.
     expect((await ok<SolveQuestion[]>(mentor, 'listSolveQuestions', { scope: 'unanswered' })).map((q) => q.id)).toEqual([mine, other]);
-    expect(await ok<UndoResult>(student, 'undoLastAnswer')).toEqual({ question_id: mine, last_correct: null });
+    expect(await studentOk<UndoResult>('undoLastAnswer')).toEqual({ question_id: mine, last_correct: null });
   });
 
   it('exige login', async () => {
@@ -321,7 +342,7 @@ describe('revisão e resolução', () => {
     expect(rows.find((r) => r.law_id !== LAW)).toMatchObject({ total: 1, answered: 0, wrong: 0 });
     // As contagens são de quem pergunta: o aluno (com plano) começa do zero.
     await ok(mentor, 'assignPlan', 'aluno-1', 'pmal-soldado-2027');
-    expect((await ok<SolveFilterOption[]>(student, 'listSolveFilters')).find((r) => r.law_id === LAW)).toMatchObject({ total: 3, answered: 0, wrong: 0 });
+    expect((await studentOk<SolveFilterOption[]>('listSolveFilters')).find((r) => r.law_id === LAW)).toMatchObject({ total: 3, answered: 0, wrong: 0 });
   });
 
   it('desfazer não apaga resposta de outra pessoa', async () => {

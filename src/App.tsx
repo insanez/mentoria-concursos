@@ -14,7 +14,7 @@ import { LoginScreen } from '@/components/shared/login-screen';
 import { PlansPage } from '@/components/plans/plans-page';
 import { defaultMentoriaApi, type MentoriaApi } from '@/lib/api';
 import { MentoriaProvider, useMentoria } from '@/lib/mentoria-context';
-import type { QuestionFilter } from '@/lib/question-types';
+import { STUDENT_QUESTIONS_ENABLED, type QuestionFilter } from '@/lib/question-types';
 import { parseSolveUrl, solveUrl } from '@/lib/question-url';
 import { ThemeProvider } from '@/lib/theme';
 
@@ -172,12 +172,13 @@ function AuthenticatedRouter() {
       ) : (
         <>
           {studentTab === 'plan' ? (
-            <PlansPage isMentor={false} onOpenFlashcards={openFlashcards} onOpenQuestions={openStudentQuestions} />
+            <PlansPage isMentor={false} onOpenFlashcards={openFlashcards} onOpenQuestions={STUDENT_QUESTIONS_ENABLED ? openStudentQuestions : undefined}
+            />
           ) : null}
           {studentTab === 'flashcards' ? (
             <FlashcardsPage focus={flashFocus} onFocusHandled={clearFlashFocus} />
           ) : null}
-          {studentTab === 'questions' ? (
+          {STUDENT_QUESTIONS_ENABLED && studentTab === 'questions' ? (
             <Suspense fallback={<TabLoading />}>
               <LazyStudentQuestionsPage filter={studentSolve} onFilterChange={setStudentSolve} />
             </Suspense>
