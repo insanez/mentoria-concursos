@@ -1,6 +1,6 @@
 // Banco de Questões da Mentoria: leis, geração com IA, revisão, resolução e erros reportados.
-// Por enquanto só o mentor usa: todo método chama requireMentor(). Ao liberar para alunos, abra só
-// listSolveQuestions, answerQuestion, undoLastAnswer e reportQuestion (os demais mostram o gabarito).
+// O mentor usa tudo. O aluno só resolve (STUDENT_QUESTION_METHODS), e só as questões das leis do
+// concurso do plano ativo dele (studentScope). Os demais métodos mostram o gabarito: requireMentor().
 import type {
   AnswerResult,
   GenerateResult,
@@ -11,6 +11,7 @@ import type {
   QuestionLaw,
   QuestionLawDetail,
   QuestionReport,
+  SolveFilterOption,
   SolveQuestion,
   UndoResult,
 } from '../src/lib/question-types';
@@ -30,6 +31,7 @@ export const QUESTION_RPC_METHODS = [
   'listQuestions',
   'updateQuestion',
   'setQuestionStatus',
+  'listSolveFilters',
   'listSolveQuestions',
   'answerQuestion',
   'undoLastAnswer',
@@ -38,6 +40,14 @@ export const QUESTION_RPC_METHODS = [
   'resolveQuestionReport',
 ] as const;
 export type QuestionRpcMethod = (typeof QUESTION_RPC_METHODS)[number];
+/** Métodos que o aluno pode chamar: nenhum devolve gabarito antes da resposta. */
+export const STUDENT_QUESTION_METHODS: readonly QuestionRpcMethod[] = [
+  'listSolveFilters',
+  'listSolveQuestions',
+  'answerQuestion',
+  'undoLastAnswer',
+  'reportQuestion',
+];
 
 export const DEFAULT_QUESTION_COUNT = 10;
 export const MAX_QUESTION_COUNT = 20;
@@ -107,6 +117,18 @@ export class QuestionBankService {
 
   private requireMentor() {
     if (this.user.role !== 'mentor') throw new HttpError(403, 'Apenas o mentor usa o banco de questões.');
+  }
+
+  /**
+   * Recorte do que o usuário pode resolver: o mentor vê tudo; o aluno, só as leis do concurso do
+   * plano ativo dele (sem plano ativo, nada).
+   */
+  private studentScope(): { sql: string; values: unknown[] } {
+    if (this.user.role === 'mentor') return { sql: '1 = 1', values: [] };
+    return {
+      sql: `l.template_id IN (SELECT template_id FROM plan_assignments WHERE student_id = ? AND status = 'active')`,
+      values: [this.user.id],
+    };
   }
 
   // --- Leis -----------------------------------------------------------------
@@ -364,10 +386,47 @@ export class QuestionBankService {
 
   // --- Resolver -------------------------------------------------------------
 
+  /**
+   * Opções do filtro da tela Resolver, com contagens das minhas respostas: uma linha por lei e bloco
+   * com questão aprovada que eu posso resolver.
+   */
+  async listSolveFilters(): Promise<SolveFilterOption[]> {
+    const scope = this.studentScope();
+    const { results } = await this.db
+      .prepare(
+        `SELECT l.id AS law_id, l.name AS law_name, l.discipline_id, d.name AS discipline_name,
+           COALESCE(q.block_id, l.block_id) AS block_id, b.topic AS block_topic,
+           COUNT(*) AS total, COUNT(a.id) AS answered, COALESCE(SUM(CASE WHEN a.correct = 0 THEN 1 ELSE 0 END), 0) AS wrong
+         FROM questions q JOIN question_laws l ON l.id = q.law_id
+         LEFT JOIN plan_template_disciplines d ON d.id = l.discipline_id
+         LEFT JOIN plan_template_blocks b ON b.id = COALESCE(q.block_id, l.block_id) ${LAST_ANSWER}
+         WHERE q.status = 'approved' AND ${scope.sql}
+         GROUP BY l.id, COALESCE(q.block_id, l.block_id)
+         ORDER BY d.name IS NULL, COALESCE(d.position, 0), d.name, COALESCE(b.position, 0), l.name`,
+      )
+      .bind(this.user.id, ...scope.values)
+      .all<SolveFilterOption>();
+    return results ?? [];
+  }
+
+  /** Questão aprovada que o usuário pode resolver (aluno: do concurso do plano ativo). */
+  private async requireSolvable(id: number): Promise<Question> {
+    const scope = this.studentScope();
+    const q = await this.db
+      .prepare(`SELECT ${QUESTION_COLUMNS} FROM questions q JOIN question_laws l ON l.id = q.law_id WHERE q.id = ? AND ${scope.sql}`)
+      .bind(id, ...scope.values)
+      .first<Question>();
+    if (!q) throw new HttpError(404, 'Questão não encontrada.');
+    if (q.status !== 'approved') throw new HttpError(400, 'Esta questão não está aprovada.');
+    return q;
+  }
+
   /** Questões aprovadas do filtro, sem gabarito. */
   async listSolveQuestions(filter: unknown = {}): Promise<SolveQuestion[]> {
-    this.requireMentor();
     const { where, values } = this.filterSql(record(filter ?? {}));
+    const scope = this.studentScope();
+    where.push(scope.sql);
+    values.push(...scope.values);
     const { results } = await this.db
       .prepare(
         `SELECT q.id, q.law_id, COALESCE(q.block_id, l.block_id) AS block_id, l.discipline_id, d.name AS discipline_name,
@@ -382,10 +441,8 @@ export class QuestionBankService {
   }
 
   async answerQuestion(questionId: unknown, answer: unknown): Promise<AnswerResult> {
-    this.requireMentor();
     const given = parseAnswer(answer);
-    const q = await this.requireQuestion(numericId(questionId));
-    if (q.status !== 'approved') throw new HttpError(400, 'Esta questão não está aprovada.');
+    const q = await this.requireSolvable(numericId(questionId));
     const correct = given === q.answer;
     await this.db
       .prepare('INSERT INTO question_answers (user_id, question_id, answer, correct, created_at) VALUES (?, ?, ?, ?, ?)')
@@ -404,7 +461,6 @@ export class QuestionBankService {
 
   /** Apaga a minha última resposta. null = não há o que desfazer. */
   async undoLastAnswer(): Promise<UndoResult | null> {
-    this.requireMentor();
     const last = await this.db
       .prepare('SELECT id, question_id FROM question_answers WHERE user_id = ? ORDER BY id DESC LIMIT 1')
       .bind(this.user.id)
@@ -421,9 +477,8 @@ export class QuestionBankService {
   // --- Erros reportados -----------------------------------------------------
 
   async reportQuestion(questionId: unknown, note: unknown): Promise<void> {
-    this.requireMentor();
     const message = text(note, 'o que está errado', 1000);
-    const q = await this.requireQuestion(numericId(questionId));
+    const q = await this.requireSolvable(numericId(questionId));
     await this.db
       .prepare('INSERT INTO question_reports (question_id, user_id, note, created_at) VALUES (?, ?, ?, ?)')
       .bind(q.id, this.user.id, message, nowIso())

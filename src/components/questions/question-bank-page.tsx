@@ -21,6 +21,33 @@ const ALL_LAWS = 'todas';
 
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
+/** Aluno: só a tela Resolver, com as questões do concurso do plano dele. */
+export function StudentQuestionsPage({ filter, onFilterChange }: { filter: QuestionFilter; onFilterChange: (f: QuestionFilter) => void }) {
+  if (isLocalDevMode) return <LocalDevNotice title="Questões" />;
+  return (
+    <div className="space-y-3">
+      <div>
+        <h1 className="flex items-center gap-2 text-lg font-semibold">
+          <FileQuestion className="h-5 w-5" aria-hidden="true" /> Questões
+        </h1>
+        <p className="text-xs text-muted-foreground">Escolha a matéria e o assunto. "Não resolvidas" mostra só o que você ainda não fez.</p>
+      </div>
+      <SolveView filter={filter} onFilterChange={onFilterChange} />
+    </div>
+  );
+}
+
+function LocalDevNotice({ title }: { title: string }) {
+  return (
+    <div className="space-y-2">
+      <h1 className="text-lg font-semibold">{title}</h1>
+      <p className="text-sm text-muted-foreground">
+        O banco de questões usa o banco D1. Rode <code>npm run cf:dev</code> para testá-lo localmente.
+      </p>
+    </div>
+  );
+}
+
 /** Só mentor: banco de questões por lei e, com `solve`, a tela Resolver. */
 export function QuestionsPage({
   solve,
@@ -33,16 +60,7 @@ export function QuestionsPage({
   /** Troca o filtro sem sair da tela Resolver. */
   onSolveFilter: (filter: QuestionFilter) => void;
 }) {
-  if (isLocalDevMode) {
-    return (
-      <div className="space-y-2">
-        <h1 className="text-lg font-semibold">Banco de questões</h1>
-        <p className="text-sm text-muted-foreground">
-          O banco de questões usa o banco D1. Rode <code>npm run cf:dev</code> para testá-lo localmente.
-        </p>
-      </div>
-    );
-  }
+  if (isLocalDevMode) return <LocalDevNotice title="Banco de questões" />;
   return solve ? <SolveView filter={solve} onFilterChange={onSolveFilter} /> : <QuestionBank onSolve={onSolve} />;
 }
 

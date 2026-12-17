@@ -49,9 +49,12 @@ function PerformanceView(props: React.ComponentProps<typeof LazyPerformanceView>
     </Suspense>
   );
 }
-// Banco de questões: só o mentor abre.
+// Banco de questões (mentor) e tela Resolver do aluno.
 const LazyQuestionsPage = lazy(() =>
   import('@/components/questions/question-bank-page').then((m) => ({ default: m.QuestionsPage })),
+);
+const LazyStudentQuestionsPage = lazy(() =>
+  import('@/components/questions/question-bank-page').then((m) => ({ default: m.StudentQuestionsPage })),
 );
 function TabLoading() {
   return <p className="text-sm text-muted-foreground">Carregando...</p>;
@@ -101,6 +104,11 @@ function AuthenticatedRouter() {
   const [studentTab, setStudentTab] = useState<StudentTab>('plan');
   const [studentSection, setStudentSection] = useState<StudentSection>('plan');
   const [flashFocus, setFlashFocus] = useState<FlashcardFocus | null>(null);
+  const [studentSolve, setStudentSolve] = useState<QuestionFilter>({ scope: 'all' });
+  const openStudentQuestions = useCallback((blockId: string) => {
+    setStudentSolve({ block_id: blockId, scope: 'all' });
+    setStudentTab('questions');
+  }, []);
   const clearFlashFocus = useCallback(() => setFlashFocus(null), []);
   const openFlashcards = useCallback((focus: FlashcardFocus) => {
     setFlashFocus(focus);
@@ -163,9 +171,16 @@ function AuthenticatedRouter() {
         </>
       ) : (
         <>
-          {studentTab === 'plan' ? <PlansPage isMentor={false} onOpenFlashcards={openFlashcards} /> : null}
+          {studentTab === 'plan' ? (
+            <PlansPage isMentor={false} onOpenFlashcards={openFlashcards} onOpenQuestions={openStudentQuestions} />
+          ) : null}
           {studentTab === 'flashcards' ? (
             <FlashcardsPage focus={flashFocus} onFocusHandled={clearFlashFocus} />
+          ) : null}
+          {studentTab === 'questions' ? (
+            <Suspense fallback={<TabLoading />}>
+              <LazyStudentQuestionsPage filter={studentSolve} onFilterChange={setStudentSolve} />
+            </Suspense>
           ) : null}
           {studentTab === 'edital' ? <EditalView isMentor={false} /> : null}
           {studentTab === 'performance' ? (

@@ -16,7 +16,7 @@ import { FLASHCARD_RPC_METHODS, FlashcardService, type FlashcardRpcMethod } from
 import { HttpError, json, readJson } from './http';
 import { NOTIFICATION_RPC_METHODS, NotificationService, type NotificationRpcMethod } from './notifications';
 import { PLAN_RPC_METHODS, PlanService, type PlanRpcMethod } from './plans';
-import { QUESTION_RPC_METHODS, QuestionBankService, type QuestionRpcMethod } from './questions';
+import { QUESTION_RPC_METHODS, QuestionBankService, STUDENT_QUESTION_METHODS, type QuestionRpcMethod } from './questions';
 import { MentoriaService, RPC_METHODS, type RpcMethod } from './service';
 
 /** Binding de Rate Limiting do Workers (opcional). */
@@ -134,6 +134,10 @@ export async function handleApi(request: Request, env: AppEnv): Promise<Response
         return json({ result: result ?? null });
       }
       if (typeof body.method === 'string' && (QUESTION_RPC_METHODS as readonly string[]).includes(body.method)) {
+        // Segunda trava: o serviço também confere o papel em cada método.
+        if (user.role !== 'mentor' && !STUDENT_QUESTION_METHODS.includes(body.method as QuestionRpcMethod)) {
+          throw new HttpError(403, 'Apenas o mentor usa o banco de questões.');
+        }
         const bank = new QuestionBankService(env.DB, user, {
           ai: env.AI,
           model: env.AI_MODEL,

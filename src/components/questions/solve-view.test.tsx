@@ -1,11 +1,12 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { QuestionLaw, SolveQuestion } from '@/lib/question-types';
+import type { SolveFilterOption, SolveQuestion } from '@/lib/question-types';
 import { questionsApi } from '@/lib/questions-api';
+import { filterCounts } from '@/lib/solve-filter';
 import { SolveView } from './solve-view';
 
 vi.mock('@/lib/questions-api', () => ({
-  questionsApi: { laws: vi.fn(), solveList: vi.fn(), answer: vi.fn(), undo: vi.fn(), report: vi.fn() },
+  questionsApi: { solveFilters: vi.fn(), solveList: vi.fn(), answer: vi.fn(), undo: vi.fn(), report: vi.fn() },
 }));
 const api = vi.mocked(questionsApi);
 
@@ -23,14 +24,19 @@ const question = (id: number, over: Partial<SolveQuestion> = {}): SolveQuestion 
   last_correct: null,
   ...over,
 });
-const law: QuestionLaw = {
-  id: 'lei-1', name: 'Estatuto', reference: 'Lei 5.346/1992', template_id: 't', discipline_id: 'd1', block_id: 'b1',
-  discipline_name: 'Legislação', block_topic: 'Estatuto (bloco)', text_length: 10, approved: 3, pending: 0, reported: 0,
-};
+const row = (over: Partial<SolveFilterOption> = {}): SolveFilterOption => ({
+  law_id: 'lei-1', law_name: 'Estatuto', discipline_id: 'd1', discipline_name: 'Legislação', block_id: 'b1',
+  block_topic: 'Estatuto (bloco)', total: 3, answered: 1, wrong: 0, ...over,
+});
+const rows = [
+  row(),
+  row({ law_id: 'lei-2', law_name: 'Regulamento', block_id: 'b2', block_topic: 'RDPM', total: 5, answered: 4, wrong: 2 }),
+  row({ law_id: 'lei-3', law_name: 'Crase', discipline_id: 'd2', discipline_name: 'Português', block_id: 'b3', total: 10, answered: 0 }),
+];
 
 beforeEach(() => {
   vi.clearAllMocks();
-  api.laws.mockResolvedValue([law]);
+  api.solveFilters.mockResolvedValue(rows);
   api.solveList.mockResolvedValue([question(1), question(2, { last_correct: 1 }), question(3)]);
   api.answer.mockImplementation(async (id, answer) => ({
     question_id: id, your_answer: answer, correct: answer === 'C', answer: 'C', article: 'art. 31',
@@ -106,11 +112,46 @@ describe('tela Resolver', () => {
     }
   });
 
-  it('troca o filtro pelos chips e pelos links do cabeçalho', async () => {
+  it('troca o filtro pelos botões, com contagens, e pelos links do cabeçalho', async () => {
     const onFilterChange = await show();
-    press('Errei');
+    expect(await screen.findByRole('button', { name: 'Não resolvidas 2' })).toBeInTheDocument();
+    press(/^Errei/);
     expect(onFilterChange).toHaveBeenLastCalledWith({ law_id: 'lei-1', scope: 'wrong' });
     press('Legislação');
     expect(onFilterChange).toHaveBeenLastCalledWith({ scope: 'all', discipline_id: 'd1' });
+    press('Estatuto');
+    expect(onFilterChange).toHaveBeenLastCalledWith({ scope: 'all', discipline_id: 'd1', law_id: 'lei-1' });
+  });
+
+  it('atualiza as contagens depois de responder', async () => {
+    await show();
+    expect(api.solveFilters).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('radio', { name: /Certo/ }));
+    press('RESOLVER QUESTÃO');
+    await screen.findByText(/Você acertou/);
+    expect(api.solveFilters).toHaveBeenCalledTimes(2);
+  });
+
+  it('avisa quando já resolveu tudo do filtro', async () => {
+    api.solveList.mockResolvedValue([]);
+    render(<SolveView filter={{ law_id: 'lei-1', scope: 'unanswered' }} onFilterChange={vi.fn()} />);
+    expect(await screen.findByText(/Você já resolveu todas as questões deste filtro/)).toBeInTheDocument();
+  });
+});
+
+describe('contagens do filtro', () => {
+  it('soma por matéria e assunto, e respeita o filtro escolhido', () => {
+    const all = filterCounts(rows, {});
+    expect(all.disciplines).toEqual([
+      { id: 'd1', name: 'Legislação', count: 8 },
+      { id: 'd2', name: 'Português', count: 10 },
+    ]);
+    expect(all.laws.map((l) => l.id)).toEqual(['lei-1', 'lei-2', 'lei-3']);
+    expect(all.counts).toEqual({ all: 18, unanswered: 13, wrong: 2 });
+    const legis = filterCounts(rows, { discipline_id: 'd1' });
+    expect(legis.laws.map((l) => l.name)).toEqual(['Estatuto', 'Regulamento']);
+    expect(legis.counts).toEqual({ all: 8, unanswered: 3, wrong: 2 });
+    expect(filterCounts(rows, { block_id: 'b2' }).counts).toEqual({ all: 5, unanswered: 1, wrong: 2 });
+    expect(filterCounts(rows, { block_id: 'b2' }).blockName).toBe('RDPM');
   });
 });

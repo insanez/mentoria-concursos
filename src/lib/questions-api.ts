@@ -1,4 +1,4 @@
-// Banco de Questões. Passa pelo mesmo /api/rpc do Worker (só mentor).
+// Banco de Questões. Passa pelo mesmo /api/rpc do Worker (o aluno só usa o que é da tela Resolver).
 import { rpcCall } from './api';
 import type {
   AnswerResult,
@@ -13,6 +13,7 @@ import type {
   QuestionLawInput,
   QuestionReport,
   QuestionStatus,
+  SolveFilterOption,
   SolveQuestion,
   UndoResult,
 } from './question-types';
@@ -27,6 +28,7 @@ export const questionsApi = {
   list: (status: QuestionStatus, filter: QuestionFilter = {}) => rpcCall<Question[]>('listQuestions', { ...filter, status }),
   update: (id: number, patch: QuestionEdit) => rpcCall<Question>('updateQuestion', id, patch),
   setStatus: (id: number, status: QuestionStatus) => rpcCall<void>('setQuestionStatus', id, status),
+  solveFilters: () => rpcCall<SolveFilterOption[]>('listSolveFilters'),
   solveList: (filter: QuestionFilter) => rpcCall<SolveQuestion[]>('listSolveQuestions', filter),
   answer: (id: number, answer: QuestionAnswer) => rpcCall<AnswerResult>('answerQuestion', id, answer),
   undo: () => rpcCall<UndoResult | null>('undoLastAnswer'),

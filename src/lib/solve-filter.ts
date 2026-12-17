@@ -1,0 +1,42 @@
+// Filtro da tela Resolver: opções de Matéria e Assunto e as contagens de Todas / Não resolvidas / Errei.
+import type { QuestionFilter, SolveFilterOption, SolveScope } from './question-types';
+
+export interface FilterChoice {
+  id: string;
+  name: string;
+  count: number;
+}
+
+/** Opções e contagens do filtro, a partir das linhas (lei + bloco) que posso resolver. */
+export function filterCounts(rows: SolveFilterOption[], filter: QuestionFilter) {
+  const sum = (list: SolveFilterOption[]) => list.reduce((n, r) => n + r.total, 0);
+  const group = (list: SolveFilterOption[], key: (r: SolveFilterOption) => string | null, name: (r: SolveFilterOption) => string) => {
+    const map = new Map<string, FilterChoice>();
+    for (const r of list) {
+      const id = key(r);
+      if (!id) continue;
+      const c = map.get(id) ?? { id, name: name(r), count: 0 };
+      c.count += r.total;
+      map.set(id, c);
+    }
+    return [...map.values()];
+  };
+  const inDiscipline = rows.filter((r) => !filter.discipline_id || r.discipline_id === filter.discipline_id);
+  const selected = inDiscipline.filter(
+    (r) => (!filter.law_id || r.law_id === filter.law_id) && (!filter.block_id || r.block_id === filter.block_id),
+  );
+  const lawBlocks = new Map<string, Set<string>>();
+  for (const r of rows) if (r.block_id) lawBlocks.set(r.law_id, (lawBlocks.get(r.law_id) ?? new Set()).add(r.block_id));
+  return {
+    disciplines: group(rows, (r) => r.discipline_id, (r) => r.discipline_name ?? 'Matéria'),
+    laws: group(inDiscipline, (r) => r.law_id, (r) => r.law_name),
+    lawDiscipline: new Map(rows.map((r) => [r.law_id, r.discipline_id])),
+    lawBlocks,
+    blockName: rows.find((r) => r.block_id === filter.block_id)?.block_topic ?? null,
+    counts: {
+      all: sum(selected),
+      unanswered: selected.reduce((n, r) => n + r.total - r.answered, 0),
+      wrong: selected.reduce((n, r) => n + r.wrong, 0),
+    } satisfies Record<SolveScope, number>,
+  };
+}
