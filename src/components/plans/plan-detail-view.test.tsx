@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { STUDENT_QUESTIONS_ENABLED } from '@/lib/question-types';
 import { describe, expect, it, vi } from 'vitest';
 import type { FlashcardList } from '@/lib/flashcard-types';
 import { revisitedTaskIds } from '@/lib/plan-calc';
@@ -258,9 +259,11 @@ describe('atalho para o banco de questões', () => {
     expect(onOpenQuestions).toHaveBeenCalledWith('tpl:b1');
   });
 
-  it('com a aba Questões desligada, o aluno não tem o atalho em bloco sem "Questões do banco"', () => {
+  it('em bloco sem "Questões do banco", o aluno só tem o atalho com a aba Questões ligada', () => {
     show(false, ['tpl:b1']);
-    expect(screen.queryAllByRole('button', { name: /^Questões: / })).toHaveLength(0);
+    const buttons = screen.queryAllByRole('button', { name: /^Questões: / });
+    if (STUDENT_QUESTIONS_ENABLED) expect(buttons.length).toBeGreaterThan(0);
+    else expect(buttons).toHaveLength(0);
   });
 
   it('não aparece em bloco que ainda está na fila do aluno', () => {

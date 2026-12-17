@@ -1,10 +1,11 @@
 // Tipos do Banco de Questões. O mentor usa tudo; o aluno só a tela Resolver.
 
 /**
- * Liga a tela Resolver para o aluno (aba Questões, botão nos blocos do plano e RPCs do aluno).
- * Por enquanto desligado: só o mentor vê o banco de questões (pedido do Pedro).
+ * Liga a tela Resolver para o aluno (aba Questões, botão nos blocos do plano e RPCs do aluno), com as
+ * questões aprovadas do concurso do plano ativo dele. Ligado para todos os alunos (pedido do Pedro).
+ * Desligado, o aluno só alcança os blocos com "Questões do banco do sistema".
  */
-export const STUDENT_QUESTIONS_ENABLED: boolean = false;
+export const STUDENT_QUESTIONS_ENABLED: boolean = true;
 
 export type QuestionAnswer = 'C' | 'E';
 export type QuestionStatus = 'pending' | 'approved' | 'discarded';
