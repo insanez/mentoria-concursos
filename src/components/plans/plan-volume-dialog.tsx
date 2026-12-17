@@ -155,7 +155,10 @@ export function PlanVolumeDialog({
     const week = detail.weeks.find((w) => w.number === fromWeek);
     if (!week) return [];
     const removed = new Set(preview.deleteTaskIds);
-    const kept = detail.tasks.filter((t) => t.week_id === week.id && t.kind === 'base' && !removed.has(t.id));
+    const resized = new Map(preview.resizes.map((r) => [r.task_id, r.question_target]));
+    const kept = detail.tasks
+      .filter((t) => t.week_id === week.id && t.kind === 'base' && !removed.has(t.id))
+      .map((t) => (resized.has(t.id) ? { ...t, question_target: resized.get(t.id)! } : t));
     const created = preview.creates
       .filter((c) => c.week_id === week.id)
       .map((c, i) => ({ ...c, id: `novo-${i}`, kind: 'base' }) as unknown as PlanTask);
@@ -193,7 +196,7 @@ export function PlanVolumeDialog({
           <DialogDescription>
             Questões por semana = questões por bloco × blocos por semana. Ao mudar o bloco ou a quantidade de blocos, o
             total da semana acompanha; ao mudar o total da semana, o bloco fica e a quantidade de blocos muda. As voltas
-            até a meta {lastWeek} são recalculadas na hora. Tarefas com sessões ou concluídas não mudam; as demais, a
+            até a meta {lastWeek} são recalculadas na hora. Tarefas concluídas não mudam e as já começadas ficam com o tamanho novo do bloco; as demais, a
             partir da meta escolhida, são refeitas seguindo a sequência de blocos de onde o aluno parou.
           </DialogDescription>
         </DialogHeader>
@@ -344,8 +347,12 @@ export function PlanVolumeDialog({
           </p>
         </div>
         <p className="text-[11px] text-muted-foreground">
-          Serão refeitas {preview.deleteTaskIds.length} tarefas e criadas {preview.creates.length}. Links e instruções que
-          você já colocou num bloco são levados para as novas tarefas do mesmo bloco.
+          Serão refeitas {preview.deleteTaskIds.length} tarefas e criadas {preview.creates.length}.
+          {preview.resizes.length > 0
+            ? ` ${preview.resizes.length} bloco(s) que o aluno já começou passam a ter o tamanho novo.`
+            : ''}{' '}
+          Blocos já começados contam no número de blocos da meta. Links e instruções que você já colocou num bloco são
+          levados para as novas tarefas do mesmo bloco.
         </p>
         {error ? <p className="text-xs text-rose-600 dark:text-rose-400">{error}</p> : null}
         <DialogFooter>
