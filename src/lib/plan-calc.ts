@@ -432,6 +432,22 @@ export interface RegenerationResult {
 }
 
 /**
+ * Blocos agrupados que foram divididos em uma lei por bloco (PPPE, Legislação Especial; migrations 0026 e 0027):
+ * a reorganização não os programa de novo e, se a última tarefa mantida for um deles, continua depois da
+ * última lei do grupo. Chave e valor são ids de bloco do modelo (`template_block_id`).
+ */
+const PPPE_LAW = 'pppe-policial-penal-2027:legislacao-especial';
+export const GROUPED_BLOCK_LAST_LAW: Record<string, string> = {
+  [`${PPPE_LAW}:b01`]: `${PPPE_LAW}:b09`,
+  [`${PPPE_LAW}:b01:agrupado`]: `${PPPE_LAW}:b09`,
+  [`${PPPE_LAW}:b02:agrupado`]: `${PPPE_LAW}:b11`,
+  [`${PPPE_LAW}:b03:agrupado`]: `${PPPE_LAW}:b13`,
+  [`${PPPE_LAW}:b04:agrupado`]: `${PPPE_LAW}:b15`,
+  [`${PPPE_LAW}:b05:agrupado`]: `${PPPE_LAW}:b18`,
+  [`${PPPE_LAW}:b06:agrupado`]: `${PPPE_LAW}:b20`,
+};
+
+/**
  * Refaz as tarefas-base a partir de uma meta. Mantém o volume semanal de cada
  * disciplina e divide em blocos de `per_block` questões, seguindo a sequência
  * de blocos de onde o aluno parou (com nova volta ao chegar ao fim). Tarefas
@@ -448,7 +464,12 @@ export function planRegeneration(
   const withSessions = new Set(detail.sessions.map((s) => s.task_id));
   const referenced = new Set(detail.tasks.map((t) => t.replaces_task_id).filter(Boolean) as string[]);
   const blocksByDiscipline = new Map<string, PlanBlock[]>();
+  const isGrouped = (b: PlanBlock) => b.template_block_id !== null && b.template_block_id in GROUPED_BLOCK_LAST_LAW;
+  // Só ignora o bloco agrupado se o plano já tiver a última lei do grupo (plano já dividido).
+  const templateIds = new Set(detail.blocks.map((b) => b.template_block_id));
+  const skipped = (b: PlanBlock) => isGrouped(b) && templateIds.has(GROUPED_BLOCK_LAST_LAW[b.template_block_id!]);
   for (const b of [...detail.blocks].sort((a, b) => a.position - b.position)) {
+    if (skipped(b)) continue;
     blocksByDiscipline.set(b.discipline_id, [...(blocksByDiscipline.get(b.discipline_id) ?? []), b]);
   }
   const blockById = new Map(detail.blocks.map((b) => [b.id, b]));
@@ -486,9 +507,14 @@ export function planRegeneration(
     let lastKey = -1;
     for (const t of kept) {
       if (t.discipline_id !== v.discipline_id || !t.block_id) continue;
-      const block = blockById.get(t.block_id);
+      let block = blockById.get(t.block_id);
       if (!block) continue;
-      const idx = blocks.findIndex((b) => b.id === block.id);
+      if (skipped(block)) {
+        const last = GROUPED_BLOCK_LAST_LAW[block.template_block_id!];
+        block = detail.blocks.find((b) => b.template_block_id === last);
+        if (!block) continue;
+      }
+      const idx = blocks.findIndex((b) => b.id === block!.id);
       const key = (t.cycle ?? 1) * 10_000 + idx;
       if (key > lastKey) {
         lastKey = key;
