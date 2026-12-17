@@ -71,7 +71,7 @@ beforeEach(async () => {
   const ana = await assign('aluno-1');
   const bruno = await assign('aluno-2');
   const base = (d: PlanDetail) => d.tasks.filter((t) => t.kind === 'base');
-  // Ana: 30 questões em 60 min (30 + 20 = 50 pts). Bruno: 40 questões sem tempo (40 pts).
+  // Ana: 30 questões em 60 min (150 + 10 = 160 pts). Bruno: 40 questões sem tempo (200 pts).
   await ok(student, 'createPlanSession', { task_id: base(ana)[0].id, correct: 10, wrong: 20, duration_minutes: 60 });
   await ok(other, 'createPlanSession', { task_id: base(bruno)[0].id, correct: 40, wrong: 0 });
 });
@@ -80,11 +80,11 @@ describe('ranking da mentoria', () => {
   it('ordena por questões + horas, sem % de acerto', async () => {
     const r = await ok<RankingResult>(mentor, 'getRanking');
     expect(r.rows.map((x) => [x.name, x.points, x.position])).toEqual([
-      ['ana beatriz lima', 50, 1],
-      ['Bruno Soares', 40, 2],
+      ['Bruno Soares', 200, 1],
+      ['ana beatriz lima', 160, 2],
       ['Aluno Teste', 0, 3],
     ]);
-    expect(r.rows[0]).toMatchObject({ questions: 30, minutes: 60, student_id: 'aluno-1' });
+    expect(r.rows[1]).toMatchObject({ questions: 30, minutes: 60, student_id: 'aluno-1' });
     expect(JSON.stringify(r)).not.toMatch(/accuracy|correct/);
   });
 
@@ -92,8 +92,8 @@ describe('ranking da mentoria', () => {
     await ok(mentor, 'setRankingHidden', 'aluno-3', true);
     const r = await ok<RankingResult>(other, 'getRanking');
     expect(r.rows.map((x) => [x.name, x.is_me])).toEqual([
-      ['Ana L.', false],
       ['Bruno S.', true],
+      ['Ana L.', false],
     ]);
     expect(JSON.stringify(r)).not.toMatch(/aluno-\d|student_id|hidden/);
     const m = await ok<RankingResult>(mentor, 'getRanking');

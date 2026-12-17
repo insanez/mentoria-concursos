@@ -2,7 +2,7 @@
 // sem ids; quem o mentor tirou do ranking não aparece para os alunos.
 import { getTodayKey } from '../src/lib/domain';
 import { computeStudentRank, normalizeRankSettings, rankInput, type RankSettings } from '../src/lib/rank';
-import { buildRanking, RANKING_POINTS_PER_HOUR, rankingShortName, type RankingResult } from '../src/lib/ranking';
+import { buildRanking, RANKING_POINTS_PER_HOUR, RANKING_POINTS_PER_QUESTION, rankingShortName, type RankingResult } from '../src/lib/ranking';
 import type { AuthUser } from './auth';
 import { nowIso, type Db } from './db';
 import { HttpError } from './http';
@@ -86,6 +86,7 @@ export class RankingService {
     const ranked = buildRanking(entries);
     if (this.isMentor) {
       return {
+        points_per_question: RANKING_POINTS_PER_QUESTION,
         points_per_hour: RANKING_POINTS_PER_HOUR,
         rows: ranked.map((e) => ({
           student_id: e.student_id,
@@ -100,6 +101,7 @@ export class RankingService {
       };
     }
     return {
+      points_per_question: RANKING_POINTS_PER_QUESTION,
       points_per_hour: RANKING_POINTS_PER_HOUR,
       rows: ranked
         .filter((e) => !e.hidden)

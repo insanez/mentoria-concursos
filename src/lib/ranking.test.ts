@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { buildRanking, rankingPoints, rankingShortName } from './ranking';
 
 describe('ranking', () => {
-  it('pontos = questões + 20 por hora', () => {
-    expect(rankingPoints(317, 478)).toBe(476);
-    expect(rankingPoints(40, 0)).toBe(40);
+  it('pontos = 5 por questão + 10 por hora', () => {
+    expect(rankingPoints(317, 478)).toBe(1665);
+    expect(rankingPoints(40, 0)).toBe(200);
   });
 
   it('nome curto com inicial do sobrenome', () => {

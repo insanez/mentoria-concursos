@@ -83,7 +83,7 @@ Use o GitHub sempre, por conta própria, sem esperar o Pedro pedir. Ele trabalha
 
 ## Ranking da mentoria
 
-- Menu "Ranking" (aluno e mentor), `src/components/ranking/ranking-page.tsx`. Um ranking geral só (desde o começo), sem % de acerto (pedido do Pedro, para não desanimar): pontos = questões + 20 por hora (`rankingPoints` em `src/lib/ranking.ts`). Questões = registros avulsos + sessões de todos os planos + respostas soltas do banco (o mesmo `rankInput` do rank); horas = `plan_sessions.duration_minutes`. Empate: mais questões, depois mais horas.
+- Menu "Ranking" (aluno e mentor), `src/components/ranking/ranking-page.tsx`. Um ranking geral só (desde o começo), sem % de acerto (pedido do Pedro, para não desanimar): pontos = 5 por questão + 10 por hora (pedido do Pedro; `rankingPoints` em `src/lib/ranking.ts`). Questões = registros avulsos + sessões de todos os planos + respostas soltas do banco (o mesmo `rankInput` do rank); horas = `plan_sessions.duration_minutes`. Empate: mais questões, depois mais horas.
 - `worker/ranking.ts`: `RankingService` e `RANKING_RPC_METHODS` (`getRanking`, `setRankingHidden`). O aluno recebe os colegas só pelo nome curto ("Israel S.", `rankingShortName`), sem ids, e não vê quem o mentor tirou do ranking (`migrations/0029_ranking_hidden.sql`, botão "No ranking", só mentor). Não funciona no `npm run dev` (sem Worker).
 
 ## Sininho do mentor (avisos)

@@ -54,7 +54,8 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
   const ranked = data?.rows.filter((r) => r.position !== null) ?? [];
   const outside = data?.rows.filter((r) => r.position === null) ?? [];
   const me = ranked.find((r) => r.is_me);
-  const perHour = data?.points_per_hour ?? 20;
+  const perHour = data?.points_per_hour ?? 10;
+  const perQuestion = data?.points_per_question ?? 5;
 
   return (
     <div className="space-y-4">
@@ -92,7 +93,7 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
             </p>
           )}
 
-          {me ? <MyPosition me={me} above={ranked[(me.position ?? 1) - 2]} perHour={perHour} /> : null}
+          {me ? <MyPosition me={me} above={ranked[(me.position ?? 1) - 2]} perHour={perHour} perQuestion={perQuestion} /> : null}
 
           {ranked.length > 0 || outside.length > 0 ? (
             <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
@@ -163,7 +164,7 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
             </p>
             <ul className="grid gap-1 sm:grid-cols-2">
               <li>
-                <b className="text-foreground">1 ponto</b> por questão resolvida (plano semanal e banco de questões)
+                <b className="text-foreground">{perQuestion} pontos</b> por questão resolvida (plano semanal e banco de questões)
               </li>
               <li>
                 <b className="text-foreground">{perHour} pontos</b> por hora de estudo registrada nas sessões
@@ -236,8 +237,10 @@ function Podium({ rows }: { rows: RankingRow[] }) {
   );
 }
 
-function MyPosition({ me, above, perHour }: { me: RankingRow; above?: RankingRow; perHour: number }) {
+function MyPosition({ me, above, perHour, perQuestion }: { me: RankingRow; above?: RankingRow; perHour: number; perQuestion: number }) {
   const gap = above ? above.points - me.points + 1 : 0;
+  // Uma hora de estudo com questões: umas 30 questões + os pontos da hora.
+  const hours = Math.max(1, Math.ceil(gap / (30 * perQuestion + perHour)));
   return (
     <div className="flex items-center gap-3 rounded-xl border border-primary/40 bg-accent p-3 sm:p-4">
       <p className="w-12 shrink-0 text-center text-2xl font-bold tabular-nums">{me.position}º</p>
@@ -249,8 +252,7 @@ function MyPosition({ me, above, perHour }: { me: RankingRow; above?: RankingRow
           {above ? (
             <>
               {' '}
-              · faltam <b className="text-foreground">{fmt(gap)} pts</b> para passar {above.name} (umas {Math.max(1, Math.ceil(gap / (perHour + 30)))}{' '}
-              {Math.ceil(gap / (perHour + 30)) > 1 ? 'horas' : 'hora'} de estudo com questões)
+              · faltam <b className="text-foreground">{fmt(gap)} pts</b> para passar {above.name} (umas {hours} {hours > 1 ? 'horas' : 'hora'} de estudo com questões)
             </>
           ) : (
             ' · você está em primeiro! Agora é manter o ritmo.'

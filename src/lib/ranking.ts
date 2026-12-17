@@ -2,12 +2,17 @@
 // A % de acerto fica de fora de propósito, para não desanimar os alunos.
 import type { Rank } from './rank';
 
+/** Pontos por questão resolvida. */
+export const RANKING_POINTS_PER_QUESTION = 5;
 /** Pontos por hora de estudo registrada nas sessões do plano. */
-export const RANKING_POINTS_PER_HOUR = 20;
+export const RANKING_POINTS_PER_HOUR = 10;
 
-/** 1 ponto por questão + 20 pontos por hora (proporcional aos minutos). */
+/** 5 pontos por questão + 10 pontos por hora (proporcional aos minutos). */
 export function rankingPoints(questions: number, minutes: number): number {
-  return Math.max(0, questions) + Math.round((Math.max(0, minutes) * RANKING_POINTS_PER_HOUR) / 60);
+  return (
+    Math.max(0, questions) * RANKING_POINTS_PER_QUESTION +
+    Math.round((Math.max(0, minutes) * RANKING_POINTS_PER_HOUR) / 60)
+  );
 }
 
 /** Nome que os outros alunos veem: primeiro nome + inicial do sobrenome ("Israel S."). */
@@ -37,6 +42,7 @@ export interface RankingRow {
 
 export interface RankingResult {
   rows: RankingRow[];
+  points_per_question: number;
   points_per_hour: number;
 }
 
