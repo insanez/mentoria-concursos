@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Clock, EyeOff, Info, Trophy } from 'lucide-react';
+import { Clock, EyeOff, Info, Layers, Trophy } from 'lucide-react';
 import { RankBadge } from '@/components/shared/rank-badge';
 import { rankingApi } from '@/lib/ranking-api';
 import type { RankingResult, RankingRow } from '@/lib/ranking';
@@ -17,7 +17,7 @@ function formatHours(total: number): string {
 }
 
 /**
- * Ranking geral da mentoria (questões + horas, sem % de acerto).
+ * Ranking geral da mentoria (questões + horas + flashcards, sem % de acerto).
  * O aluno vê os colegas pelo nome curto; o mentor vê os nomes completos e tira/põe alunos no ranking.
  */
 export function RankingPage({ isMentor }: { isMentor: boolean }) {
@@ -56,6 +56,7 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
   const me = ranked.find((r) => r.is_me);
   const perHour = data?.points_per_hour ?? 10;
   const perQuestion = data?.points_per_question ?? 5;
+  const perFlashcard = data?.points_per_flashcard ?? 3;
 
   return (
     <div className="space-y-4">
@@ -63,7 +64,7 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
         <h1 className="flex items-center gap-2 text-xl font-semibold">
           <Trophy className="h-5 w-5 text-amber-500" /> Ranking da mentoria
         </h1>
-        <p className="text-xs text-muted-foreground">Ranking geral, desde o começo da mentoria · questões e horas de estudo</p>
+        <p className="text-xs text-muted-foreground">Ranking geral, desde o começo da mentoria · questões, horas de estudo e flashcards</p>
       </div>
 
       {error ? (
@@ -100,13 +101,14 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
               <div
                 className={cn(
                   'hidden items-center gap-2 border-b border-border px-4 py-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground sm:grid',
-                  isMentor ? 'grid-cols-[3rem_1fr_6rem_6rem_6rem_7rem]' : 'grid-cols-[3rem_1fr_6rem_6rem_6rem]',
+                  isMentor ? 'grid-cols-[3rem_1fr_6rem_6rem_6rem_6rem_7rem]' : 'grid-cols-[3rem_1fr_6rem_6rem_6rem_6rem]',
                 )}
               >
                 <span>#</span>
                 <span>Aluno</span>
                 <span className="text-right">Questões</span>
                 <span className="text-right">Horas</span>
+                <span className="text-right">Flashcards</span>
                 <span className="text-right">Pontos</span>
                 {isMentor ? <span className="text-right">No ranking</span> : null}
               </div>
@@ -115,7 +117,7 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
                   key={r.student_id ?? `${r.position}-${i}`}
                   className={cn(
                     'grid grid-cols-[2.5rem_1fr_auto] items-center gap-2 border-b border-border px-3 py-2.5 last:border-0 sm:px-4',
-                    isMentor ? 'sm:grid-cols-[3rem_1fr_6rem_6rem_6rem_7rem]' : 'sm:grid-cols-[3rem_1fr_6rem_6rem_6rem]',
+                    isMentor ? 'sm:grid-cols-[3rem_1fr_6rem_6rem_6rem_6rem_7rem]' : 'sm:grid-cols-[3rem_1fr_6rem_6rem_6rem_6rem]',
                     r.is_me && 'bg-accent/70',
                     r.hidden && 'bg-muted/40 text-muted-foreground',
                   )}
@@ -133,13 +135,15 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
                       <span className="block text-[11px] text-muted-foreground">
                         {r.group ? <GroupTag group={r.group} /> : null}
                         <span className="sm:hidden">
-                          {fmt(r.questions)} questões · <Clock className="inline h-3 w-3" /> {formatHours(r.minutes)}
+                          {fmt(r.questions)} questões · <Clock className="inline h-3 w-3" /> {formatHours(r.minutes)} ·{' '}
+                          <Layers className="inline h-3 w-3" /> {fmt(r.flashcards)}
                         </span>
                       </span>
                     </span>
                   </span>
                   <span className="hidden text-right text-sm tabular-nums sm:block">{fmt(r.questions)}</span>
                   <span className="hidden text-right text-sm tabular-nums sm:block">{formatHours(r.minutes)}</span>
+                  <span className="hidden text-right text-sm tabular-nums sm:block">{fmt(r.flashcards)}</span>
                   <span className={cn('flex items-center justify-end gap-2 text-right text-sm font-bold tabular-nums', !r.hidden && 'text-primary')}>
                     <span>
                       {fmt(r.points)}
@@ -165,12 +169,15 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
             <p className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-foreground">
               <Info className="h-4 w-4 text-primary" /> Como contam os pontos
             </p>
-            <ul className="grid gap-1 sm:grid-cols-2">
+            <ul className="grid gap-1 sm:grid-cols-3">
               <li>
                 <b className="text-foreground">{perQuestion} pontos</b> por questão resolvida (plano semanal e banco de questões)
               </li>
               <li>
                 <b className="text-foreground">{perHour} pontos</b> por hora de estudo registrada nas sessões
+              </li>
+              <li>
+                <b className="text-foreground">{perFlashcard} pontos</b> por flashcard estudado
               </li>
             </ul>
             {isMentor ? (
@@ -237,6 +244,7 @@ function Podium({ rows }: { rows: RankingRow[] }) {
             <p className="text-[11px] text-muted-foreground">
               {fmt(r.questions)} questões · {formatHours(r.minutes)}
             </p>
+            <p className="text-[11px] text-muted-foreground">{fmt(r.flashcards)} flashcards</p>
             <p className="text-sm font-bold tabular-nums text-primary">{fmt(r.points)} pts</p>
             <div
               className={cn(

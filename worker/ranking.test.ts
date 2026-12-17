@@ -89,6 +89,25 @@ describe('ranking da mentoria', () => {
     expect(JSON.stringify(r)).not.toMatch(/accuracy|correct/);
   });
 
+  it('flashcards estudados (todo o histórico) valem 3 pontos cada', async () => {
+    db.raw.prepare(
+      `INSERT INTO flashcards (id, student_id, subject, topic, kind, front_html, back_html, due_at, created_at, updated_at)
+       VALUES ('card-1', 'aluno-3', 'Português', 'Crase', 'open', 'F', 'V', '2026-01-02', '2026-01-01', '2026-01-01')`,
+    ).run();
+    const review = db.raw.prepare(
+      `INSERT INTO flashcard_reviews (id, card_id, student_id, rating, prev_state, interval_days, reviewed_at)
+       VALUES (?, 'card-1', 'aluno-3', 3, 'new', 1, '2026-01-01')`,
+    );
+    for (let i = 0; i < 70; i++) review.run(`rev-${i}`);
+    const r = await ok<RankingResult>(mentor, 'getRanking');
+    expect(r.points_per_flashcard).toBe(3);
+    expect(r.rows.map((x) => [x.name, x.flashcards, x.points, x.position])).toEqual([
+      ['Aluno Teste', 70, 210, 1],
+      ['Bruno Soares', 0, 200, 2],
+      ['ana beatriz lima', 0, 160, 3],
+    ]);
+  });
+
   it('o aluno vê os colegas só pelo nome curto, sem ids e sem quem foi tirado', async () => {
     await ok(mentor, 'setRankingHidden', 'aluno-3', true);
     const r = await ok<RankingResult>(other, 'getRanking');

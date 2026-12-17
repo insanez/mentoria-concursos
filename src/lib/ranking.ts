@@ -1,4 +1,4 @@
-// Ranking da mentoria: um ranking geral (desde o começo), só com questões e horas de estudo.
+// Ranking da mentoria: um ranking geral (desde o começo), com questões, horas de estudo e flashcards.
 // A % de acerto fica de fora de propósito, para não desanimar os alunos.
 import type { Rank } from './rank';
 
@@ -6,12 +6,15 @@ import type { Rank } from './rank';
 export const RANKING_POINTS_PER_QUESTION = 5;
 /** Pontos por hora de estudo registrada nas sessões do plano. */
 export const RANKING_POINTS_PER_HOUR = 10;
+/** Pontos por flashcard estudado (cada resposta numa sessão de estudo dos flashcards). */
+export const RANKING_POINTS_PER_FLASHCARD = 3;
 
-/** 5 pontos por questão + 10 pontos por hora (proporcional aos minutos). */
-export function rankingPoints(questions: number, minutes: number): number {
+/** 5 pontos por questão + 10 pontos por hora (proporcional aos minutos) + 3 por flashcard estudado. */
+export function rankingPoints(questions: number, minutes: number, flashcards = 0): number {
   return (
     Math.max(0, questions) * RANKING_POINTS_PER_QUESTION +
-    Math.round((Math.max(0, minutes) * RANKING_POINTS_PER_HOUR) / 60)
+    Math.round((Math.max(0, minutes) * RANKING_POINTS_PER_HOUR) / 60) +
+    Math.max(0, flashcards) * RANKING_POINTS_PER_FLASHCARD
   );
 }
 
@@ -40,6 +43,8 @@ export interface RankingRow {
   rank: Rank;
   questions: number;
   minutes: number;
+  /** Flashcards estudados (respostas registradas). */
+  flashcards: number;
   points: number;
   /** Posição (1 = primeiro); null para quem está fora do ranking. */
   position: number | null;
@@ -52,6 +57,7 @@ export interface RankingResult {
   rows: RankingRow[];
   points_per_question: number;
   points_per_hour: number;
+  points_per_flashcard: number;
 }
 
 export interface RankingEntry {
@@ -61,17 +67,18 @@ export interface RankingEntry {
   rank: Rank;
   questions: number;
   minutes: number;
+  flashcards: number;
   hidden: boolean;
 }
 
 /**
- * Ordena por pontos (empate: mais questões, depois mais horas, depois nome) e numera as posições.
+ * Ordena por pontos (empate: mais questões, depois mais horas, depois mais flashcards, depois nome) e numera as posições.
  * Quem está fora do ranking vai para o fim, sem posição.
  */
 export function buildRanking(entries: RankingEntry[]): (RankingEntry & { points: number; position: number | null })[] {
-  const scored = entries.map((e) => ({ ...e, points: rankingPoints(e.questions, e.minutes) }));
+  const scored = entries.map((e) => ({ ...e, points: rankingPoints(e.questions, e.minutes, e.flashcards) }));
   const cmp = (a: (typeof scored)[number], b: (typeof scored)[number]) =>
-    b.points - a.points || b.questions - a.questions || b.minutes - a.minutes || a.full_name.localeCompare(b.full_name, 'pt-BR');
+    b.points - a.points || b.questions - a.questions || b.minutes - a.minutes || b.flashcards - a.flashcards || a.full_name.localeCompare(b.full_name, 'pt-BR');
   const shown = scored.filter((e) => !e.hidden).sort(cmp).map((e, i) => ({ ...e, position: i + 1 as number | null }));
   const hidden = scored.filter((e) => e.hidden).sort(cmp).map((e) => ({ ...e, position: null }));
   return [...shown, ...hidden];
