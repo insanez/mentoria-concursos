@@ -208,6 +208,11 @@ function tidy(html: string): string {
   return s;
 }
 
+/** Enunciado em texto puro para a lista do mentor (uma linha, cortado). */
+export function cardRowText(html: string): string {
+  return cardHtmlToText(html).slice(0, 200);
+}
+
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
 /** Texto puro (para conferir se está vazio e para listas). */

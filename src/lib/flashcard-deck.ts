@@ -147,7 +147,7 @@ export function pickNextCard(queue: Flashcard[], now: number): { card: Flashcard
 /** Matérias e assuntos sugeridos no editor: os do plano (na ordem dele) e os dos cards já criados. */
 export function buildSuggestions(
   blocks: { discipline_name: string; discipline_position: number; position: number; topic: string }[],
-  cards: Flashcard[],
+  cards: Pick<Flashcard, 'subject' | 'topic'>[],
 ): { subject: string; topics: string[] }[] {
   const map = new Map<string, { subject: string; topics: string[]; rank: number }>();
   const add = (subject: string, topic: string | null, rank: number) => {

@@ -4,9 +4,11 @@ import type { MentorCardDetail, MentorCardPage, MentorCardRow } from '@/lib/flas
 import { flashcardsApi } from '@/lib/flashcards-api';
 import { MentorCardList } from './mentor-card-list';
 
-vi.mock('@/lib/flashcards-api', () => ({ flashcardsApi: { mentorCards: vi.fn(), mentorCard: vi.fn() } }));
+vi.mock('@/lib/flashcards-api', () => ({ flashcardsApi: { mentorCards: vi.fn(), mentorCard: vi.fn(), mentorUpdate: vi.fn(), update: vi.fn() } }));
 const cards = vi.mocked(flashcardsApi.mentorCards);
 const card = vi.mocked(flashcardsApi.mentorCard);
+const update = vi.mocked(flashcardsApi.mentorUpdate);
+const onMoved = vi.fn();
 
 const START = '2026-12-16T03:00:00.000Z';
 const END = '2026-12-17T03:00:00.000Z';
@@ -29,9 +31,12 @@ const detail = (id: string, over: Partial<MentorCardDetail['card']> = {}): Mento
 beforeEach(() => {
   cards.mockReset();
   card.mockReset();
+  update.mockReset();
+  onMoved.mockReset();
+  update.mockImplementation(async (_s, id, input) => ({ ...detail(id).card, ...input }) as MentorCardDetail['card']);
   card.mockImplementation(async (_s, id) => detail(id));
 });
-const show = () => render(<MentorCardList studentId="s1" subject="Direito Penal" topic="Peculato" />);
+const show = () => render(<MentorCardList studentId="s1" subject="Direito Penal" topic="Peculato" suggestions={[]} onMoved={onMoved} />);
 
 describe('MentorCardList', () => {
   it('mostra uma linha por card, sem buscar o card completo', async () => {
@@ -93,6 +98,74 @@ describe('MentorCardList', () => {
     expect(await within(dialog).findByText('2 de 3')).toBeInTheDocument();
     fireEvent.keyDown(dialog, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  const openEditor = async (text = 'Enunciado 1') => {
+    fireEvent.click(await screen.findByText(text));
+    await screen.findByText('completa');
+    fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
+    expect(screen.getByText('Editar card')).toBeInTheDocument();
+  };
+
+  it('Editar abre o editor do aluno preenchido; salvar atualiza o pop-up e a linha', async () => {
+    cards.mockResolvedValue(page([row(1), row(2)]));
+    show();
+    await openEditor();
+    expect(screen.getByLabelText('Matéria')).toHaveValue('Direito Penal');
+    expect(screen.getByRole('button', { name: 'Marcar B como correta' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.keyDown(window, { key: 'ArrowRight' }); // as setas não trocam de card durante a edição
+    const front = screen.getByRole('textbox', { name: 'Enunciado' });
+    front.innerHTML = 'Frente <b>corrigida</b>';
+    fireEvent.input(front);
+    fireEvent.click(screen.getByRole('button', { name: 'Marcar A como correta' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar card' }));
+    expect(await screen.findByText('1 de 2')).toBeInTheDocument();
+    expect(update).toHaveBeenCalledWith('s1', 'c1', expect.objectContaining({ front_html: 'Frente <b>corrigida</b>', answer: '0', kind: 'mc' }));
+    expect(flashcardsApi.update).not.toHaveBeenCalled();
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('corrigida')).toBeInTheDocument();
+    expect(within(dialog).getByText('Alfa').closest('li')).toHaveTextContent('correta');
+    expect(within(dialog).getByText('próxima revisão: 3 dias')).toBeInTheDocument();
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    expect((await screen.findByText('Frente corrigida')).closest('button')).toHaveTextContent('Múltipla');
+    expect(cards).toHaveBeenCalledTimes(1);
+    expect(onMoved).not.toHaveBeenCalled();
+  });
+
+  it('Cancelar volta ao pop-up sem gravar', async () => {
+    cards.mockResolvedValue(page([row(1)]));
+    show();
+    await openEditor();
+    fireEvent.change(screen.getByLabelText('Matéria'), { target: { value: 'Outra' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(await screen.findByText('Direito Penal › Peculato')).toBeInTheDocument();
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('erro ao salvar mantém o editor aberto', async () => {
+    cards.mockResolvedValue(page([row(1)]));
+    update.mockRejectedValue(new Error('Card não encontrado.'));
+    show();
+    await openEditor();
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar card' }));
+    expect(await screen.findByText('Card não encontrado.')).toBeInTheDocument();
+    expect(screen.getByText('Editar card')).toBeInTheDocument();
+  });
+
+  it('mudar o assunto refaz a lista e as contagens ao fechar, e a página seguinte não pula card', async () => {
+    cards.mockResolvedValueOnce(page([row(1), row(2)], 3, 2)).mockResolvedValueOnce(page([row(2), row(3)], 2)).mockResolvedValueOnce(page([row(2), row(3)], 2));
+    show();
+    await openEditor('Enunciado 2');
+    fireEvent.change(screen.getByLabelText('Assunto (opcional)'), { target: { value: 'Concussão' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar card' }));
+    expect(await screen.findByText('Direito Penal › Concussão')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo' }));
+    await waitFor(() => expect(card).toHaveBeenLastCalledWith('s1', 'c3'));
+    expect(cards.mock.calls[1][1]).toMatchObject({ offset: 1 });
+    expect(onMoved).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    await waitFor(() => expect(onMoved).toHaveBeenCalledTimes(1));
+    expect(cards.mock.calls[2][1]).toMatchObject({ offset: 0 });
   });
 
   it('card C/E mostra o gabarito e card aberto mostra a resposta no verso', async () => {

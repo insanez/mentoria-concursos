@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { dueLabel } from '@/lib/flashcard-deck';
-import type { FlashcardOrigin, MentorCardFilter, MentorCardPage } from '@/lib/flashcard-types';
+import { cardHtmlToText, cardRowText } from '@/lib/card-html';
+import { dueLabel, sameText } from '@/lib/flashcard-deck';
+import type { Flashcard, FlashcardOrigin, MentorCardFilter, MentorCardPage } from '@/lib/flashcard-types';
 import { flashcardsApi } from '@/lib/flashcards-api';
 import { cn } from '@/lib/utils';
+import type { SubjectSuggestion } from './card-editor-dialog';
 import { MentorCardDialog } from './mentor-card-dialog';
 
 const FILTERS: { id: MentorCardFilter; label: string }[] = [
@@ -24,10 +26,23 @@ const ORIGINS: { id: FlashcardOrigin | null; label: string; dot: string }[] = [
 ];
 
 /**
- * Cards de uma matéria ou assunto, uma linha por card e 30 por vez. Só leitura.
+ * Cards de uma matéria ou assunto, uma linha por card e 30 por vez.
  * Use `key` por baralho: trocar de baralho recomeça a lista.
  */
-export function MentorCardList({ studentId, subject, topic }: { studentId: string; subject: string; topic?: string | null }) {
+export function MentorCardList({
+  studentId,
+  subject,
+  topic,
+  suggestions,
+  onMoved,
+}: {
+  studentId: string;
+  subject: string;
+  topic?: string | null;
+  suggestions: SubjectSuggestion[];
+  /** Um card mudou de matéria ou assunto: as contagens dos baralhos precisam ser refeitas. */
+  onMoved: () => void;
+}) {
   const [filter, setFilter] = useState<MentorCardFilter>('all');
   const [page, setPage] = useState<MentorCardPage | null>(null);
   const [loading, setLoading] = useState(true);
@@ -35,6 +50,10 @@ export function MentorCardList({ studentId, subject, topic }: { studentId: strin
   const [open, setOpen] = useState<number | null>(null);
   // Resposta de um filtro antigo que chega atrasada é ignorada.
   const request = useRef(0);
+  // Cards editados desde a última página: podem ter saído do filtro e deslocado as próximas linhas.
+  const edited = useRef(new Set<string>());
+  // O que refazer ao fechar o pop-up (antes disso a lista mudaria embaixo dele).
+  const stale = useRef({ list: false, decks: false });
 
   /** Busca uma página; devolve a lista já somada, ou null se falhou ou ficou velha. */
   const fetchPage = useCallback(
@@ -43,8 +62,11 @@ export function MentorCardList({ studentId, subject, topic }: { studentId: strin
       setLoading(true);
       setError(null);
       try {
-        const next = await flashcardsApi.mentorCards(studentId, { subject, topic, filter, offset: previous?.next_offset ?? 0 });
+        // Recua uma linha por card editado; o que vier repetido sai logo abaixo.
+        const offset = Math.max(0, (previous?.next_offset ?? 0) - edited.current.size);
+        const next = await flashcardsApi.mentorCards(studentId, { subject, topic, filter, offset });
         if (id !== request.current) return null;
+        edited.current.clear();
         // O aluno pode criar cards entre uma página e outra: não repete linha.
         const seen = new Set(previous?.rows.map((r) => r.id));
         const merged = { ...next, rows: [...(previous?.rows ?? []), ...next.rows.filter((r) => !seen.has(r.id))] };
@@ -62,6 +84,7 @@ export function MentorCardList({ studentId, subject, topic }: { studentId: strin
 
   useEffect(() => {
     setPage(null);
+    edited.current.clear();
     void fetchPage(null);
     return () => {
       request.current += 1;
@@ -69,6 +92,8 @@ export function MentorCardList({ studentId, subject, topic }: { studentId: strin
   }, [fetchPage]);
 
   const rows = page?.rows ?? [];
+  // Card editado que saiu do filtro continua na tela até fechar o pop-up.
+  const total = Math.max(page?.total ?? 0, rows.length);
   const hasMore = page !== null && page.next_offset !== null;
   const current = open === null ? null : (rows[open] ?? null);
 
@@ -80,6 +105,28 @@ export function MentorCardList({ studentId, subject, topic }: { studentId: strin
     }
     const merged = await fetchPage(page);
     if (merged && open + 1 < merged.rows.length) setOpen((now) => (now === open ? open + 1 : now));
+  };
+
+  const onEdited = (card: Flashcard, before: Flashcard) => {
+    edited.current.add(card.id);
+    setPage((p) =>
+      p && { ...p, rows: p.rows.map((r) => (r.id === card.id ? { ...r, kind: card.kind, origin: card.origin, front: cardRowText(card.front_html) } : r)) },
+    );
+    const moved = !sameText(card.subject, before.subject) || !sameText(card.topic, before.topic);
+    const leftFilter = filter === 'no_comment' ? cardHtmlToText(card.comment_html) !== '' : ['ce', 'mc', 'open'].includes(filter) && card.kind !== filter;
+    if (moved) stale.current.decks = true;
+    if (moved || leftFilter) stale.current.list = true;
+  };
+
+  const closeDialog = () => {
+    setOpen(null);
+    const { list, decks } = stale.current;
+    stale.current = { list: false, decks: false };
+    if (list) {
+      edited.current.clear();
+      void fetchPage(null);
+    }
+    if (decks) onMoved();
   };
 
   return (
@@ -152,7 +199,7 @@ export function MentorCardList({ studentId, subject, topic }: { studentId: strin
       {page && rows.length > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           <span>
-            Mostrando {rows.length} de {page.total}
+            Mostrando {rows.length} de {total}
           </span>
           {hasMore ? (
             <Button variant="outline" size="sm" disabled={loading} onClick={() => void fetchPage(page)}>
@@ -174,10 +221,12 @@ export function MentorCardList({ studentId, subject, topic }: { studentId: strin
           studentId={studentId}
           cardId={current.id}
           position={open + 1}
-          total={page.total}
+          total={total}
+          suggestions={suggestions}
           onPrev={open > 0 ? () => setOpen(open - 1) : null}
           onNext={open + 1 < rows.length || hasMore ? () => void goNext() : null}
-          onClose={() => setOpen(null)}
+          onEdited={onEdited}
+          onClose={closeDialog}
         />
       ) : null}
     </div>
