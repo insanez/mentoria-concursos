@@ -1350,7 +1350,12 @@ function TaskRow(props: TaskRowProps) {
         <DialogContent className="max-w-xl">
           <DialogTitle className="sr-only">{task.discipline_name ?? 'Tarefa'}</DialogTitle>
           <DialogDescription className="sr-only">Informações completas da tarefa</DialogDescription>
-          <TaskCard {...props} onLog={closeThen(props.onLog)} onEdit={closeThen(props.onEdit)} />
+          <TaskCard
+            {...props}
+            onLog={closeThen(props.onLog)}
+            onEdit={closeThen(props.onEdit)}
+            onQuestions={props.onQuestions ? closeThen(props.onQuestions) : undefined}
+          />
         </DialogContent>
       </Dialog>
     </div>
@@ -1374,6 +1379,7 @@ function TaskCard({
   onDelete,
   onDeleteSession,
   onRelease,
+  onQuestions,
 }: TaskRowProps) {
   // O mentor abre o pop-up para acompanhar: as sessões já aparecem abertas.
   const [showSessions, setShowSessions] = useState(isMentor);
@@ -1491,8 +1497,13 @@ function TaskCard({
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-1.5 border-t border-border pt-3">
+          {onQuestions ? (
+            <Button size="xs" onClick={onQuestions}>
+              <FileQuestion className="h-3 w-3" aria-hidden="true" /> Resolver questões
+            </Button>
+          ) : null}
           {canWrite ? (
-            <Button size="xs" onClick={onLog}>
+            <Button size="xs" variant={onQuestions ? 'outline' : 'default'} onClick={onLog}>
               <Plus className="h-3 w-3" /> Registrar sessão
             </Button>
           ) : null}
@@ -1540,6 +1551,11 @@ function TaskCard({
             <Button size="sm" onClick={onEdit} aria-label="Editar tarefa">
               <Pencil className="h-3.5 w-3.5" /> Editar tarefa
             </Button>
+            {onQuestions ? (
+              <Button size="sm" variant="outline" onClick={onQuestions}>
+                <FileQuestion className="h-3.5 w-3.5" aria-hidden="true" /> Resolver questões
+              </Button>
+            ) : null}
             <label className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1.5 text-xs cursor-pointer">
               <Checkbox checked={task.released} onCheckedChange={(v) => onRelease(v === true)} aria-label="Visível para o aluno" />
               Visível para o aluno

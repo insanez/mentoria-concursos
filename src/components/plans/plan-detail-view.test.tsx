@@ -266,6 +266,13 @@ describe('atalho para o banco de questões', () => {
     else expect(buttons).toHaveLength(0);
   });
 
+  it('o pop-up do bloco também leva direto às questões', () => {
+    const onOpenQuestions = show(false, ['tpl:b1'], true);
+    fireEvent.click(screen.getByRole('button', { name: /Português: Interpretação.*questões/ }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Resolver questões/ }));
+    expect(onOpenQuestions).toHaveBeenCalledWith('tpl:b1');
+  });
+
   it('não aparece em bloco que ainda está na fila do aluno', () => {
     const locked: PlanDetail = { ...linked, tasks: linked.tasks.map((t) => ({ ...t, locked: true })) };
     render(
