@@ -348,7 +348,7 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
           open={reporting}
           onOpenChange={setReporting}
           questionId={question.id}
-          onSent={() => setNotice('Erro reportado. Ele aparece no Banco de questões para você revisar.')}
+          onSent={() => setNotice('Erro reportado. Obrigado por avisar!')}
         />
       ) : null}
     </div>

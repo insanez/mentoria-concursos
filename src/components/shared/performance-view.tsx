@@ -21,6 +21,7 @@ import {
 } from '@/lib/plan-calc';
 import type { PlanBlock } from '@/lib/plan-types';
 import { plansApi } from '@/lib/plans-api';
+import { bankTotals } from '@/lib/rank';
 import { useActivePlan } from '@/lib/use-active-plan';
 
 const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%`);
@@ -37,7 +38,8 @@ interface ReviewTarget {
 
 /** Desempenho calculado a partir das sessões do plano semanal. */
 export function PerformanceView({ isMentor }: { isMentor: boolean }) {
-  const { activeStudentId, activeStudent, settings } = useMentoria();
+  const { activeStudentId, activeStudent, settings, planStudy } = useMentoria();
+  const bank = useMemo(() => bankTotals(planStudy, activeStudentId), [planStudy, activeStudentId]);
   const { detail, loading, error, reload } = useActivePlan(isMentor ? activeStudentId : null, isMentor);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
@@ -141,7 +143,7 @@ export function PerformanceView({ isMentor }: { isMentor: boolean }) {
       <div>
         <h1 className="text-lg font-semibold tracking-tight">{isMentor ? 'Desempenho' : 'Meu desempenho'}</h1>
         <p className="text-xs text-muted-foreground">
-          {isMentor && activeStudent ? `${activeStudent.full_name} · ` : ''}Calculado com as sessões registradas no plano semanal.
+          {isMentor && activeStudent ? `${activeStudent.full_name} · ` : ''}Calculado com as sessões do plano semanal e as respostas no banco de questões.
         </p>
       </div>
 
@@ -156,8 +158,16 @@ export function PerformanceView({ isMentor }: { isMentor: boolean }) {
         <>
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
             <Kpi label="Horas de estudo" value={data.minutes.total > 0 ? formatMinutes(data.minutes.total) : '—'} />
-            <Kpi label="Questões resolvidas" value={data.totals.resolved.toLocaleString('pt-BR')} />
-            <Kpi label="Aproveitamento" value={pct(accuracy(data.totals.correct, data.totals.resolved))} />
+            <Kpi
+              label="Questões resolvidas"
+              value={(data.totals.resolved + bank.resolved).toLocaleString('pt-BR')}
+              hint={bank.resolved > 0 ? `${bank.resolved.toLocaleString('pt-BR')} no banco de questões` : undefined}
+            />
+            <Kpi
+              label="Aproveitamento"
+              value={pct(accuracy(data.totals.correct + bank.correct, data.totals.resolved + bank.resolved))}
+              hint={bank.resolved > 0 ? 'plano + banco de questões' : undefined}
+            />
             <Kpi label="Tarefas-base concluídas" value={`${data.totals.completedTasks}/${data.totals.baseTasks}`} />
             <Kpi label="Redações entregues" value={`${data.totals.essaysDelivered}/${data.totals.essaysDue}`} />
           </div>
@@ -418,12 +428,13 @@ export function PerformanceView({ isMentor }: { isMentor: boolean }) {
   );
 }
 
-function Kpi({ label, value }: { label: string; value: string }) {
+function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <Card>
       <CardHeader className="pb-3">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="text-2xl font-bold">{value}</p>
+        {hint ? <p className="text-[11px] text-muted-foreground">{hint}</p> : null}
       </CardHeader>
     </Card>
   );

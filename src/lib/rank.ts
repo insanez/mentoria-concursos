@@ -111,11 +111,30 @@ export interface PlanStudyGoals {
 export interface PlanStudy {
   sessions: PlanStudySession[];
   goals: PlanStudyGoals[];
+  /**
+   * Respostas do aluno no banco de questões, somadas por dia e matéria da lei (sem tempo).
+   * Contam no total de questões, no acerto e nos dias seguidos, mas não nas metas do plano.
+   */
+  bank?: PlanStudySession[];
+}
+
+/** Sessões do plano e respostas do banco de questões de um aluno, juntas. */
+export function studySessionsOf(plan: PlanStudy | undefined, studentId: string | null): PlanStudySession[] {
+  if (!plan || !studentId) return [];
+  return [...plan.sessions, ...(plan.bank ?? [])].filter((s) => s.student_id === studentId);
+}
+
+/** Questões e acertos do aluno no banco de questões. */
+export function bankTotals(plan: PlanStudy | undefined, studentId: string | null): { resolved: number; correct: number } {
+  const rows = (plan?.bank ?? []).filter((s) => s.student_id === studentId);
+  const resolved = rows.reduce((n, s) => n + s.resolved, 0);
+  const wrong = rows.reduce((n, s) => n + s.wrong + s.blank, 0);
+  return { resolved, correct: resolved - wrong };
 }
 
 /**
- * Junta os registros de estudo avulsos com o plano semanal do aluno: cada sessão do plano vira um
- * registro e cada bloco que ele enxerga vira uma meta.
+ * Junta os registros de estudo avulsos com o plano semanal do aluno: cada sessão do plano (e cada
+ * dia de respostas no banco de questões) vira um registro e cada bloco que ele enxerga vira uma meta.
  */
 export function rankInput(
   studentId: string | null,
@@ -124,7 +143,7 @@ export function rankInput(
 ): { logs: RankLog[]; activities: RankActivity[]; topics: RankTopic[] } {
   if (!plan || !studentId) return base;
   const key = (disciplineId: string) => `plano:${disciplineId}`;
-  const sessions = plan.sessions.filter((s) => s.student_id === studentId);
+  const sessions = studySessionsOf(plan, studentId);
   const disciplines = new Set(sessions.flatMap((s) => (s.discipline_id ? [key(s.discipline_id)] : [])));
   const goals = plan.goals.filter((g) => g.student_id === studentId);
   return {

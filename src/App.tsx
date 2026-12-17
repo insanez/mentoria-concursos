@@ -49,7 +49,7 @@ function PerformanceView(props: React.ComponentProps<typeof LazyPerformanceView>
     </Suspense>
   );
 }
-// Banco de questões (mentor) e tela Resolver do aluno.
+// Tela Resolver do banco de questões (mentor e aluno).
 const LazyQuestionsPage = lazy(() =>
   import('@/components/questions/question-bank-page').then((m) => ({ default: m.QuestionsPage })),
 );
@@ -106,7 +106,8 @@ function AuthenticatedRouter() {
   const [flashFocus, setFlashFocus] = useState<FlashcardFocus | null>(null);
   const [studentSolve, setStudentSolve] = useState<QuestionFilter>({ scope: 'all' });
   const openStudentQuestions = useCallback((blockId: string) => {
-    setStudentSolve({ block_id: blockId, scope: 'all' });
+    // Do bloco do plano: já filtrado no assunto e só com o que ele ainda não resolveu (pode trocar).
+    setStudentSolve({ block_id: blockId, scope: 'unanswered' });
     setStudentTab('questions');
   }, []);
   const clearFlashFocus = useCallback(() => setFlashFocus(null), []);
@@ -132,7 +133,9 @@ function AuthenticatedRouter() {
 
   const handleTabChange = (tab: NavTab) => {
     if (isMentor) {
-      setMentorTab(tab as MentorTab);
+      // O Banco de questões abre direto na tela Resolver (com endereço próprio).
+      if (tab === 'questions') openSolve({ scope: 'all' });
+      else setMentorTab(tab as MentorTab);
     } else {
       setStudentTab(tab as StudentTab);
     }
@@ -165,22 +168,26 @@ function AuthenticatedRouter() {
           {mentorTab === 'templates' ? <TemplatesPage /> : null}
           {mentorTab === 'questions' ? (
             <Suspense fallback={<TabLoading />}>
-              <LazyQuestionsPage solve={solve} onSolve={openSolve} onSolveFilter={changeSolve} />
+              <LazyQuestionsPage solve={solve} onSolveFilter={changeSolve} />
             </Suspense>
           ) : null}
         </>
       ) : (
         <>
           {studentTab === 'plan' ? (
-            <PlansPage isMentor={false} onOpenFlashcards={openFlashcards} onOpenQuestions={STUDENT_QUESTIONS_ENABLED ? openStudentQuestions : undefined}
+            <PlansPage isMentor={false} onOpenFlashcards={openFlashcards} onOpenQuestions={openStudentQuestions}
             />
           ) : null}
           {studentTab === 'flashcards' ? (
             <FlashcardsPage focus={flashFocus} onFocusHandled={clearFlashFocus} />
           ) : null}
-          {STUDENT_QUESTIONS_ENABLED && studentTab === 'questions' ? (
+          {studentTab === 'questions' ? (
             <Suspense fallback={<TabLoading />}>
-              <LazyStudentQuestionsPage filter={studentSolve} onFilterChange={setStudentSolve} />
+              <LazyStudentQuestionsPage
+                filter={studentSolve}
+                onFilterChange={setStudentSolve}
+                onBack={STUDENT_QUESTIONS_ENABLED ? undefined : () => setStudentTab('plan')}
+              />
             </Suspense>
           ) : null}
           {studentTab === 'edital' ? <EditalView isMentor={false} /> : null}

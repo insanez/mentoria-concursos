@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { StudyActivity, StudyLog, Topic } from '@/types/database';
 import { addDaysToKey } from './domain';
-import { computeRank, computeRankStats, computeStudentRank, computeStudyTime, normalizeRankSettings, rankInput } from './rank';
+import { computeRank, computeRankStats, computeStudentRank, computeStudyTime, normalizeRankSettings, rankInput, bankTotals } from './rank';
 import { computeStreak } from './streak';
 
 const topics = [
@@ -101,6 +101,21 @@ describe('rank com o plano semanal', () => {
     const stats = computeRankStats(input.logs, input.activities, input.topics, TODAY);
     expect(stats.questions).toBe(120);
     expect(stats.weakestSubjectAccuracy).toBe(50);
+  });
+
+  it('as respostas no banco de questões somam no total, no acerto e nos dias seguidos, mas não nas metas', () => {
+    const plan = {
+      sessions: [session('st', TODAY, 10, 2)],
+      goals: [{ student_id: 'st', done: 1, total: 2 }],
+      bank: [session('st', TODAY, 15, 5), session('outro', TODAY, 99, 0)],
+    };
+    const input = rankInput('st', { logs: [], activities: [], topics }, plan);
+    const stats = computeRankStats(input.logs, input.activities, input.topics, TODAY);
+    expect(stats.questions).toBe(25);
+    expect(stats.accuracy).toBeCloseTo((18 / 25) * 100);
+    expect(stats.goalsPercent).toBe(50);
+    expect(computeStreak(input.logs, TODAY, 20).todayQuestions).toBe(25);
+    expect(bankTotals(plan, 'st')).toEqual({ resolved: 15, correct: 10 });
   });
 
   it('sem dados do plano (modo local) nada muda', () => {

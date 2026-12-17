@@ -19,6 +19,8 @@ import { DEFAULT_AI_MODEL, type AiBinding } from './ai';
 import type { AuthUser } from './auth';
 import { newId, nowIso, type Db } from './db';
 import { HttpError } from './http';
+import { PlanService } from './plans';
+import { STUDENT_QUESTIONS_ENABLED } from '../src/lib/question-types';
 import { askQuestions, normalizeText, QUESTIONS_PER_CALL, sanitizeQuestions, sliceLaw } from './question-ai';
 
 export const QUESTION_RPC_METHODS = [
@@ -125,8 +127,19 @@ export class QuestionBankService {
    */
   private studentScope(): { sql: string; values: unknown[] } {
     if (this.user.role === 'mentor') return { sql: '1 = 1', values: [] };
+    if (STUDENT_QUESTIONS_ENABLED) {
+      return {
+        sql: `l.template_id IN (SELECT template_id FROM plan_assignments WHERE student_id = ? AND status = 'active')`,
+        values: [this.user.id],
+      };
+    }
+    // Banco desligado para o aluno: só os blocos liberados em que o mentor marcou "Questões do banco".
     return {
-      sql: `l.template_id IN (SELECT template_id FROM plan_assignments WHERE student_id = ? AND status = 'active')`,
+      sql: `COALESCE(q.block_id, l.block_id) IN (
+        SELECT pb.template_block_id FROM plan_tasks t
+        JOIN plan_blocks pb ON pb.id = t.block_id
+        JOIN plan_assignments a ON a.id = t.assignment_id
+        WHERE a.student_id = ? AND a.status = 'active' AND t.question_bank = 1 AND t.released = 1)`,
       values: [this.user.id],
     };
   }
@@ -444,9 +457,18 @@ export class QuestionBankService {
     const given = parseAnswer(answer);
     const q = await this.requireSolvable(numericId(questionId));
     const correct = given === q.answer;
+    // Aluno: em bloco com "Questões do banco", a resposta também conta na meta do bloco.
+    let sessionId: string | null = null;
+    if (this.user.role === 'student') {
+      const block = await this.db
+        .prepare('SELECT COALESCE(q.block_id, l.block_id) AS block_id FROM questions q JOIN question_laws l ON l.id = q.law_id WHERE q.id = ?')
+        .bind(q.id)
+        .first<{ block_id: string | null }>();
+      sessionId = await new PlanService(this.db, this.user).recordBankAnswer(block?.block_id ?? null, correct);
+    }
     await this.db
-      .prepare('INSERT INTO question_answers (user_id, question_id, answer, correct, created_at) VALUES (?, ?, ?, ?, ?)')
-      .bind(this.user.id, q.id, given, correct ? 1 : 0, nowIso())
+      .prepare('INSERT INTO question_answers (user_id, question_id, answer, correct, created_at, session_id) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(this.user.id, q.id, given, correct ? 1 : 0, nowIso(), sessionId)
       .run();
     return {
       question_id: q.id,
@@ -462,11 +484,12 @@ export class QuestionBankService {
   /** Apaga a minha última resposta. null = não há o que desfazer. */
   async undoLastAnswer(): Promise<UndoResult | null> {
     const last = await this.db
-      .prepare('SELECT id, question_id FROM question_answers WHERE user_id = ? ORDER BY id DESC LIMIT 1')
+      .prepare('SELECT id, question_id, correct, session_id FROM question_answers WHERE user_id = ? ORDER BY id DESC LIMIT 1')
       .bind(this.user.id)
-      .first<{ id: number; question_id: number }>();
+      .first<{ id: number; question_id: number; correct: number; session_id: string | null }>();
     if (!last) return null;
     await this.db.prepare('DELETE FROM question_answers WHERE id = ? AND user_id = ?').bind(last.id, this.user.id).run();
+    if (last.session_id) await new PlanService(this.db, this.user).removeBankAnswer(last.session_id, last.correct === 1);
     const previous = await this.db
       .prepare('SELECT correct FROM question_answers WHERE user_id = ? AND question_id = ? ORDER BY id DESC LIMIT 1')
       .bind(this.user.id, last.question_id)

@@ -80,6 +80,11 @@ export interface PlanTask {
   position: number;
   /** Liberada pelo mentor para o aluno. */
   released: boolean;
+  /**
+   * Questões do banco do sistema: vale como caderno, o aluno resolve no app e as respostas
+   * contam na meta de questões do bloco (sessão automática do dia).
+   */
+  question_bank?: boolean;
   /** Posição escolhida pelo mentor ao arrastar (null = ordem automática). */
   manual_order?: number | null;
   /** Só para o aluno: bloco na fila (abre quando ele concluir os anteriores). */
@@ -101,6 +106,8 @@ export interface PlanSession {
   logged_by_mentor?: number;
   /** Tempo da sessão em minutos (opcional). */
   duration_minutes?: number | null;
+  /** 1 quando a sessão vem das respostas no banco de questões (uma por dia e tarefa). */
+  from_question_bank?: number;
 }
 
 /** Tudo de uma instância de plano, como o servidor devolve. */
@@ -189,6 +196,7 @@ export interface UpdatePlanTaskInput {
   block_id?: string | null;
   cycle?: number | null;
   week_id?: string;
+  question_bank?: boolean;
 }
 
 export interface CreateManualTaskInput {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -212,9 +213,11 @@ export function TaskEditDialog({
     links: ResourceLink[];
     instructions: string | null;
     title?: string | null;
+    question_bank: boolean;
   }) => Promise<void>;
 }) {
   const [target, setTarget] = useState('');
+  const [questionBank, setQuestionBank] = useState(false);
   const [blockId, setBlockId] = useState('');
   const [cycle, setCycle] = useState('');
   const [weekId, setWeekId] = useState('');
@@ -232,6 +235,7 @@ export function TaskEditDialog({
     setLinks(linksToText(task.links));
     setInstructions(task.instructions ?? '');
     setTitle(task.title ?? '');
+    setQuestionBank(Boolean(task.question_bank));
     setError(null);
   }, [open, task, setError]);
 
@@ -263,6 +267,7 @@ export function TaskEditDialog({
                 week_id: weekId,
                 links: textToLinks(links),
                 instructions: instructions.trim() || null,
+                question_bank: questionBank,
                 ...(isBase
                   ? { block_id: blockId, cycle: cycle ? Number(cycle) : 1 }
                   : { title: title.trim() || null, block_id: blockId || null }),
@@ -312,6 +317,21 @@ export function TaskEditDialog({
               </div>
             ) : null}
           </div>
+          <label className="flex items-start gap-2 rounded-md border border-border px-2.5 py-2 text-xs cursor-pointer">
+            <Checkbox
+              className="mt-0.5"
+              checked={questionBank}
+              onCheckedChange={(v) => setQuestionBank(v === true)}
+              aria-label="Questões do banco do sistema"
+            />
+            <span>
+              <span className="font-medium">Questões do banco do sistema</span>
+              <span className="block text-muted-foreground">
+                Vale como caderno. O aluno abre as questões deste assunto no app, já em "Não resolvidas", e cada resposta
+                conta na meta do bloco.
+              </span>
+            </span>
+          </label>
           <div className="space-y-1">
             <Label htmlFor="te-links">Links de cadernos (um por linha: Título | https://...)</Label>
             <Textarea id="te-links" rows={3} value={links} onChange={(e) => setLinks(e.target.value)} />

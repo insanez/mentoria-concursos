@@ -15,7 +15,7 @@ import type {
 import { handleApi, type AppEnv } from './app';
 import { hashPassword } from './crypto';
 import { sanitizeQuestions, sliceLaw } from './question-ai';
-import { STUDENT_QUESTIONS_ENABLED } from '../src/lib/question-types';
+import type { PlanStudy } from '../src/lib/rank';
 import { QUESTION_RPC_METHODS, QuestionBankService, STUDENT_QUESTION_METHODS } from './questions';
 import { createTestDb } from './test/sqlite-d1';
 
@@ -109,6 +109,17 @@ function seed(rows: { answer?: string; status?: string; law?: string }[]): numbe
 }
 
 /**
+ * Marca "Questões do banco" (e libera) as tarefas do bloco no plano do aluno: com a aba Questões
+ * desligada, o aluno só alcança o banco por esses blocos.
+ */
+function bankBlock(block = BLOCK) {
+  db.raw
+    .prepare('UPDATE plan_tasks SET question_bank = 1, released = 1 WHERE block_id IN (SELECT id FROM plan_blocks WHERE template_block_id = ?)')
+    .run(block);
+  db.raw.prepare('UPDATE plan_weeks SET released = 1').run();
+}
+
+/**
  * O aluno direto no serviço: a tela dele pode estar desligada na API (STUDENT_QUESTIONS_ENABLED),
  * mas o recorte por concurso já fica testado para quando for ligada.
  */
@@ -140,7 +151,7 @@ beforeEach(async () => {
 });
 
 describe('acesso ao banco de questões', () => {
-  it('recusa o aluno (tudo, enquanto a tela dele está desligada), sem gravar nada', async () => {
+  it('recusa ao aluno os métodos do mentor, sem gravar nada', async () => {
     const [id] = seed([{}]);
     const args: Record<string, unknown[]> = {
       getQuestionLaw: [LAW],
@@ -154,10 +165,13 @@ describe('acesso ao banco de questões', () => {
       resolveQuestionReport: [1],
     };
     for (const method of QUESTION_RPC_METHODS) {
-      if (STUDENT_QUESTIONS_ENABLED && STUDENT_QUESTION_METHODS.includes(method)) continue;
+      if (STUDENT_QUESTION_METHODS.includes(method)) continue;
       const res = await rpc(student, method, ...(args[method] ?? []));
       expect([method, res.status]).toEqual([method, 403]);
     }
+    // Os do aluno passam, mas sem bloco liberado com "Questões do banco" não há o que resolver.
+    expect((await rpc(student, 'answerQuestion', id, 'C')).status).toBe(404);
+    expect((await rpc<unknown[]>(student, 'listSolveQuestions', {})).result).toEqual([]);
     const count = (table: string) => (db.raw.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n;
     expect(count('question_laws')).toBe(3);
     expect(db.raw.prepare("SELECT status FROM questions WHERE id = ?").get(id)).toEqual({ status: 'approved' });
@@ -179,6 +193,7 @@ describe('acesso ao banco de questões', () => {
     db.raw.prepare("INSERT INTO question_laws (id, name, template_id, created_at, updated_at) VALUES ('outra', 'Lei de outro concurso', 'pcpe-agente-2027', '', '')").run();
     const [mine, pending, other] = seed([{}, { status: 'pending' }, { law: 'outra' }]);
     await ok(mentor, 'assignPlan', 'aluno-1', 'pmal-soldado-2027');
+    bankBlock();
     const list = await studentOk<SolveQuestion[]>('listSolveQuestions', {});
     expect(list.map((q) => q.id)).toEqual([mine]);
     expect(JSON.stringify(list)).not.toContain('explanation');
@@ -194,6 +209,65 @@ describe('acesso ao banco de questões', () => {
 
   it('exige login', async () => {
     expect((await rpc('', 'listQuestionLaws')).status).toBe(401);
+  });
+});
+
+describe('respostas do aluno no plano e no total de questões', () => {
+  type Session = { task_id: string; session_date: string; resolved: number; correct: number; wrong: number; from_question_bank: number };
+  const bankSessions = () =>
+    db.raw.prepare('SELECT * FROM plan_sessions WHERE from_question_bank = 1').all() as unknown as Session[];
+
+  it('no bloco com "Questões do banco", cada resposta conta na meta do bloco (sessão do dia) e desfazer tira', async () => {
+    await ok(mentor, 'importPlanTemplates');
+    await ok(mentor, 'assignPlan', 'aluno-1', 'pmal-soldado-2027');
+    bankBlock();
+    const [a, b] = seed([{ answer: 'C' }, { answer: 'C' }]);
+    await ok(student, 'answerQuestion', a, 'C');
+    await ok(student, 'answerQuestion', b, 'E');
+    const [session] = bankSessions();
+    expect(bankSessions()).toHaveLength(1);
+    expect(session).toMatchObject({ resolved: 2, correct: 1, wrong: 1 });
+    // A tarefa é a do bloco na primeira meta.
+    const task = db.raw
+      .prepare('SELECT w.number, pb.template_block_id FROM plan_tasks t JOIN plan_weeks w ON w.id = t.week_id JOIN plan_blocks pb ON pb.id = t.block_id WHERE t.id = ?')
+      .get(session.task_id);
+    expect(task).toEqual({ number: 1, template_block_id: BLOCK });
+    // Já entraram na sessão: não contam de novo no total do banco.
+    const data = await ok<{ planStudy: PlanStudy }>(student, 'fetchAllData');
+    expect(data.planStudy.bank).toEqual([]);
+    expect(data.planStudy.sessions).toEqual([expect.objectContaining({ resolved: 2, wrong: 1 })]);
+
+    await ok(student, 'undoLastAnswer');
+    expect(bankSessions()[0]).toMatchObject({ resolved: 1, correct: 1, wrong: 0 });
+    await ok(student, 'undoLastAnswer');
+    expect(bankSessions()).toEqual([]);
+  });
+
+  it('o mentor resolvendo não lança nada no plano do aluno', async () => {
+    await ok(mentor, 'importPlanTemplates');
+    await ok(mentor, 'assignPlan', 'aluno-1', 'pmal-soldado-2027');
+    bankBlock();
+    const [a] = seed([{}]);
+    await ok(mentor, 'answerQuestion', a, 'C');
+    expect(bankSessions()).toEqual([]);
+    expect((await ok<{ planStudy: PlanStudy }>(mentor, 'fetchAllData')).planStudy.bank).toEqual([]);
+  });
+
+  it('resposta fora de bloco do plano entra no total do aluno, por dia (Maceió) e matéria da lei', async () => {
+    await ok(mentor, 'importPlanTemplates');
+    const [a, b] = seed([{}, {}]);
+    const answer = db.raw.prepare(
+      "INSERT INTO question_answers (user_id, question_id, answer, correct, created_at) VALUES ('aluno-1', ?, 'C', ?, ?)",
+    );
+    answer.run(a, 1, '2026-12-17T02:30:00.000Z'); // 23h30 do dia 16 em Maceió
+    answer.run(b, 0, '2026-12-16T15:00:00.000Z');
+    answer.run(a, 1, '2026-12-17T12:00:00.000Z');
+    const { bank } = (await ok<{ planStudy: PlanStudy }>(student, 'fetchAllData')).planStudy;
+    const discipline = 'pmal-soldado-2027:legislacao-pmal';
+    expect(bank).toEqual([
+      { student_id: 'aluno-1', discipline_id: discipline, session_date: '2026-12-16', resolved: 2, wrong: 1, blank: 0 },
+      { student_id: 'aluno-1', discipline_id: discipline, session_date: '2026-12-17', resolved: 1, wrong: 0, blank: 0 },
+    ]);
   });
 });
 
@@ -342,6 +416,7 @@ describe('revisão e resolução', () => {
     expect(rows.find((r) => r.law_id !== LAW)).toMatchObject({ total: 1, answered: 0, wrong: 0 });
     // As contagens são de quem pergunta: o aluno (com plano) começa do zero.
     await ok(mentor, 'assignPlan', 'aluno-1', 'pmal-soldado-2027');
+    bankBlock();
     expect((await studentOk<SolveFilterOption[]>('listSolveFilters')).find((r) => r.law_id === LAW)).toMatchObject({ total: 3, answered: 0, wrong: 0 });
   });
 

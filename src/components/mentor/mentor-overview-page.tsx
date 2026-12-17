@@ -17,6 +17,7 @@ import {
   planTotals,
   summarizeWeek,
 } from '@/lib/plan-calc';
+import { bankTotals } from '@/lib/rank';
 import { useActivePlan } from '@/lib/use-active-plan';
 import { RankSettingsCard } from './rank-settings-card';
 import { ReleaseBacklogCard } from './release-backlog-card';
@@ -28,7 +29,8 @@ export function MentorOverviewPage({
 }: {
   onNavigateTab: (tab: 'edital' | 'plans' | 'performance') => void;
 }) {
-  const { activeStudent, activeStudentId, setActiveStudentId, settings, updateSettings } = useMentoria();
+  const { activeStudent, activeStudentId, setActiveStudentId, settings, updateSettings, planStudy } = useMentoria();
+  const bank = useMemo(() => bankTotals(planStudy, activeStudentId), [planStudy, activeStudentId]);
   const { detail, loading, error } = useActivePlan(activeStudentId, true);
 
   const [guidance, setGuidance] = useState(settings.general_guidance);
@@ -157,12 +159,15 @@ export function MentorOverviewPage({
             <Card>
               <CardHeader className="pb-1">
                 <CardDescription>Aproveitamento</CardDescription>
-                <CardTitle className="text-2xl font-bold">{pct(accuracy(computed.totals.correct, computed.totals.resolved))}</CardTitle>
+                <CardTitle className="text-2xl font-bold">
+                  {pct(accuracy(computed.totals.correct + bank.correct, computed.totals.resolved + bank.resolved))}
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-[11px] text-muted-foreground">
-                  {computed.totals.resolved.toLocaleString('pt-BR')} questões resolvidas
+                  {(computed.totals.resolved + bank.resolved).toLocaleString('pt-BR')} questões resolvidas
                   {computed.totals.manualDone > 0 ? ` (${computed.totals.manualDone} em revisões/complementos)` : ''}
+                  {bank.resolved > 0 ? ` · ${bank.resolved.toLocaleString('pt-BR')} no banco de questões` : ''}
                 </p>
               </CardContent>
             </Card>
