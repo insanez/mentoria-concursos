@@ -33,7 +33,7 @@ import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
 export type MentorTab = 'plans' | 'overview' | 'templates' | 'questions' | 'edital';
-export type StudentTab = 'plan' | 'flashcards' | 'edital' | 'performance';
+export type StudentTab = 'plan' | 'flashcards' | 'questions' | 'edital' | 'performance';
 export type NavTab = MentorTab | StudentTab;
 
 interface NavItem {
@@ -53,6 +53,7 @@ const MENTOR_NAV: NavItem[] = [
 const STUDENT_NAV: NavItem[] = [
   { id: 'plan', label: 'Plano semanal', icon: CalendarRange },
   { id: 'flashcards', label: 'Flashcards', icon: Layers3 },
+  { id: 'questions', label: 'Questões', icon: FileQuestion },
   { id: 'edital', label: 'Meu edital', icon: BookOpen },
   { id: 'performance', label: 'Meu desempenho', icon: BarChart3 },
 ];

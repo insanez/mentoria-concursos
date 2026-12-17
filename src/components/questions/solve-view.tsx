@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import type { AnswerResult, QuestionAnswer, QuestionFilter, QuestionLaw, SolveQuestion, SolveScope } from '@/lib/question-types';
+import type { AnswerResult, QuestionAnswer, QuestionFilter, SolveFilterOption, SolveQuestion, SolveScope } from '@/lib/question-types';
 import { questionsApi } from '@/lib/questions-api';
+import { filterCounts, type FilterChoice } from '@/lib/solve-filter';
 import { cn } from '@/lib/utils';
 
 const SCOPES: { id: SolveScope; label: string }[] = [
@@ -25,7 +26,8 @@ const message = (err: unknown) => (err instanceof Error ? err.message : String(e
 
 /** Tela Resolver: uma questão por vez, dentro do filtro que também está na URL. */
 export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; onFilterChange: (f: QuestionFilter) => void }) {
-  const [laws, setLaws] = useState<QuestionLaw[]>([]);
+  /** Leis e blocos que posso resolver, com as contagens das minhas respostas. */
+  const [options, setOptions] = useState<SolveFilterOption[] | null>(null);
   const [questions, setQuestions] = useState<SolveQuestion[] | null>(null);
   const [index, setIndex] = useState(0);
   /** Respostas dadas nesta visita: ao voltar para a questão, o gabarito continua aberto. */
@@ -40,9 +42,10 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
 
   const { law_id, block_id, discipline_id, scope = 'all' } = filter;
 
-  useEffect(() => {
-    questionsApi.laws().then(setLaws, (err: unknown) => setError(message(err)));
+  const loadOptions = useCallback(() => {
+    questionsApi.solveFilters().then(setOptions, (err: unknown) => setError(message(err)));
   }, []);
+  useEffect(loadOptions, [loadOptions]);
 
   useEffect(() => {
     let stale = false;
@@ -105,6 +108,7 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
       const r = await questionsApi.answer(question.id, choice);
       setResults((all) => ({ ...all, [question.id]: r }));
       setLast(question.id, r.correct ? 1 : 0);
+      loadOptions();
     });
 
   const undo = () =>
@@ -124,6 +128,7 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
         onFilterChange({ scope: 'all' });
       }
       setNotice(`Resposta da questão #${undone.question_id} desfeita.`);
+      loadOptions();
     });
 
   const random = () => {
@@ -136,58 +141,69 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
   const right = questions?.filter((q) => q.last_correct === 1).length ?? 0;
   const wrong = questions?.filter((q) => q.last_correct === 0).length ?? 0;
 
-  // Leis e blocos com questão aprovada (mais os do filtro atual, para o chip nunca ficar sem nome).
-  const lawOptions = laws.filter((l) => l.approved > 0 || l.id === law_id);
-  const blockOptions = [
-    ...new Map(
-      laws.filter((l) => l.block_id && (l.approved > 0 || l.block_id === block_id)).map((l) => [l.block_id!, l.block_topic ?? l.name]),
-    ),
-  ];
-  const disciplineName = laws.find((l) => l.discipline_id === discipline_id)?.discipline_name ?? 'Matéria';
-  const blockOfLaw = (id: string | null | undefined) => laws.find((l) => l.id === id)?.block_id ?? null;
+  const f = filterCounts(options ?? [], filter);
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtros">
-        <ChipSelect
-          label="Lei"
-          all="Todas as leis"
-          value={law_id}
-          options={lawOptions.map((l) => [l.id, l.name])}
-          onChange={(id) => changeFilter({ ...filter, law_id: id, block_id: id && blockOfLaw(id) !== block_id ? null : block_id })}
-        />
-        <ChipSelect
-          label="Bloco"
-          all="Todos os blocos"
-          value={block_id}
-          options={blockOptions}
-          onChange={(id) => changeFilter({ ...filter, block_id: id, law_id: id && law_id && blockOfLaw(law_id) !== id ? null : law_id })}
-        />
-        {discipline_id ? (
-          <button
-            type="button"
-            onClick={() => changeFilter({ ...filter, discipline_id: null })}
-            aria-label={`Tirar o filtro de matéria: ${disciplineName}`}
-            className="flex h-8 max-w-full cursor-pointer items-center gap-1 rounded-full border border-primary bg-accent px-3 text-xs text-accent-foreground"
-          >
-            <span className="truncate">{disciplineName}</span>
-            <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          </button>
-        ) : null}
-        {SCOPES.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            aria-pressed={scope === s.id}
-            onClick={() => changeFilter({ ...filter, scope: s.id })}
-            className={cn(
-              'h-8 cursor-pointer rounded-full border px-3 text-xs font-medium',
-              scope === s.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:bg-accent',
-            )}
-          >
-            {s.label}
-          </button>
-        ))}
+      <div className="space-y-2" role="group" aria-label="O que estudar">
+        <div className="grid gap-2 sm:grid-cols-2">
+          <FilterSelect
+            label="Matéria"
+            all="Todas as matérias"
+            value={discipline_id}
+            options={f.disciplines}
+            onChange={(id) =>
+              changeFilter({
+                ...filter,
+                discipline_id: id,
+                law_id: id && f.lawDiscipline.get(law_id ?? '') !== id ? null : law_id,
+                block_id: null,
+              })
+            }
+          />
+          <FilterSelect
+            label="Assunto"
+            all={discipline_id ? 'Todos os assuntos da matéria' : 'Todos os assuntos'}
+            value={law_id}
+            options={f.laws}
+            onChange={(id) =>
+              changeFilter({
+                ...filter,
+                law_id: id,
+                discipline_id: id ? (f.lawDiscipline.get(id) ?? discipline_id) : discipline_id,
+                block_id: id && block_id && !f.lawBlocks.get(id)?.has(block_id) ? null : block_id,
+              })
+            }
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {SCOPES.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-pressed={scope === s.id}
+              onClick={() => changeFilter({ ...filter, scope: s.id })}
+              className={cn(
+                'h-8 cursor-pointer rounded-full border px-3 text-xs font-medium',
+                scope === s.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:bg-accent',
+              )}
+            >
+              {s.label}
+              {options ? <> <span className="tabular-nums opacity-80">{f.counts[s.id]}</span></> : null}
+            </button>
+          ))}
+          {block_id ? (
+            <button
+              type="button"
+              onClick={() => changeFilter({ ...filter, block_id: null })}
+              aria-label={`Tirar o filtro de bloco: ${f.blockName ?? 'bloco do link'}`}
+              className="flex h-8 max-w-full cursor-pointer items-center gap-1 rounded-full border border-primary bg-accent px-3 text-xs text-accent-foreground"
+            >
+              <span className="truncate">Bloco: {f.blockName ?? 'bloco do link'}</span>
+              <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
       </div>
 
       {error ? (
@@ -224,7 +240,7 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
                 )}
               </p>
               <p className="text-xs text-muted-foreground">
-                Assunto: <FilterLink onClick={() => changeFilter({ scope, law_id: question.law_id })}>{question.law_name}</FilterLink>
+                Assunto: <FilterLink onClick={() => changeFilter({ scope, discipline_id: question.discipline_id, law_id: question.law_id })}>{question.law_name}</FilterLink>
               </p>
             </header>
 
@@ -290,7 +306,17 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
           </>
         ) : (
           <p className="px-4 py-10 text-center text-sm text-muted-foreground">
-            {questions ? 'Nenhuma questão aprovada neste filtro.' : error ? 'Não foi possível carregar as questões.' : 'Carregando questões...'}
+            {!questions
+              ? error
+                ? 'Não foi possível carregar as questões.'
+                : 'Carregando questões...'
+              : scope === 'unanswered' && f.counts.all > 0
+                ? 'Você já resolveu todas as questões deste filtro. Tente "Errei" para revisar os erros.'
+                : scope === 'wrong' && f.counts.all > 0
+                  ? 'Nenhum erro neste filtro.'
+                  : options?.length === 0
+                    ? 'Ainda não há questões para resolver.'
+                    : 'Nenhuma questão neste filtro.'}
           </p>
         )}
 
@@ -337,7 +363,7 @@ function FilterLink({ onClick, children }: { onClick: () => void; children: Reac
   );
 }
 
-function ChipSelect({
+function FilterSelect({
   label,
   all,
   value,
@@ -347,29 +373,32 @@ function ChipSelect({
   label: string;
   all: string;
   value: string | null | undefined;
-  options: [string, string][];
+  options: FilterChoice[];
   onChange: (value: string | null) => void;
 }) {
-  // Filtro vindo da URL que não existe (mais): mostra o próprio valor em vez de um chip vazio.
-  const missing = value && !options.some(([id]) => id === value) ? value : null;
+  // Filtro vindo da URL que não existe (mais): mostra o próprio valor em vez de um campo vazio.
+  const missing = value && !options.some((o) => o.id === value) ? value : null;
   return (
-    <Select value={value ?? ANY} onValueChange={(v) => onChange(v === ANY ? null : v)}>
-      <SelectTrigger
-        aria-label={label}
-        className={cn('h-8 w-auto max-w-full rounded-full text-xs sm:max-w-72', value && 'border-primary bg-accent text-accent-foreground')}
-      >
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent className="max-w-[calc(100vw-2rem)]">
-        <SelectItem value={ANY}>{all}</SelectItem>
-        {missing ? <SelectItem value={missing}>{`${label} do link`}</SelectItem> : null}
-        {options.map(([id, name]) => (
-          <SelectItem key={id} value={id}>
-            {name}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <label className="flex min-w-0 flex-col gap-1 text-[11px] font-medium text-muted-foreground">
+      {label}
+      <Select value={value ?? ANY} onValueChange={(v) => onChange(v === ANY ? null : v)}>
+        <SelectTrigger
+          aria-label={label}
+          className={cn('h-9 w-full text-sm text-foreground', value && 'border-primary bg-accent text-accent-foreground')}
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent className="max-w-[calc(100vw-2rem)]">
+          <SelectItem value={ANY}>{all}</SelectItem>
+          {missing ? <SelectItem value={missing}>{`${label} do link`}</SelectItem> : null}
+          {options.map((o) => (
+            <SelectItem key={o.id} value={o.id}>
+              {o.name} ({o.count})
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </label>
   );
 }
 

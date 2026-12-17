@@ -1,4 +1,4 @@
-// Tipos do Banco de Questões (por enquanto só o mentor usa).
+// Tipos do Banco de Questões. O mentor usa tudo; o aluno só a tela Resolver.
 
 export type QuestionAnswer = 'C' | 'E';
 export type QuestionStatus = 'pending' | 'approved' | 'discarded';
@@ -70,6 +70,22 @@ export interface QuestionFilter {
   block_id?: string | null;
   discipline_id?: string | null;
   scope?: SolveScope;
+}
+
+/** Uma opção do filtro da tela Resolver (lei + bloco), com as contagens das minhas respostas. */
+export interface SolveFilterOption {
+  law_id: string;
+  law_name: string;
+  discipline_id: string | null;
+  discipline_name: string | null;
+  block_id: string | null;
+  block_topic: string | null;
+  /** Questões aprovadas. */
+  total: number;
+  /** Com resposta minha. */
+  answered: number;
+  /** Com a minha última resposta errada. */
+  wrong: number;
 }
 
 /** Questão na tela Resolver: sem gabarito, que só vem depois de responder. */

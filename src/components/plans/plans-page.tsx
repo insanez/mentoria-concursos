@@ -50,15 +50,15 @@ export function PlansPage({
   }, [loadFlashcards]);
   const student = students.find((s) => s.id === activeStudentId);
 
-  // Só mentor: blocos que têm lei com questões aprovadas no banco.
+  // Blocos com questões aprovadas no banco (para o aluno, só as do concurso dele).
   const [questionBlocks, setQuestionBlocks] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
-    if (!isMentor || isLocalDevMode) return;
-    questionsApi.laws().then(
-      (laws) => setQuestionBlocks(new Set(laws.flatMap((l) => (l.block_id && l.approved > 0 ? [l.block_id] : [])))),
+    if (!onOpenQuestions || isLocalDevMode) return;
+    questionsApi.solveFilters().then(
+      (rows) => setQuestionBlocks(new Set(rows.flatMap((r) => (r.block_id ? [r.block_id] : [])))),
       () => setQuestionBlocks(new Set()), // o atalho some, o plano continua
     );
-  }, [isMentor]);
+  }, [onOpenQuestions]);
 
   const loadOverview = useCallback(async () => {
     const ov = await plansApi.overview(studentId);

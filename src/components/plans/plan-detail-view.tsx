@@ -621,10 +621,10 @@ export function PlanDetailView({
     return { today, total: cardsTotal(deck), onOpen: () => onOpenFlashcards({ ...deck, study: today > 0 }) };
   }
 
-  /** Atalho para o banco de questões do bloco (só mentor). */
+  /** Atalho para resolver as questões do bloco (o aluno não vê o de bloco ainda na fila). */
   function questionsLink(t: PlanTask): (() => void) | undefined {
     const blockId = t.block_id ? blocksById.get(t.block_id)?.template_block_id : null;
-    if (!isMentor || !onOpenQuestions || !blockId || !questionBlocks?.has(blockId)) return undefined;
+    if ((!isMentor && t.locked) || !onOpenQuestions || !blockId || !questionBlocks?.has(blockId)) return undefined;
     return () => onOpenQuestions(blockId);
   }
 

@@ -252,9 +252,21 @@ describe('atalho para o banco de questões', () => {
     expect(onOpenQuestions).toHaveBeenCalledWith('tpl:b1');
   });
 
-  it('não aparece para o aluno nem em bloco sem questões aprovadas', () => {
-    show(false, ['tpl:b1']);
+  it('o aluno também abre as questões do bloco liberado', () => {
+    const onOpenQuestions = show(false, ['tpl:b1']);
+    fireEvent.click(screen.getAllByRole('button', { name: /^Questões: / })[0]);
+    expect(onOpenQuestions).toHaveBeenCalledWith('tpl:b1');
+  });
+
+  it('não aparece em bloco que ainda está na fila do aluno', () => {
+    const locked: PlanDetail = { ...linked, tasks: linked.tasks.map((t) => ({ ...t, locked: true })) };
+    render(
+      <PlanDetailView detail={locked} isMentor={false} onReload={async () => {}} onError={() => {}} questionBlocks={new Set(['tpl:b1'])} onOpenQuestions={vi.fn()} />,
+    );
     expect(screen.queryByRole('button', { name: /^Questões: / })).toBeNull();
+  });
+
+  it('não aparece em bloco sem questões aprovadas', () => {
     show(true, ['outro']);
     expect(screen.queryByRole('button', { name: /^Questões: / })).toBeNull();
   });
