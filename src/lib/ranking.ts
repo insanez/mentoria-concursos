@@ -25,10 +25,18 @@ export function rankingShortName(fullName: string): string {
   return `${first} ${parts[parts.length - 1][0].toLocaleUpperCase('pt-BR')}.`;
 }
 
+/** Turma do aluno = sigla do modelo do plano ativo ("PMAL 2027 — Soldado" → "PMAL"). */
+export function rankingGroup(templateName: string | null | undefined): string | null {
+  const first = (templateName ?? '').trim().split(/\s+/)[0];
+  return first ? first : null;
+}
+
 export interface RankingRow {
   /** Só o mentor recebe o id do aluno. */
   student_id?: string;
   name: string;
+  /** Turma (sigla do concurso do plano ativo); null sem plano ativo. */
+  group: string | null;
   rank: Rank;
   questions: number;
   minutes: number;
@@ -49,6 +57,7 @@ export interface RankingResult {
 export interface RankingEntry {
   student_id: string;
   full_name: string;
+  group: string | null;
   rank: Rank;
   questions: number;
   minutes: number;

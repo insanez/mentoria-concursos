@@ -84,7 +84,8 @@ describe('ranking da mentoria', () => {
       ['ana beatriz lima', 160, 2],
       ['Aluno Teste', 0, 3],
     ]);
-    expect(r.rows[1]).toMatchObject({ questions: 30, minutes: 60, student_id: 'aluno-1' });
+    expect(r.rows[1]).toMatchObject({ questions: 30, minutes: 60, student_id: 'aluno-1', group: 'PCPE' });
+    expect(r.rows[2].group).toBeNull();
     expect(JSON.stringify(r)).not.toMatch(/accuracy|correct/);
   });
 

@@ -130,8 +130,11 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
                           <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[10px] font-normal">fora do ranking</span>
                         ) : null}
                       </span>
-                      <span className="block text-[11px] text-muted-foreground sm:hidden">
-                        {fmt(r.questions)} questões · <Clock className="inline h-3 w-3" /> {formatHours(r.minutes)}
+                      <span className="block text-[11px] text-muted-foreground">
+                        {r.group ? <GroupTag group={r.group} /> : null}
+                        <span className="sm:hidden">
+                          {fmt(r.questions)} questões · <Clock className="inline h-3 w-3" /> {formatHours(r.minutes)}
+                        </span>
                       </span>
                     </span>
                   </span>
@@ -180,6 +183,15 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
   );
 }
 
+/** Turma do aluno (sigla do concurso do plano). */
+function GroupTag({ group }: { group: string }) {
+  return (
+    <span className="mr-1.5 inline-block rounded bg-muted px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-foreground/80">
+      {group}
+    </span>
+  );
+}
+
 function Kpi({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-border bg-card p-3 shadow-sm">
@@ -217,6 +229,11 @@ function Podium({ rows }: { rows: RankingRow[] }) {
             <p className={cn('mt-2 w-full truncate font-semibold', place === 0 ? 'text-sm sm:text-base' : 'text-xs sm:text-sm')}>
               {r.is_me ? 'Você' : r.name}
             </p>
+            {r.group ? (
+              <p className="text-[11px] text-muted-foreground">
+                <GroupTag group={r.group} />
+              </p>
+            ) : null}
             <p className="text-[11px] text-muted-foreground">
               {fmt(r.questions)} questões · {formatHours(r.minutes)}
             </p>

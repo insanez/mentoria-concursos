@@ -2,7 +2,7 @@
 // sem ids; quem o mentor tirou do ranking não aparece para os alunos.
 import { getTodayKey } from '../src/lib/domain';
 import { computeStudentRank, normalizeRankSettings, rankInput, type RankSettings } from '../src/lib/rank';
-import { buildRanking, RANKING_POINTS_PER_HOUR, RANKING_POINTS_PER_QUESTION, rankingShortName, type RankingResult } from '../src/lib/ranking';
+import { buildRanking, RANKING_POINTS_PER_HOUR, RANKING_POINTS_PER_QUESTION, rankingGroup, rankingShortName, type RankingResult } from '../src/lib/ranking';
 import type { AuthUser } from './auth';
 import { nowIso, type Db } from './db';
 import { HttpError } from './http';
@@ -40,8 +40,12 @@ export class RankingService {
   }
 
   async getRanking(): Promise<RankingResult> {
-    const [students, hiddenRows, logs, activities, topics, minutesRows, settings, study] = await Promise.all([
+    const [students, groupRows, hiddenRows, logs, activities, topics, minutesRows, settings, study] = await Promise.all([
       this.all("SELECT id, full_name FROM users WHERE role = 'student'"),
+      this.all(
+        `SELECT a.student_id, t.name FROM plan_assignments a JOIN plan_templates t ON t.id = a.template_id
+         WHERE a.status = 'active'`,
+      ),
       this.all('SELECT student_id FROM ranking_hidden'),
       this.all('SELECT student_id, topic_id, logged_date, total_questions, wrong_questions, blank_questions FROM study_logs'),
       this.all('SELECT student_id, is_completed FROM study_activities'),
@@ -50,6 +54,7 @@ export class RankingService {
       this.rankSettings(),
       planStudy(this.db, null),
     ]);
+    const groups = new Map(groupRows.map((r) => [String(r.student_id), rankingGroup(String(r.name))]));
     const hidden = new Set(hiddenRows.map((r) => String(r.student_id)));
     const minutes = new Map(minutesRows.map((r) => [String(r.student_id), Number(r.minutes) || 0]));
     const today = getTodayKey();
@@ -77,6 +82,7 @@ export class RankingService {
       return {
         student_id: id,
         full_name: String(s.full_name),
+        group: groups.get(id) ?? null,
         rank,
         questions: input.logs.reduce((n, l) => n + l.total_questions, 0),
         minutes: minutes.get(id) ?? 0,
@@ -91,6 +97,7 @@ export class RankingService {
         rows: ranked.map((e) => ({
           student_id: e.student_id,
           name: e.full_name,
+          group: e.group,
           rank: e.rank,
           questions: e.questions,
           minutes: e.minutes,
@@ -107,6 +114,7 @@ export class RankingService {
         .filter((e) => !e.hidden)
         .map((e) => ({
           name: rankingShortName(e.full_name),
+          group: e.group,
           rank: e.rank,
           questions: e.questions,
           minutes: e.minutes,
