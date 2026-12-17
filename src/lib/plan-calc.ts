@@ -419,6 +419,7 @@ export interface RegeneratedTask {
   question_target: number;
   position: number;
   links: PlanTask['links'];
+  question_bank?: boolean;
   instructions: string | null;
 }
 
@@ -484,15 +485,15 @@ export function planRegeneration(
 
   const deleteTaskIds: string[] = [];
   const kept: PlanTask[] = [];
-  const reusable = new Map<string, { links: PlanTask['links']; instructions: string | null }>();
+  const reusable = new Map<string, { links: PlanTask['links']; instructions: string | null; question_bank: boolean }>();
   for (const t of detail.tasks) {
     if (t.kind !== 'base') continue;
     const removable =
       fromWeekIds.has(t.week_id) && !withSessions.has(t.id) && !referenced.has(t.id);
     if (removable) {
       deleteTaskIds.push(t.id);
-      if (t.block_id && (t.links.length > 0 || t.instructions) && !reusable.has(t.block_id)) {
-        reusable.set(t.block_id, { links: t.links, instructions: t.instructions });
+      if (t.block_id && (hasQuestionSource(t) || t.instructions) && !reusable.has(t.block_id)) {
+        reusable.set(t.block_id, { links: t.links, instructions: t.instructions, question_bank: Boolean(t.question_bank) });
       }
     } else {
       kept.push(t);
@@ -583,6 +584,7 @@ export function planRegeneration(
           position: v.discipline_position * 100 + (order % 100),
           links: reuse?.links ?? [],
           instructions: reuse?.instructions ?? null,
+          question_bank: reuse?.question_bank ?? false,
         });
         order += 1;
         slots -= 1;
@@ -849,7 +851,11 @@ export const RELEASE_REQUIRES_COMPLETION = true;
  * `worked` = ids das tarefas com sessão.
  */
 export const studentSeesTask = (t: PlanTask, worked: Set<string>) =>
-  t.released && (t.kind !== 'base' || t.links.length > 0 || worked.has(t.id));
+  t.released && (t.kind !== 'base' || hasQuestionSource(t) || worked.has(t.id));
+
+/** A tarefa tem de onde tirar as questões: caderno (link) ou o banco de questões do sistema. */
+export const hasQuestionSource = (t: Pick<PlanTask, 'links' | 'question_bank'>) =>
+  t.links.length > 0 || Boolean(t.question_bank);
 
 /** Metas que o aluno pode ver, em ordem. */
 export function studentVisibleWeeks(
@@ -990,7 +996,7 @@ export function releaseBacklog(
   const sorted = [...weeks].sort((a, b) => a.number - b.number);
   const visible = studentVisibleWeeks(sorted, tasks, sessions);
   const visibleIds = new Set(visible.map((w) => w.id));
-  const hasCaderno = (t: PlanTask) => t.links.length > 0 || worked.has(t.id);
+  const hasCaderno = (t: PlanTask) => hasQuestionSource(t) || worked.has(t.id);
   const done = (t: PlanTask) => isTaskComplete(t, stats.get(t.id));
 
   const open_tasks = tasks.filter(

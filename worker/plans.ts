@@ -146,6 +146,7 @@ const mapTask = (r: Row): PlanTask => ({
   ...(r as unknown as PlanTask),
   links: parseLinks(r.links),
   released: bool(r.released),
+  question_bank: bool(r.question_bank),
 });
 
 const mapWeek = (r: Row): PlanWeek => ({ ...(r as unknown as PlanWeek), released: bool(r.released) });
@@ -304,13 +305,25 @@ export async function planStudy(db: Db, studentId: string | null): Promise<PlanS
   const all = async (sql: string) =>
     (await (studentId ? db.prepare(sql).bind(studentId) : db.prepare(sql)).all<Row>()).results ?? [];
   const mine = studentId ? 'AND a.student_id = ?' : '';
-  const [assignments, weeks, tasks, sessions] = await Promise.all([
+  const [assignments, weeks, tasks, sessions, bank] = await Promise.all([
     all(`SELECT a.id, a.student_id FROM plan_assignments a WHERE a.status = 'active' ${mine}`),
     all(`SELECT w.* FROM plan_weeks w JOIN plan_assignments a ON a.id = w.assignment_id WHERE a.status = 'active' ${mine}`),
     all(`SELECT t.* FROM plan_tasks t JOIN plan_assignments a ON a.id = t.assignment_id WHERE a.status = 'active' ${mine}`),
     all(
       `SELECT s.*, t.assignment_id, t.discipline_id, a.student_id AS owner_id FROM plan_sessions s
        JOIN plan_tasks t ON t.id = s.task_id JOIN plan_assignments a ON a.id = t.assignment_id WHERE 1 = 1 ${mine}`,
+    ),
+    // Respostas do aluno no banco de questões: cada resposta conta como uma questão resolvida
+    // (como no plano, refazer conta de novo; desfazer apaga). Agrupadas por dia (horário de
+    // Maceió, UTC-3 sem horário de verão) e matéria da lei. As que entraram numa sessão do plano
+    // (bloco com "Questões do banco", session_id) já estão nas sessões acima.
+    all(
+      `SELECT qa.user_id AS owner_id, l.discipline_id, date(qa.created_at, '-3 hours') AS session_date,
+         COUNT(*) AS resolved, SUM(1 - qa.correct) AS wrong
+       FROM question_answers qa JOIN users u ON u.id = qa.user_id
+       JOIN questions q ON q.id = qa.question_id JOIN question_laws l ON l.id = q.law_id
+       WHERE u.role = 'student' AND qa.session_id IS NULL ${studentId ? 'AND qa.user_id = ?' : ''}
+       GROUP BY qa.user_id, l.discipline_id, date(qa.created_at, '-3 hours')`,
     ),
   ]);
   const goals = assignments.map((a): PlanStudyGoals => {
@@ -335,6 +348,14 @@ export async function planStudy(db: Db, studentId: string | null): Promise<PlanS
       wrong: Number(s.wrong),
       blank: Number(s.blank),
       minutes: s.duration_minutes ? Number(s.duration_minutes) : 0,
+    })),
+    bank: bank.map((b) => ({
+      student_id: String(b.owner_id),
+      discipline_id: b.discipline_id ? String(b.discipline_id) : null,
+      session_date: String(b.session_date),
+      resolved: Number(b.resolved),
+      wrong: Number(b.wrong),
+      blank: 0,
     })),
   };
 }
@@ -845,12 +866,13 @@ export class PlanService {
         this.db
           .prepare(
             `INSERT INTO plan_tasks (id, assignment_id, week_id, kind, block_id, discipline_id, discipline_name, cycle,
-               question_target, links, instructions, position, created_by, created_at, updated_at, released)
+               question_target, links, instructions, position, created_by, created_at, updated_at, released, question_bank)
              VALUES (?, ?, ?, 'base', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-               COALESCE((SELECT released FROM plan_weeks WHERE id = ?), 0))`,
+               COALESCE((SELECT released FROM plan_weeks WHERE id = ?), 0), ?)`,
           )
           .bind(newId(), detail.assignment.id, t.week_id, t.block_id, t.discipline_id, t.discipline_name, t.cycle,
-            t.question_target, JSON.stringify(t.links), t.instructions, t.position, this.user.id, now, now, t.week_id),
+            t.question_target, JSON.stringify(t.links), t.instructions, t.position, this.user.id, now, now, t.week_id,
+            t.question_bank ? 1 : 0),
       );
     }
     for (const r of plan.resizes) {
@@ -1028,6 +1050,10 @@ export class PlanService {
     if (input.links !== undefined) set('links', JSON.stringify(parseLinks(input.links)));
     if (input.instructions !== undefined) set('instructions', text(input.instructions, 'instruções', { optional: true }));
     if (input.title !== undefined) set('title', text(input.title, 'título', { optional: true, max: 300 }));
+    if (input.question_bank !== undefined) {
+      if (typeof input.question_bank !== 'boolean') throw new HttpError(400, 'Valor inválido: questões do banco.');
+      set('question_bank', input.question_bank ? 1 : 0);
+    }
     if (input.cycle !== undefined) {
       set('cycle', input.cycle === null ? null : Math.max(1, int(input.cycle, 'volta', 1000)));
     }
@@ -1255,6 +1281,88 @@ export class PlanService {
     if (!row) throw new HttpError(404, 'Sessão não encontrada.');
     await this.loadTask(row.task_id, { write: true }); // confere dono, plano ativo e bloco aberto
     await this.db.prepare('DELETE FROM plan_sessions WHERE id = ?').bind(sessionId).run();
+  }
+
+  // ---- Banco de questões --------------------------------------------------
+
+  /**
+   * Resposta do aluno no banco de questões: entra na sessão automática do dia da primeira tarefa
+   * com "Questões do banco" deste bloco (`template_block_id`) que ele enxerga, fora da fila e ainda
+   * não concluída (meta mais antiga primeiro). Devolve o id da sessão, ou null quando nenhuma tarefa
+   * recebe a resposta (aí ela conta só no total geral do aluno).
+   */
+  async recordBankAnswer(templateBlockId: string | null, correct: boolean): Promise<string | null> {
+    if (this.isMentor || !templateBlockId) return null;
+    const assignment = (await this.first(
+      "SELECT * FROM plan_assignments WHERE student_id = ? AND status = 'active' ORDER BY assigned_at DESC LIMIT 1",
+      this.user.id,
+    )) as unknown as PlanAssignment | null;
+    if (!assignment) return null;
+    const [raw, blocks, disciplines] = await Promise.all([
+      this.loadRaw(assignment.id),
+      this.all('SELECT id FROM plan_blocks WHERE assignment_id = ? AND template_block_id = ?', assignment.id, templateBlockId),
+      this.disciplineVolumes(assignment),
+    ]);
+    const blockIds = new Set(blocks.map((b) => String(b.id)));
+    if (blockIds.size === 0) return null;
+    const stats = computeTaskStats(raw.tasks, raw.sessions);
+    const seen = studentView(raw.weeks, raw.tasks, raw.sessions);
+    const queued = queuedInPlan(seen.tasks, stats, Number(assignment.open_blocks ?? 0), mixOf({ assignment, disciplines, ...raw }));
+    const weekNumber = new Map(seen.weeks.map((w) => [w.id, w.number]));
+    const task = seen.tasks
+      .filter(
+        (t) =>
+          t.question_bank &&
+          t.block_id !== null &&
+          blockIds.has(t.block_id) &&
+          !queued.has(t.id) &&
+          !isTaskComplete(t, stats.get(t.id)),
+      )
+      .sort((a, b) => (weekNumber.get(a.week_id) ?? 0) - (weekNumber.get(b.week_id) ?? 0) || a.position - b.position)[0];
+    if (!task) return null;
+    const countedId = task.replaces_task_id ?? task.id;
+    const before = await this.taskDone(countedId);
+    const today = this.today();
+    const ok = correct ? 1 : 0;
+    const existing = raw.sessions.find(
+      (s) => s.task_id === task.id && s.session_date === today && Number(s.from_question_bank) === 1,
+    );
+    let sessionId: string;
+    if (existing) {
+      sessionId = existing.id;
+      await this.db
+        .prepare('UPDATE plan_sessions SET correct = correct + ?, wrong = wrong + ?, resolved = resolved + 1 WHERE id = ?')
+        .bind(ok, 1 - ok, sessionId)
+        .run();
+    } else {
+      sessionId = newId();
+      await this.db
+        .prepare(
+          `INSERT INTO plan_sessions (id, task_id, student_id, session_date, correct, wrong, blank, resolved, notes, created_at,
+             logged_by_mentor, from_question_bank)
+           VALUES (?, ?, ?, ?, ?, ?, 0, 1, NULL, ?, 0, 1)`,
+        )
+        .bind(sessionId, task.id, this.user.id, today, ok, 1 - ok, nowIso())
+        .run();
+    }
+    await this.notifyCompletion(countedId, before, before + 1);
+    return sessionId;
+  }
+
+  /** Desfaz uma resposta do banco na sessão automática (a sessão some quando fica vazia). */
+  async removeBankAnswer(sessionId: string, correct: boolean): Promise<void> {
+    const ok = correct ? 1 : 0;
+    await this.db.batch([
+      this.db
+        .prepare(
+          `UPDATE plan_sessions SET correct = MAX(0, correct - ?), wrong = MAX(0, wrong - ?), resolved = MAX(0, resolved - 1)
+           WHERE id = ? AND student_id = ? AND from_question_bank = 1`,
+        )
+        .bind(ok, 1 - ok, sessionId, this.user.id),
+      this.db
+        .prepare('DELETE FROM plan_sessions WHERE id = ? AND student_id = ? AND from_question_bank = 1 AND resolved = 0')
+        .bind(sessionId, this.user.id),
+    ]);
   }
 
   /**

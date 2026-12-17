@@ -1727,7 +1727,7 @@ describe('rank e dias seguidos com o plano semanal', () => {
     expect((await ok<Data>(mentor, 'fetchAllData')).planStudy).toEqual(mine);
 
     const other = await loginAs('outro@x.com', '1234');
-    expect((await ok<Data>(other, 'fetchAllData')).planStudy).toEqual({ goals: [], sessions: [] });
+    expect((await ok<Data>(other, 'fetchAllData')).planStudy).toEqual({ goals: [], sessions: [], bank: [] });
 
     // Trocar de plano não apaga as questões já feitas.
     await ok(mentor, 'assignPlan', 'aluno-1', 'pppe-policial-penal-2027');

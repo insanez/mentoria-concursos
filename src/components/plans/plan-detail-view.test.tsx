@@ -229,11 +229,11 @@ describe('aviso de flashcards em bloco já estudado', () => {
 
 describe('atalho para o banco de questões', () => {
   const linked: PlanDetail = { ...detail, blocks: detail.blocks.map((b) => ({ ...b, template_block_id: 'tpl:b1' })) };
-  const show = (isMentor: boolean, blocks: string[]) => {
+  const show = (isMentor: boolean, blocks: string[], questionBank = false) => {
     const onOpenQuestions = vi.fn();
     render(
       <PlanDetailView
-        detail={linked}
+        detail={questionBank ? { ...linked, tasks: linked.tasks.map((t) => ({ ...t, question_bank: true })) } : linked}
         isMentor={isMentor}
         onReload={async () => {}}
         onError={() => {}}
@@ -252,10 +252,15 @@ describe('atalho para o banco de questões', () => {
     expect(onOpenQuestions).toHaveBeenCalledWith('tpl:b1');
   });
 
-  it('o aluno também abre as questões do bloco liberado', () => {
-    const onOpenQuestions = show(false, ['tpl:b1']);
+  it('o aluno abre as questões do bloco com "Questões do banco"', () => {
+    const onOpenQuestions = show(false, ['tpl:b1'], true);
     fireEvent.click(screen.getAllByRole('button', { name: /^Questões: / })[0]);
     expect(onOpenQuestions).toHaveBeenCalledWith('tpl:b1');
+  });
+
+  it('com a aba Questões desligada, o aluno não tem o atalho em bloco sem "Questões do banco"', () => {
+    show(false, ['tpl:b1']);
+    expect(screen.queryAllByRole('button', { name: /^Questões: / })).toHaveLength(0);
   });
 
   it('não aparece em bloco que ainda está na fila do aluno', () => {

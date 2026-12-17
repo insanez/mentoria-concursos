@@ -35,6 +35,7 @@ import {
   computeTaskStats,
   currentWeek,
   disciplineHistory,
+  hasQuestionSource,
   isTaskComplete,
   lowAccuracyBlocks,
   queuedInPlan,
@@ -52,6 +53,7 @@ import {
   type TaskStats,
 } from '@/lib/plan-calc';
 import type { PlanBlock, PlanDetail, PlanTask, PlanWeek } from '@/lib/plan-types';
+import { STUDENT_QUESTIONS_ENABLED } from '@/lib/question-types';
 import { plansApi } from '@/lib/plans-api';
 import { cn } from '@/lib/utils';
 import { ManualTaskDialog, SessionDialog, TaskEditDialog, WeekEditDialog } from './plan-dialogs';
@@ -621,10 +623,14 @@ export function PlanDetailView({
     return { today, total: cardsTotal(deck), onOpen: () => onOpenFlashcards({ ...deck, study: today > 0 }) };
   }
 
-  /** Atalho para resolver as questões do bloco (o aluno não vê o de bloco ainda na fila). */
+  /**
+   * Atalho para resolver as questões do bloco (o aluno não vê o de bloco ainda na fila). Com a aba
+   * Questões desligada, o aluno só tem o atalho nos blocos com "Questões do banco".
+   */
   function questionsLink(t: PlanTask): (() => void) | undefined {
     const blockId = t.block_id ? blocksById.get(t.block_id)?.template_block_id : null;
-    if ((!isMentor && t.locked) || !onOpenQuestions || !blockId || !questionBlocks?.has(blockId)) return undefined;
+    if (!isMentor && (t.locked || (!STUDENT_QUESTIONS_ENABLED && !t.question_bank))) return undefined;
+    if (!onOpenQuestions || !blockId || !questionBlocks?.has(blockId)) return undefined;
     return () => onOpenQuestions(blockId);
   }
 
@@ -1219,6 +1225,7 @@ type TaskRowProps = {
     blank: number;
     resolved: number;
     logged_by_mentor?: number;
+    from_question_bank?: number;
     duration_minutes?: number | null;
   }[];
   replaces?: PlanTask;
@@ -1232,7 +1239,7 @@ type TaskRowProps = {
   onDelete: () => void;
   onDeleteSession: (id: string) => void;
   onRelease: (released: boolean) => void;
-  /** Abre as questões do banco para este bloco (só mentor, só quando há). */
+  /** Abre as questões do banco para este bloco (só quando há questões aprovadas). */
   onQuestions?: () => void;
 };
 
@@ -1255,7 +1262,7 @@ function TaskRow(props: TaskRowProps) {
   const topicText = task.title && block ? `${task.title} · ${block.topic}` : topic;
   const status = complete ? 'Concluída' : counted > 0 ? 'Em andamento' : 'Não iniciada';
   // Tarefa-base sem caderno não chega ao aluno (a não ser que ele já tenha lançado sessão nela).
-  const noCaderno = isMentor && task.released && task.kind === 'base' && task.links.length === 0 && sessions.length === 0;
+  const noCaderno = isMentor && task.released && task.kind === 'base' && !hasQuestionSource(task) && sessions.length === 0;
   const hidden = isMentor && (!task.released || noCaderno);
   // Fecha o pop-up antes de abrir outro diálogo (registrar sessão, editar).
   const closeThen = (fn: () => void) => () => {
@@ -1508,6 +1515,11 @@ function TaskCard({
                 {s.logged_by_mentor ? (
                   <Badge variant="outline" className="ml-1.5">
                     lançada pelo mentor
+                  </Badge>
+                ) : null}
+                {s.from_question_bank ? (
+                  <Badge variant="outline" className="ml-1.5">
+                    banco de questões
                   </Badge>
                 ) : null}
               </span>
