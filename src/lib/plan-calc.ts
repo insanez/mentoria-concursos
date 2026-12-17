@@ -425,6 +425,11 @@ export interface RegeneratedTask {
 export interface RegenerationResult {
   deleteTaskIds: string[];
   creates: RegeneratedTask[];
+  /**
+   * Tarefas já começadas (com sessão) e não concluídas nas metas reorganizadas: ganham o tamanho novo
+   * do bloco, para a meta ficar com o número de blocos combinado.
+   */
+  resizes: { task_id: string; question_target: number }[];
   /** Volta em que cada disciplina termina o plano. */
   finalCycle: Record<string, number>;
   /** Blocos por semana de cada disciplina. */
@@ -452,6 +457,9 @@ export const GROUPED_BLOCK_LAST_LAW: Record<string, string> = {
  * disciplina e divide em blocos de `per_block` questões, seguindo a sequência
  * de blocos de onde o aluno parou (com nova volta ao chegar ao fim). Tarefas
  * com sessões, concluídas ou usadas por atividades manuais nunca são apagadas.
+ * Cada meta fica com no máximo ceil(semana / bloco) blocos da matéria: os que o
+ * aluno já começou contam, e os não concluídos passam ao tamanho novo do bloco.
+ * Se ele já concluiu blocos menores, a meta pode ficar com menos questões.
  */
 export function planRegeneration(
   detail: PlanDetail,
@@ -492,6 +500,8 @@ export function planRegeneration(
   }
 
   const creates: RegeneratedTask[] = [];
+  const resizes: RegenerationResult['resizes'] = [];
+  const stats = computeTaskStats(detail.tasks, detail.sessions);
   const finalCycle: Record<string, number> = {};
   const blocksPerWeek: Record<string, number> = {};
   for (const v of volumes) {
@@ -500,11 +510,14 @@ export function planRegeneration(
     const perBlock = Math.max(1, Math.min(v.per_block, Math.max(1, v.weekly_target)));
     blocksPerWeek[v.discipline_id] = Math.ceil(v.weekly_target / perBlock);
 
-    // Ponto de partida: o último bloco já programado antes da reorganização
-    // (metas anteriores e tarefas mantidas), na ordem volta → bloco.
+    // Ponto de partida: o último bloco programado nas metas anteriores à reorganização, na ordem
+    // volta → bloco. Tarefas mantidas das metas reorganizadas (com sessão) não mudam esse ponto:
+    // quando a sequência chega nelas, o bloco é pulado, para não repetir nem saltar leis.
     let lastIndex = -1;
     let cycle = 1;
     let lastKey = -1;
+    const placed = new Set<number>();
+    const placedInWeek = new Map<string, Set<number>>();
     for (const t of kept) {
       if (t.discipline_id !== v.discipline_id || !t.block_id) continue;
       let block = blockById.get(t.block_id);
@@ -516,26 +529,48 @@ export function planRegeneration(
       }
       const idx = blocks.findIndex((b) => b.id === block!.id);
       const key = (t.cycle ?? 1) * 10_000 + idx;
+      if (fromWeekIds.has(t.week_id)) {
+        placed.add(key);
+        placedInWeek.set(t.week_id, (placedInWeek.get(t.week_id) ?? new Set()).add(idx));
+        continue;
+      }
       if (key > lastKey) {
         lastKey = key;
         lastIndex = idx;
         cycle = t.cycle ?? 1;
       }
     }
-
-    let order = 0;
-    for (const w of fromWeeks) {
-      const already = kept
-        .filter((t) => t.week_id === w.id && t.discipline_id === v.discipline_id)
-        .reduce((s, t) => s + t.question_target, 0);
-      let remaining = Math.max(0, v.weekly_target - already);
-      while (remaining > 0) {
+    // Pula o bloco que o aluno já tem nesta volta ou nesta mesma meta.
+    const nextBlock = (weekId: string) => {
+      const inWeek = placedInWeek.get(weekId);
+      for (let guard = 0; guard <= blocks.length * 2; guard += 1) {
         lastIndex += 1;
         if (lastIndex >= blocks.length) {
           lastIndex = 0;
           cycle += 1;
         }
-        const block = blocks[lastIndex];
+        if (!placed.has(cycle * 10_000 + lastIndex) && !inWeek?.has(lastIndex)) break;
+      }
+      return blocks[lastIndex];
+    };
+
+    let order = 0;
+    for (const w of fromWeeks) {
+      // Blocos que o aluno já começou nesta meta contam como blocos dela. Os que ainda não foram
+      // concluídos passam a ter o tamanho novo do bloco (nunca menos do que ele já fez).
+      const here = kept.filter((t) => t.week_id === w.id && t.discipline_id === v.discipline_id);
+      let already = 0;
+      for (const t of here) {
+        const done = stats.get(t.id)?.done ?? 0;
+        let target = t.question_target;
+        if (!isTaskComplete(t, stats.get(t.id))) target = Math.max(perBlock, done);
+        if (target !== t.question_target) resizes.push({ task_id: t.id, question_target: target });
+        already += target;
+      }
+      let slots = Math.max(0, blocksPerWeek[v.discipline_id] - here.length);
+      let remaining = Math.max(0, v.weekly_target - already);
+      while (remaining > 0 && slots > 0) {
+        const block = nextBlock(w.id);
         const target = Math.min(perBlock, remaining);
         const reuse = reusable.get(block.id);
         creates.push({
@@ -550,12 +585,13 @@ export function planRegeneration(
           instructions: reuse?.instructions ?? null,
         });
         order += 1;
+        slots -= 1;
         remaining -= target;
       }
     }
     finalCycle[v.discipline_id] = cycle;
   }
-  return { deleteTaskIds, creates, finalCycle, blocksPerWeek };
+  return { deleteTaskIds, creates, resizes, finalCycle, blocksPerWeek };
 }
 
 // ---------------------------------------------------------------------------
