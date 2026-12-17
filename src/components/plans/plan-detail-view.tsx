@@ -537,6 +537,13 @@ export function PlanDetailView({
         task={sessionTask}
         topic={sessionTask ? topicOf(sessionTask) : ''}
         today={detail.today}
+        bankDone={
+          sessionTask
+            ? detail.sessions
+                .filter((s) => s.task_id === sessionTask.id && s.from_question_bank)
+                .reduce((n, s) => n + s.resolved, 0)
+            : 0
+        }
         onSave={async (input) => {
           const task = sessionTask!;
           await plansApi.createSession({ task_id: task.id, ...input });

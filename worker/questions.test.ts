@@ -16,6 +16,7 @@ import { handleApi, type AppEnv } from './app';
 import { hashPassword } from './crypto';
 import { sanitizeQuestions, sliceLaw } from './question-ai';
 import type { PlanStudy } from '../src/lib/rank';
+import { STUDENT_QUESTIONS_ENABLED } from '../src/lib/question-types';
 import { QUESTION_RPC_METHODS, QuestionBankService, STUDENT_QUESTION_METHODS } from './questions';
 import { createTestDb } from './test/sqlite-d1';
 
@@ -241,6 +242,22 @@ describe('respostas do aluno no plano e no total de questões', () => {
     expect(bankSessions()[0]).toMatchObject({ resolved: 1, correct: 1, wrong: 0 });
     await ok(student, 'undoLastAnswer');
     expect(bankSessions()).toEqual([]);
+  });
+
+  it('com a aba Questões ligada, a resposta conta na meta de qualquer bloco visível (sem marcar)', async () => {
+    if (!STUDENT_QUESTIONS_ENABLED) return;
+    await ok(mentor, 'importPlanTemplates');
+    await ok(mentor, 'assignPlan', 'aluno-1', 'pmal-soldado-2027');
+    db.raw
+      .prepare(
+        `UPDATE plan_tasks SET question_bank = 0, released = 1, links = '[{"title":"Caderno","url":"https://example.com/c"}]'
+         WHERE block_id IN (SELECT id FROM plan_blocks WHERE template_block_id = ?)`,
+      )
+      .run(BLOCK);
+    db.raw.prepare('UPDATE plan_weeks SET released = 1').run();
+    const [a] = seed([{ answer: 'C' }]);
+    await ok(student, 'answerQuestion', a, 'C');
+    expect(bankSessions()).toEqual([expect.objectContaining({ resolved: 1, correct: 1 })]);
   });
 
   it('o mentor resolvendo não lança nada no plano do aluno', async () => {

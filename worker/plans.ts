@@ -32,6 +32,7 @@ import {
   queuedInPlan,
   summarizeWeek,
 } from '../src/lib/plan-calc';
+import { STUDENT_QUESTIONS_ENABLED } from '../src/lib/question-types';
 import type { PlanStudy, PlanStudyGoals } from '../src/lib/rank';
 import type { ResourceLink } from '../src/types/database';
 import type { AuthUser } from './auth';
@@ -1312,7 +1313,8 @@ export class PlanService {
     const task = seen.tasks
       .filter(
         (t) =>
-          t.question_bank &&
+          // Com a aba Questões ligada, vale para todo bloco; desligada, só para os marcados.
+          (STUDENT_QUESTIONS_ENABLED || t.question_bank) &&
           t.block_id !== null &&
           blockIds.has(t.block_id) &&
           !queued.has(t.id) &&
