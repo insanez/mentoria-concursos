@@ -37,6 +37,7 @@ export const QUESTION_RPC_METHODS = [
   'listSolveQuestions',
   'answerQuestion',
   'undoLastAnswer',
+  'resetSolveAnswers',
   'reportQuestion',
   'listQuestionReports',
   'resolveQuestionReport',
@@ -48,6 +49,7 @@ export const STUDENT_QUESTION_METHODS: readonly QuestionRpcMethod[] = [
   'listSolveQuestions',
   'answerQuestion',
   'undoLastAnswer',
+  'resetSolveAnswers',
   'reportQuestion',
 ];
 
@@ -77,7 +79,7 @@ const LAW_FROM = `question_laws l
 const QUESTION_COLUMNS = 'q.*, l.name AS law_name, l.reference AS law_reference';
 /** Minha última resposta da questão (parâmetro: id do usuário). */
 const LAST_ANSWER = `LEFT JOIN question_answers a ON a.id = (
-  SELECT MAX(x.id) FROM question_answers x WHERE x.question_id = q.id AND x.user_id = ?)`;
+  SELECT MAX(x.id) FROM question_answers x WHERE x.question_id = q.id AND x.user_id = ? AND x.cleared_at IS NULL)`;
 
 function text(value: unknown, field: string, max: number): string {
   if (typeof value !== 'string' || !value.trim()) throw new HttpError(400, `Informe ${field}.`);
@@ -484,17 +486,39 @@ export class QuestionBankService {
   /** Apaga a minha última resposta. null = não há o que desfazer. */
   async undoLastAnswer(): Promise<UndoResult | null> {
     const last = await this.db
-      .prepare('SELECT id, question_id, correct, session_id FROM question_answers WHERE user_id = ? ORDER BY id DESC LIMIT 1')
+      .prepare('SELECT id, question_id, correct, session_id FROM question_answers WHERE user_id = ? AND cleared_at IS NULL ORDER BY id DESC LIMIT 1')
       .bind(this.user.id)
       .first<{ id: number; question_id: number; correct: number; session_id: string | null }>();
     if (!last) return null;
     await this.db.prepare('DELETE FROM question_answers WHERE id = ? AND user_id = ?').bind(last.id, this.user.id).run();
     if (last.session_id) await new PlanService(this.db, this.user).removeBankAnswer(last.session_id, last.correct === 1);
     const previous = await this.db
-      .prepare('SELECT correct FROM question_answers WHERE user_id = ? AND question_id = ? ORDER BY id DESC LIMIT 1')
+      .prepare('SELECT correct FROM question_answers WHERE user_id = ? AND question_id = ? AND cleared_at IS NULL ORDER BY id DESC LIMIT 1')
       .bind(this.user.id, last.question_id)
       .first<{ correct: number }>();
     return { question_id: last.question_id, last_correct: previous ? previous.correct : null };
+  }
+
+  /**
+   * "Zerar respondidas": as minhas respostas às questões do filtro (lei, bloco ou matéria) deixam de
+   * marcar a questão como resolvida ou errada. Nada é apagado: elas seguem no total de questões, no
+   * rank, no ranking e nas metas. Devolve quantas questões voltaram para "Não resolvidas".
+   */
+  async resetSolveAnswers(filter: unknown = {}): Promise<{ questions: number }> {
+    const { where, values } = this.filterSql({ ...record(filter ?? {}), scope: 'all' });
+    const scope = this.studentScope();
+    where.push(scope.sql);
+    values.push(...scope.values);
+    const subset = `SELECT q.id FROM questions q JOIN question_laws l ON l.id = q.law_id WHERE ${where.join(' AND ')}`;
+    const count = await this.db
+      .prepare(`SELECT COUNT(DISTINCT question_id) AS n FROM question_answers WHERE user_id = ? AND cleared_at IS NULL AND question_id IN (${subset})`)
+      .bind(this.user.id, ...values)
+      .first<{ n: number }>();
+    await this.db
+      .prepare(`UPDATE question_answers SET cleared_at = ? WHERE user_id = ? AND cleared_at IS NULL AND question_id IN (${subset})`)
+      .bind(nowIso(), this.user.id, ...values)
+      .run();
+    return { questions: Number(count?.n ?? 0) };
   }
 
   // --- Erros reportados -----------------------------------------------------

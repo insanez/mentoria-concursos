@@ -32,6 +32,7 @@ export const questionsApi = {
   solveList: (filter: QuestionFilter) => rpcCall<SolveQuestion[]>('listSolveQuestions', filter),
   answer: (id: number, answer: QuestionAnswer) => rpcCall<AnswerResult>('answerQuestion', id, answer),
   undo: () => rpcCall<UndoResult | null>('undoLastAnswer'),
+  resetAnswers: (filter: QuestionFilter) => rpcCall<{ questions: number }>('resetSolveAnswers', filter),
   report: (id: number, note: string) => rpcCall<void>('reportQuestion', id, note),
   reports: () => rpcCall<QuestionReport[]>('listQuestionReports'),
   resolveReport: (id: number) => rpcCall<void>('resolveQuestionReport', id),

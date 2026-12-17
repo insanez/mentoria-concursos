@@ -260,6 +260,31 @@ describe('respostas do aluno no plano e no total de questões', () => {
     expect(bankSessions()).toEqual([expect.objectContaining({ resolved: 1, correct: 1 })]);
   });
 
+  it('zerar respondidas devolve as questões para "Não resolvidas" sem tirar nada do total; refazer conta de novo', async () => {
+    await ok(mentor, 'importPlanTemplates');
+    await ok(mentor, 'assignPlan', 'aluno-1', 'pmal-soldado-2027');
+    bankBlock();
+    const [a, b] = seed([{ answer: 'C' }, { answer: 'C' }]);
+    await ok(student, 'answerQuestion', a, 'C');
+    await ok(student, 'answerQuestion', b, 'E');
+    const resolvedTotal = () => bankSessions().reduce((n, s) => n + s.resolved, 0);
+    expect(resolvedTotal()).toBe(2);
+
+    expect(await ok(student, 'resetSolveAnswers', { block_id: BLOCK })).toEqual({ questions: 2 });
+    const unanswered = await ok<SolveQuestion[]>(student, 'listSolveQuestions', { block_id: BLOCK, scope: 'unanswered' });
+    expect(unanswered.map((q) => q.id)).toEqual([a, b]);
+    expect(await ok<SolveQuestion[]>(student, 'listSolveQuestions', { scope: 'wrong' })).toEqual([]);
+    expect(resolvedTotal()).toBe(2); // o total feito não muda
+    expect(await ok(student, 'undoLastAnswer')).toBeNull(); // desfazer não mexe no que foi zerado
+    expect(resolvedTotal()).toBe(2);
+
+    await ok(student, 'answerQuestion', a, 'C');
+    expect(resolvedTotal()).toBe(3);
+    expect((await ok<SolveFilterOption[]>(student, 'listSolveFilters')).find((r) => r.law_id === LAW)).toMatchObject({ answered: 1 });
+    // Só as minhas: o mentor não zera nada do aluno.
+    expect(await ok(mentor, 'resetSolveAnswers', {})).toEqual({ questions: 0 });
+  });
+
   it('o mentor resolvendo não lança nada no plano do aluno', async () => {
     await ok(mentor, 'importPlanTemplates');
     await ok(mentor, 'assignPlan', 'aluno-1', 'pmal-soldado-2027');
