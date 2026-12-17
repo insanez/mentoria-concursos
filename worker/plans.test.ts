@@ -996,6 +996,85 @@ describe('edital a partir dos planos', () => {
     });
   });
 
+  describe('migração 0027 (leis por bloco no plano ativo com 2 blocos por meta)', () => {
+    const sql26 = readFileSync(new URL('../migrations/0026_pppe_leis.sql', import.meta.url), 'utf8');
+    const sql = readFileSync(new URL('../migrations/0027_pppe_leis_plano_ativo.sql', import.meta.url), 'utf8');
+    const lawsOf = (d: PlanDetail, week: number) => {
+      const w = d.weeks.find((x) => x.number === week)!;
+      return d.tasks
+        .filter((t) => t.week_id === w.id && t.discipline_id === PPPE_LAW)
+        .sort((a, b) => a.position - b.position)
+        .map((t) => [d.blocks.find((b) => b.id === t.block_id)!.topic, t.question_target]);
+    };
+    /** Como o plano do aluno: 2 blocos de 20 por meta, com sessão na meta 1. */
+    async function assignTwoPerWeek() {
+      await importPlanTemplates(db, plansUntil0026());
+      const a = await ok<{ id: string }>(mentor, 'assignPlan', 'aluno-1', 'pppe-policial-penal-2027');
+      await ok(mentor, 'regeneratePlan', a.id, { from_week: 1, per_block: { [PPPE_LAW]: 20 }, weekly_target: { [PPPE_LAW]: 40 } });
+      const d = await ok<PlanDetail>(mentor, 'getPlan', a.id);
+      const meta1 = d.weeks.find((w) => w.number === 1)!;
+      for (const t of d.tasks.filter((x) => x.week_id === meta1.id && x.discipline_id === PPPE_LAW)) {
+        db.raw.prepare('UPDATE plan_tasks SET links = ?, released = 1 WHERE id = ?').run(CADERNO, t.id);
+        db.raw
+          .prepare("INSERT INTO plan_sessions (id, task_id, student_id, session_date, correct, wrong, resolved, created_at) VALUES (?, ?, 'aluno-1', '2026-12-14', 10, 2, 12, 'x')")
+          .run(`s-${t.id}`, t.id);
+      }
+      db.raw.exec(sql26);
+      await importPlanTemplates(db);
+      return a.id;
+    }
+
+    it('divide da meta 2 em diante mantendo 40 por meta; a meta 1 e o histórico ficam', async () => {
+      const id = await assignTwoPerWeek();
+      const before = await ok<PlanDetail>(mentor, 'getPlan', id);
+      expect(lawsOf(before, 2)).toHaveLength(2); // a 0026 não mexeu
+      db.raw.exec(sql);
+      const d = await ok<PlanDetail>(mentor, 'getPlan', id);
+      expect(lawsOf(d, 1)).toEqual(lawsOf(before, 1));
+      expect(lawsOf(d, 2)).toEqual([
+        ['Estatuto da Criança e do Adolescente (Lei 8.069/1990).', 6],
+        ['Estatuto da Pessoa Idosa (Lei 10.741/2003).', 6],
+        ['Estatuto da Juventude (Lei 12.852/2013).', 8],
+        ['Estatuto do Desarmamento (Lei 10.826/2003).', 6],
+        ['Crimes Ambientais (Lei 9.605/1998).', 6],
+        ['Crimes de Trânsito (Código de Trânsito Brasileiro, Lei 9.503/1997).', 8],
+      ]);
+      for (const w of d.weeks) {
+        expect(lawsOf(d, w.number).reduce((s, x) => s + Number(x[1]), 0)).toBe(40);
+        if (w.number >= 2) {
+          for (const [topic] of lawsOf(d, w.number)) expect(OLD_PPPE_LAWS.slice(0, 6)).not.toContain(topic);
+        }
+      }
+      // O bloco agrupado com sessão continua com o nome antigo e aponta para o assunto agrupado do edital.
+      const grouped = d.blocks.find((b) => b.topic === OLD_PPPE_LAWS[1])!;
+      expect(grouped.template_block_id).toBe(`${PPPE_LAW}:b02:agrupado`);
+      expect(db.raw.prepare('SELECT title FROM topics WHERE id = ?').get(`edital:${PPPE_LAW}:b02:agrupado`)).toEqual({
+        title: OLD_PPPE_LAWS[1].replace(/\.$/, ''),
+      });
+      expect(d.sessions).toHaveLength(before.sessions.length);
+      // Rodar de novo não muda nada.
+      const tasksAfter = db.raw.prepare('SELECT * FROM plan_tasks ORDER BY id').all();
+      db.raw.exec(sql);
+      expect(db.raw.prepare('SELECT * FROM plan_tasks ORDER BY id').all()).toEqual(tasksAfter);
+      expect(await importPlanTemplates(db)).toMatchObject({ inserted: 0, updated: 0 });
+    });
+
+    it('"Questões por bloco" da meta 2 segue pelas leis, de onde a meta 1 parou, sem repetir os blocos agrupados', async () => {
+      const id = await assignTwoPerWeek();
+      db.raw.exec(sql);
+      await ok(mentor, 'regeneratePlan', id, { from_week: 2, per_block: { [PPPE_LAW]: 20 } });
+      const d = await ok<PlanDetail>(mentor, 'getPlan', id);
+      // A meta 1 fez Drogas e Abuso e Tortura, Hediondos e Racismo (agrupados): a meta 2 começa no ECA.
+      expect(lawsOf(d, 2)).toEqual([
+        ['Estatuto da Criança e do Adolescente (Lei 8.069/1990).', 20],
+        ['Estatuto da Pessoa Idosa (Lei 10.741/2003).', 20],
+      ]);
+      for (const w of d.weeks.filter((x) => x.number >= 2)) {
+        for (const [topic] of lawsOf(d, w.number)) expect(OLD_PPPE_LAWS.slice(0, 6)).not.toContain(topic);
+      }
+    });
+  });
+
   it('o aluno só vê no edital os assuntos do plano que o mentor liberou com caderno', async () => {
     const d = await assign('pcpe-agente-2027', 'aluno-1', { release: false });
     db.raw
