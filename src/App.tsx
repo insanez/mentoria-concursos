@@ -56,6 +56,15 @@ const LazyQuestionsPage = lazy(() =>
 const LazyStudentQuestionsPage = lazy(() =>
   import('@/components/questions/question-bank-page').then((m) => ({ default: m.StudentQuestionsPage })),
 );
+// Ranking da mentoria (aluno e mentor).
+const LazyRankingPage = lazy(() => import('@/components/ranking/ranking-page').then((m) => ({ default: m.RankingPage })));
+function RankingPage(props: React.ComponentProps<typeof LazyRankingPage>) {
+  return (
+    <Suspense fallback={<TabLoading />}>
+      <LazyRankingPage {...props} />
+    </Suspense>
+  );
+}
 function TabLoading() {
   return <p className="text-sm text-muted-foreground">Carregando...</p>;
 }
@@ -157,6 +166,7 @@ function AuthenticatedRouter() {
               }}
             />
           ) : null}
+          {mentorTab === 'ranking' ? <RankingPage isMentor /> : null}
           {mentorTab === 'edital' ? <EditalView isMentor /> : null}
           {mentorTab === 'plans' ? (
             <MentorStudentPage
@@ -190,6 +200,7 @@ function AuthenticatedRouter() {
               />
             </Suspense>
           ) : null}
+          {studentTab === 'ranking' ? <RankingPage isMentor={false} /> : null}
           {studentTab === 'edital' ? <EditalView isMentor={false} /> : null}
           {studentTab === 'performance' ? (
             <PerformanceView isMentor={false} />

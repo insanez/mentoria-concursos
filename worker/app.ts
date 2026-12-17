@@ -16,6 +16,7 @@ import { FLASHCARD_RPC_METHODS, FlashcardService, type FlashcardRpcMethod } from
 import { HttpError, json, readJson } from './http';
 import { NOTIFICATION_RPC_METHODS, NotificationService, type NotificationRpcMethod } from './notifications';
 import { PLAN_RPC_METHODS, PlanService, type PlanRpcMethod } from './plans';
+import { RANKING_RPC_METHODS, RankingService, type RankingRpcMethod } from './ranking';
 import { QUESTION_RPC_METHODS, QuestionBankService, STUDENT_QUESTION_METHODS, type QuestionRpcMethod } from './questions';
 import { MentoriaService, RPC_METHODS, type RpcMethod } from './service';
 
@@ -125,6 +126,12 @@ export async function handleApi(request: Request, env: AppEnv): Promise<Response
         const notes = new NotificationService(env.DB, user);
         const noteFn = notes[body.method as NotificationRpcMethod] as (...a: unknown[]) => Promise<unknown>;
         const result = await noteFn.apply(notes, args);
+        return json({ result: result ?? null });
+      }
+      if (typeof body.method === 'string' && (RANKING_RPC_METHODS as readonly string[]).includes(body.method)) {
+        const ranking = new RankingService(env.DB, user);
+        const rankingFn = ranking[body.method as RankingRpcMethod] as (...a: unknown[]) => Promise<unknown>;
+        const result = await rankingFn.apply(ranking, args);
         return json({ result: result ?? null });
       }
       if (typeof body.method === 'string' && (PLAN_RPC_METHODS as readonly string[]).includes(body.method)) {
