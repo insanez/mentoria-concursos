@@ -398,7 +398,14 @@ export function ManualTaskDialog({
     weekId?: string,
   ) => Promise<void>;
   /** Valores iniciais (ex.: revisão enviada pela tela de Desempenho). */
-  initial?: { kind?: 'review' | 'extra'; title?: string; question_target?: number; block_id?: string | null };
+  initial?: {
+    kind?: 'review' | 'extra';
+    title?: string;
+    question_target?: number;
+    block_id?: string | null;
+    /** Caderno já preenchido (ex.: o usado no bloco). */
+    links?: ResourceLink[];
+  };
   /** Se vier, o mentor escolhe a meta; `week` é a meta já marcada. */
   weeks?: PlanWeek[];
   /** Observação ao lado do número da meta na lista (ex.: "atual"). */
@@ -425,7 +432,7 @@ export function ManualTaskDialog({
     setTarget(initial?.question_target !== undefined ? String(initial.question_target) : '');
     setBlockId(initial?.block_id ?? '');
     setReplaces('');
-    setLinks('');
+    setLinks(initial?.links?.length ? linksToText(initial.links) : '');
     setInstructions('');
     setError(null);
     // Só ao abrir: os valores iniciais não devem apagar o que o mentor já digitou.

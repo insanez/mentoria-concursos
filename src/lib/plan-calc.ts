@@ -965,6 +965,36 @@ export function revisitedTaskIds(
   return out;
 }
 
+/**
+ * Caderno (links) usado no bloco: o da tarefa do bloco com a sessão mais recente; sem sessão com
+ * caderno, o da tarefa-base do bloco que tiver links. Serve para a revisão já ir com o caderno.
+ */
+export function blockNotebookLinks(
+  tasks: Pick<PlanTask, 'id' | 'block_id' | 'kind' | 'links'>[],
+  sessions: Pick<PlanSession, 'task_id' | 'session_date' | 'created_at'>[],
+  blockId: string,
+): PlanTask['links'] {
+  const withLinks = tasks.filter((t) => t.block_id === blockId && (t.links?.length ?? 0) > 0);
+  if (!withLinks.length) return [];
+  const lastSession = new Map<string, string>();
+  for (const s of sessions) {
+    const at = `${s.session_date}|${s.created_at}`;
+    const seen = lastSession.get(s.task_id);
+    if (!seen || at > seen) lastSession.set(s.task_id, at);
+  }
+  let best: (typeof withLinks)[number] | null = null;
+  let bestAt = '';
+  for (const t of withLinks) {
+    const at = lastSession.get(t.id);
+    if (at && at > bestAt) {
+      best = t;
+      bestAt = at;
+    }
+  }
+  best ??= withLinks.find((t) => t.kind === 'base') ?? withLinks[0];
+  return best.links.map((l) => ({ ...l }));
+}
+
 /** Número da última meta que o aluno vê (0 = nenhuma liberada ainda). */
 export function unlockedWeekNumber(
   weeks: PlanWeek[],

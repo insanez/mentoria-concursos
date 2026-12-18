@@ -9,6 +9,7 @@ import { formatDateBr } from '@/lib/domain';
 import { useMentoria } from '@/lib/mentoria-context';
 import {
   accuracy,
+  blockNotebookLinks,
   computeTaskStats,
   disciplineHistory,
   formatMinutes,
@@ -413,6 +414,8 @@ export function PerformanceView({ isMentor }: { isMentor: boolean }) {
                   title: 'Revisão de questões',
                   question_target: REVIEW_DEFAULT_QUESTIONS,
                   block_id: reviewTarget.block.id,
+                  // Mesmo caderno que o aluno usou no bloco.
+                  links: blockNotebookLinks(detail.tasks, detail.sessions, reviewTarget.block.id),
                 }
               : undefined
           }

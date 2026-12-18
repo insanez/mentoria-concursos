@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { PlanBlock, PlanWeek } from '@/lib/plan-types';
+import { blockNotebookLinks } from '@/lib/plan-calc';
 import { ManualTaskDialog, SessionDialog } from './plan-dialogs';
 
 describe('registrar sessão', () => {
@@ -59,20 +60,54 @@ describe('enviar revisão pelo Desempenho', () => {
         blockLabel={() => ''}
         heading="Enviar revisão para João"
         submitLabel="Enviar revisão"
-        initial={{ kind: 'review', title: 'Revisão: Crimes contra a pessoa', question_target: 20, block_id: 'b1' }}
+        initial={{
+          kind: 'review',
+          title: 'Revisão: Crimes contra a pessoa',
+          question_target: 20,
+          block_id: 'b1',
+          links: [{ title: 'Caderno TEC', url: 'https://tec.example/c/1' }],
+        }}
         onSave={onSave}
       />,
     );
     expect(screen.getByLabelText('Título')).toHaveProperty('value', 'Revisão: Crimes contra a pessoa');
     expect(screen.getByLabelText('Questões')).toHaveProperty('value', '20');
     expect(screen.getByLabelText('Entra na meta')).toHaveProperty('value', 'w4');
+    expect(screen.getByLabelText(/^Links/)).toHaveProperty('value', 'Caderno TEC | https://tec.example/c/1');
     expect(screen.queryByLabelText('Substitui parte de uma tarefa-base?')).toBeNull();
     fireEvent.change(screen.getByLabelText('Entra na meta'), { target: { value: 'w5' } });
     fireEvent.click(screen.getByRole('button', { name: 'Enviar revisão' }));
     await vi.waitFor(() => expect(onSave).toHaveBeenCalled());
     expect(onSave).toHaveBeenCalledWith(
-      expect.objectContaining({ kind: 'review', question_target: 20, block_id: 'b1', replaces_task_id: null }),
+      expect.objectContaining({
+        kind: 'review',
+        question_target: 20,
+        block_id: 'b1',
+        replaces_task_id: null,
+        links: [{ title: 'Caderno TEC', url: 'https://tec.example/c/1' }],
+      }),
       'w5',
     );
+  });
+});
+
+describe('caderno do bloco para a revisão', () => {
+  const link = (url: string) => [{ title: url, url }];
+  const tasks = [
+    { id: 't1', block_id: 'b1', kind: 'base' as const, links: link('https://a') },
+    { id: 't2', block_id: 'b1', kind: 'base' as const, links: link('https://b') },
+    { id: 't3', block_id: 'b1', kind: 'review' as const, links: [] },
+    { id: 't4', block_id: 'b2', kind: 'base' as const, links: link('https://c') },
+  ];
+  const session = (task_id: string, session_date: string) => ({ task_id, session_date, created_at: `${session_date}T10:00:00Z` });
+
+  it('usa o caderno da tarefa com a sessão mais recente do bloco', () => {
+    const sessions = [session('t1', '2026-12-01'), session('t2', '2026-12-10'), session('t3', '2026-12-15')];
+    expect(blockNotebookLinks(tasks, sessions, 'b1')).toEqual(link('https://b'));
+  });
+
+  it('sem sessão com caderno, usa o da tarefa-base; sem caderno, nada', () => {
+    expect(blockNotebookLinks(tasks, [], 'b1')).toEqual(link('https://a'));
+    expect(blockNotebookLinks(tasks, [], 'b9')).toEqual([]);
   });
 });
