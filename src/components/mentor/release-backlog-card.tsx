@@ -148,7 +148,7 @@ function StudentRow({
   const p = current?.progress;
   const share = p ? ratio(p.questions_done, p.questions_target) : 0;
   return (
-    <div className={cn('rounded-md border border-border', expanded && 'bg-muted/30')}>
+    <div className={cn('min-w-0 rounded-md border border-border', expanded && 'bg-muted/30')}>
       <button
         type="button"
         onClick={onToggle}
@@ -193,7 +193,7 @@ function StudentRow({
               Abrir plano do aluno
             </Button>
           </div>
-          <div className="grid gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {s.weeks.map((w) => (
               <WeekCard
                 key={w.id}
@@ -229,8 +229,8 @@ function WeekCard({
   const canRelease = !w.released || w.hidden.length > 0;
   const finished = p.blocks_total > 0 && p.blocks_done === p.blocks_total && canRelease === false && w.no_caderno.length === 0;
   return (
-    <div className="flex flex-col rounded-md border border-border bg-card p-2.5 text-xs">
-      <div className="flex items-baseline justify-between gap-2">
+    <div className="flex min-w-0 flex-col rounded-md border border-border bg-card p-2.5 text-xs">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2">
         <strong className="text-sm">Meta {w.number}</strong>
         <span className="text-[11px] text-muted-foreground">
           {isCurrent ? 'Atual · ' : ''}
@@ -266,7 +266,7 @@ function WeekCard({
       <div className="mt-2 flex-1 space-y-2">
         <TaskGroup title="Em andamento" count={w.open.length}>
           {w.open.map((t) => (
-            <li key={t.id} className="space-y-0.5">
+            <li key={t.id} className="min-w-0 space-y-0.5">
               <span className="block truncate" title={taskLabel(t)}>
                 {taskLabel(t)}
               </span>
@@ -286,8 +286,8 @@ function WeekCard({
         </TaskGroup>
         <TaskGroup title="Ocultos" count={w.released ? w.hidden.length : 0} tone="text-amber-700 dark:text-amber-400">
           {w.hidden.map((t) => (
-            <li key={t.id} className="flex items-center justify-between gap-1">
-              <span className="truncate text-muted-foreground" title={taskLabel(t)}>
+            <li key={t.id} className="flex min-w-0 items-center justify-between gap-1">
+              <span className="min-w-0 truncate text-muted-foreground" title={taskLabel(t)}>
                 {taskLabel(t)}
               </span>
               <Button
@@ -326,7 +326,7 @@ function TaskGroup({
 }) {
   if (count === 0) return null;
   return (
-    <details className="group">
+    <details className="group min-w-0">
       <summary className={cn('cursor-pointer select-none font-medium', tone)}>
         {title} ({count})
       </summary>
