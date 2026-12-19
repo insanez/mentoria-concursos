@@ -101,6 +101,19 @@ describe('tarefas da meta em linha única', () => {
     expect(within(dialog).getByRole('button', { name: /Registrar sessão/ })).toBeTruthy();
   });
 
+  it('aluno: caderno do TEC abre num quadro dentro do pop-up, com o link compartilhado convertido', () => {
+    const tec = { title: 'Caderno TEC', url: 'https://www.tecconcursos.com.br/s/Ex4' };
+    setup(false, { ...detail, sessions: [], tasks: [task({ links: [tec, { title: 'Caderno QC', url: 'https://example.com/caderno' }] })] });
+    fireEvent.click(screen.getByRole('button', { name: /Português: Interpretação/ }));
+    const dialog = screen.getByRole('dialog');
+    // só o link do TEC ganha o botão
+    expect(within(dialog).getAllByRole('button', { name: /Resolver aqui/ })).toHaveLength(1);
+    fireEvent.click(within(dialog).getByRole('button', { name: /Resolver aqui/ }));
+    const frame = screen.getByTitle(/Caderno do TEC:/) as HTMLIFrameElement;
+    expect(frame.src).toBe('https://www.tecconcursos.com.br/caderno/Ex4');
+    expect(screen.getByRole('link', { name: /Abrir no TEC/ }).getAttribute('href')).toBe(tec.url);
+  });
+
   it('mentor: pop-up com sessões abertas e as ações do mentor separadas', () => {
     setup(true);
     fireEvent.click(screen.getByRole('button', { name: /^Português ·/ }));

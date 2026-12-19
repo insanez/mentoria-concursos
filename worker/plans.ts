@@ -556,6 +556,19 @@ async function countTemplateRows(db: Db) {
 // Serviço com as regras de acesso
 // ---------------------------------------------------------------------------
 
+/** Tarefa-base sem caderno recebe os cadernos do mesmo bloco em outra meta (o mais recente editado). Mesmo SQL da 0030. */
+const FILL_SIBLING_LINKS_SQL = `
+  UPDATE plan_tasks SET links = (
+    SELECT s.links FROM plan_tasks s
+    WHERE s.assignment_id = plan_tasks.assignment_id AND s.block_id = plan_tasks.block_id AND s.kind = 'base'
+      AND s.id <> plan_tasks.id AND COALESCE(s.links, '[]') NOT IN ('[]', '')
+    ORDER BY s.updated_at DESC, s.id LIMIT 1)
+  WHERE assignment_id = ? AND kind = 'base' AND block_id IS NOT NULL AND COALESCE(links, '[]') IN ('[]', '')
+    AND EXISTS (
+      SELECT 1 FROM plan_tasks s
+      WHERE s.assignment_id = plan_tasks.assignment_id AND s.block_id = plan_tasks.block_id AND s.kind = 'base'
+        AND s.id <> plan_tasks.id AND COALESCE(s.links, '[]') NOT IN ('[]', ''))`;
+
 export const PLAN_RPC_METHODS = [
   'planOverview',
   'importPlanTemplates',
@@ -1008,6 +1021,8 @@ export class PlanService {
       );
     }
     await this.db.batch(stmts);
+    // Plano novo: bloco sem caderno no modelo pega o do mesmo bloco em outra meta.
+    await this.db.prepare(FILL_SIBLING_LINKS_SQL).bind(assignmentId).run();
     return this.loadAssignment(assignmentId);
   }
 
@@ -1079,7 +1094,24 @@ export class PlanService {
     }
     if (sets.length === 0) return;
     set('updated_at', nowIso());
-    await this.db.prepare(`UPDATE plan_tasks SET ${sets.join(', ')} WHERE id = ?`).bind(...values, task.id).run();
+    const stmts = [this.db.prepare(`UPDATE plan_tasks SET ${sets.join(', ')} WHERE id = ?`).bind(...values, task.id)];
+    const newLinks = input.links !== undefined ? parseLinks(input.links) : [];
+    if (newLinks.length > 0 && task.kind === 'base' && task.block_id) {
+      // O mesmo bloco em outras metas recebe os cadernos novos: as tarefas sem caderno e as que
+      // tinham os mesmos cadernos desta. Caderno diferente, escolhido pelo mentor, fica.
+      // Tirar o caderno (lista vazia) vale só para esta tarefa (pedido do Pedro).
+      const old = await this.first('SELECT links FROM plan_tasks WHERE id = ?', task.id);
+      stmts.push(
+        this.db
+          .prepare(
+            `UPDATE plan_tasks SET links = ?
+             WHERE assignment_id = ? AND block_id = ? AND kind = 'base' AND id <> ?
+               AND (COALESCE(links, '[]') IN ('[]', '') OR links = ?)`,
+          )
+          .bind(JSON.stringify(newLinks), task.assignment_id, task.block_id, task.id, old?.links ?? '[]'),
+      );
+    }
+    await this.db.batch(stmts);
   }
 
   /** Revisões e complementos: só o mentor cria; não avançam a sequência de blocos. */
