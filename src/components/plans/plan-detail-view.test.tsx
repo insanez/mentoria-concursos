@@ -1,10 +1,13 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { STUDENT_QUESTIONS_ENABLED } from '@/lib/question-types';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FlashcardList } from '@/lib/flashcard-types';
 import { revisitedTaskIds } from '@/lib/plan-calc';
 import type { PlanDetail, PlanTask } from '@/lib/plan-types';
 import { PlanDetailView } from './plan-detail-view';
+import { TEC_TUTORIAL_KEY } from './tec-tutorial';
+
+beforeEach(() => window.localStorage.clear());
 
 const task = (over: Partial<PlanTask>): PlanTask => ({
   id: 't1',
@@ -112,6 +115,31 @@ describe('tarefas da meta em linha única', () => {
     const frame = screen.getByTitle(/Caderno do TEC:/) as HTMLIFrameElement;
     expect(frame.src).toBe('https://www.tecconcursos.com.br/caderno/Ex4');
     expect(screen.getByRole('link', { name: /Abrir no TEC/ }).getAttribute('href')).toBe(tec.url);
+  });
+
+  it('aluno: mini tutorial do "Resolver aqui" só na primeira vez, e "Experimentar agora" abre o caderno', () => {
+    const tec = { title: 'Caderno TEC', url: 'https://www.tecconcursos.com.br/s/Ex4' };
+    const d = { ...detail, sessions: [], tasks: [task({ links: [tec] })] };
+    const { unmount } = render(<PlanDetailView detail={d} isMentor={false} onReload={vi.fn(async () => {})} onError={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Português: Interpretação/ }));
+    const card = within(screen.getByRole('dialog')).getByRole('region', { name: /Novidade: Resolver aqui/ });
+    fireEvent.click(within(card).getByRole('button', { name: /Experimentar agora/ }));
+    expect((screen.getByTitle(/Caderno do TEC:/) as HTMLIFrameElement).src).toBe('https://www.tecconcursos.com.br/caderno/Ex4');
+    expect(window.localStorage.getItem(TEC_TUTORIAL_KEY)).toBeTruthy();
+    unmount();
+    // Segunda vez: sem tutorial, mas dá para rever pelo "Como funciona?"
+    setup(false, d);
+    fireEvent.click(screen.getByRole('button', { name: /Português: Interpretação/ }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).queryByRole('region', { name: /Novidade/ })).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: /Como funciona/ }));
+    expect(within(dialog).getByRole('region', { name: /Novidade/ })).toBeTruthy();
+  });
+
+  it('sem tutorial em bloco sem caderno do TEC', () => {
+    setup(false, { ...detail, sessions: [] });
+    fireEvent.click(screen.getByRole('button', { name: /Português: Interpretação/ }));
+    expect(within(screen.getByRole('dialog')).queryByRole('region', { name: /Novidade/ })).toBeNull();
   });
 
   it('mentor: pop-up com sessões abertas e as ações do mentor separadas', () => {

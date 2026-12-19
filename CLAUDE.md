@@ -126,6 +126,7 @@ Use o GitHub sempre, por conta própria, sem esperar o Pedro pedir. Ele trabalha
 - A aba abre o iframe oficial do TEC. Aceita o endereço numérico do caderno (`/questoes/cadernos/<id>`), o link compartilhado (`/s/<código>`) e o código para incorporar. Se um bloco tiver vários links do TEC, a aba exibe cada caderno separadamente.
 - `use-tec-capture.ts` pede compartilhamento da aba no Chrome ou Edge e recorta o quadro do TEC. O OCR roda localmente, sem gravar ou enviar imagens. A contagem usa a diferença entre o placar atual confirmado e o inicial. Se o placar recuar, a contagem exige conferência manual.
 - No pop-up da tarefa (aluno e mentor), cada link do TEC ganha "Resolver aqui", que abre o caderno num quadro grande (`plans/tec-frame-dialog.tsx`, endereço de `tecEmbedUrl`: `/s/<código>` vira `/caderno/<código>`), com "Abrir no TEC" e, para o aluno, "Registrar sessão". Sem leitura do placar: essa continua só no teste do mentor.
+- Mini tutorial do "Resolver aqui" (`plans/tec-tutorial.tsx`): na primeira vez que o aluno abre um bloco com caderno do TEC, o pop-up mostra 3 passos (abrir no quadro, entrar no TEC, registrar sessão) com "Experimentar agora" e "Entendi". Fica guardado no aparelho (`localStorage`, `mentoria:tutorial-resolver-aqui`); depois volta pelo link "Como funciona o Resolver aqui?". O mentor não vê.
 - `tec-test-page.tsx` preenche o `SessionDialog` com os totais, que o mentor pode corrigir antes de registrar a sessão pelo aluno. O caderno avulso serve para testar a leitura sem gravar sessão.
 
 ## Estrutura de Arquivos

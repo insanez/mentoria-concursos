@@ -60,6 +60,7 @@ import { cn } from '@/lib/utils';
 import { tecEmbedUrl } from '@/lib/tec-score';
 import { ManualTaskDialog, SessionDialog, TaskEditDialog, WeekEditDialog } from './plan-dialogs';
 import { PlanVolumeDialog } from './plan-volume-dialog';
+import { TecTutorialCard, useTecTutorial } from './tec-tutorial';
 import { TecFrameDialog } from './tec-frame-dialog';
 
 // O editor de cards (com o editor de texto rico) só baixa quando o aluno vai criar um card.
@@ -1414,6 +1415,12 @@ function TaskCard({
   // O mentor abre o pop-up para acompanhar: as sessões já aparecem abertas.
   const [showSessions, setShowSessions] = useState(isMentor);
   const [tecFrame, setTecFrame] = useState<{ src: string; url: string; label: string } | null>(null);
+  const firstTec = task.links.find((l) => tecEmbedUrl(l.url));
+  const tutorial = useTecTutorial(!isMentor && Boolean(firstTec));
+  const openTec = (l: PlanTask['links'][number]) => {
+    const embed = tecEmbedUrl(l.url);
+    if (embed) setTecFrame({ src: embed, url: l.url, label: linkLabel(l) });
+  };
   const { counted, complete, progress, correct } = taskState(task, stats, sessions);
   const remaining = Math.max(0, task.question_target - counted);
 
@@ -1496,6 +1503,14 @@ function TaskCard({
         ) : null}
       </div>
 
+      {/* Primeira vez do aluno num bloco com caderno do TEC: mini tutorial do "Resolver aqui" */}
+      {tutorial.open && firstTec ? (
+        <TecTutorialCard
+          onDismiss={tutorial.dismiss}
+          onTry={() => { tutorial.dismiss(); openTec(firstTec); }}
+        />
+      ) : null}
+
       {/* Cadernos (os do TEC também abrem num quadro aqui dentro) */}
       {task.links.length > 0 ? (
         <div className="flex min-w-0 flex-col gap-1">
@@ -1514,13 +1529,22 @@ function TaskCard({
                   <span className="truncate">{linkLabel(l)}</span>
                 </a>
                 {embed ? (
-                  <Button size="xs" className="shrink-0" onClick={() => setTecFrame({ src: embed, url: l.url, label: linkLabel(l) })}>
+                  <Button
+                    size="xs"
+                    className={`shrink-0${tutorial.open && l === firstTec ? ' ring-2 ring-primary/40 ring-offset-1 ring-offset-background motion-safe:animate-pulse' : ''}`}
+                    onClick={() => { if (tutorial.open) tutorial.dismiss(); openTec(l); }}
+                  >
                     <MonitorPlay className="h-3 w-3" aria-hidden="true" /> Resolver aqui
                   </Button>
                 ) : null}
               </div>
             );
           })}
+          {firstTec && !isMentor && !tutorial.open ? (
+            <button type="button" onClick={tutorial.show} className="self-end text-[11px] text-muted-foreground underline-offset-2 hover:underline">
+              Como funciona o "Resolver aqui"?
+            </button>
+          ) : null}
         </div>
       ) : null}
       {tecFrame ? (
