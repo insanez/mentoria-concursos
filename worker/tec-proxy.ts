@@ -93,6 +93,10 @@ export const TEC_AGENT_SCRIPT = `(() => {
     this.addEventListener('load', () => { try { inspect(this.__tec.method, this.__tec.url, this.status, this.responseType === '' || this.responseType === 'text' ? this.responseText : ''); } catch (e) {} });
     return open.apply(this, args);
   };
+  // Bloqueios de CSP aparecem na lista "O que o espelho viu", para achar o que falta liberar.
+  document.addEventListener('securitypolicyviolation', (e) => {
+    send({ type: 'request', method: 'BLOQUEADO', url: String(e.blockedURI || ''), status: 0, correct: null, sample: 'CSP ' + e.violatedDirective });
+  });
   send({ type: 'page', url: location.pathname + location.search });
 })();`;
 
@@ -118,11 +122,25 @@ class HeadInjector implements HTMLRewriterElementContentHandlers {
   }
 }
 
-function proxiedCsp(origin: string): string {
+// Hosts que as páginas do TEC usam além dele mesmo: CDN, fontes e o reCAPTCHA do login.
+const TEC_EXTRA_HOSTS = [
+  'https://*.tecconcursos.com.br',
+  'wss://*.tecconcursos.com.br',
+  'https://*.googleapis.com',
+  'https://fonts.gstatic.com',
+  'https://www.google.com',
+  'https://www.gstatic.com',
+  'https://www.recaptcha.net',
+  'https://recaptcha.net',
+];
+
+export function proxiedCsp(origin: string): string {
+  const extra = TEC_EXTRA_HOSTS.join(' ');
   return [
-    `connect-src ${origin}${TEC_PREFIX}/ https://cdn.tecconcursos.com.br https://*.googleapis.com https://fonts.gstatic.com`,
+    // Sem o host da Mentoria inteiro: só /tec/, para o JS do TEC não chamar /api/.
+    `connect-src ${origin}${TEC_PREFIX}/ ${extra}`,
     `form-action ${origin}${TEC_PREFIX}/`,
-    `frame-src ${origin}${TEC_PREFIX}/ https://*.tecconcursos.com.br https://www.youtube.com`,
+    `frame-src ${origin}${TEC_PREFIX}/ ${extra} https://www.youtube.com`,
     `frame-ancestors 'self'`,
   ].join('; ');
 }

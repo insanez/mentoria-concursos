@@ -169,7 +169,7 @@ export function TecTestPage() {
         <span>
           Ambiente de teste, só do mentor. Você faz o papel do aluno: abre o caderno TEC de um bloco, resolve no quadro
           abaixo e registra a sessão no plano dele (fica como “lançada pelo mentor”). O login do TEC passa pelo servidor
-          da Mentoria; use a sua conta de teste. Na primeira vez, entre no TEC dentro do quadro.
+          da Mentoria; use a sua conta de teste. Antes do primeiro caderno, clique em “Entrar no TEC” e faça o login no quadro.
         </span>
       </div>
 
@@ -239,7 +239,20 @@ export function TecTestPage() {
           <h3 className="text-sm font-semibold">
             Blocos com caderno TEC {activeStudent ? `· ${activeStudent.full_name}` : ''}
           </h3>
-          <span className="text-xs text-muted-foreground">Troque o aluno no seletor do topo.</span>
+          <span className="flex items-center gap-2 text-xs text-muted-foreground">
+            Troque o aluno no seletor do topo.
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => {
+                setRunning(null);
+                resetCount();
+                setFrameSrc(`${TEC_PREFIX}/login`);
+              }}
+            >
+              Entrar no TEC
+            </Button>
+          </span>
         </div>
         {loading ? <p className="text-xs text-muted-foreground">Carregando o plano…</p> : null}
         {planError ? <p className="text-xs text-rose-600">{planError}</p> : null}

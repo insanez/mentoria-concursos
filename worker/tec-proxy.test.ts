@@ -94,3 +94,13 @@ describe('espelho do TEC', () => {
     expect(res.headers.get('Cache-Control')).toBe('no-store');
   });
 });
+
+describe('CSP do espelho', () => {
+  it('libera o login do TEC (reCAPTCHA) sem abrir a API da Mentoria', async () => {
+    const { proxiedCsp } = await import('./tec-proxy');
+    const csp = proxiedCsp(BASE);
+    expect(csp).toContain(`connect-src ${BASE}/tec/ `);
+    expect(csp).toContain('https://www.google.com');
+    expect(csp).not.toMatch(new RegExp(`${BASE.replace(/\./g, '\\.')}(/api|\\s|;)`));
+  });
+});
