@@ -120,11 +120,11 @@ Use o GitHub sempre, por conta própria, sem esperar o Pedro pedir. Ele trabalha
 - No plano do mentor, bloco com lei ligada e questões aprovadas mostra "Questões" ao lado da tarefa (`onQuestions` em `plan-detail-view.tsx`).
 - Não funciona no `npm run dev` (sem Worker).
 
-## Espelho do TEC (teste só do mentor)
+## TEC (teste só do mentor)
 
-- Pedido do Pedro (com autorização do TEC), só como teste: `worker/tec-proxy.ts` serve `/tec/<caminho>` buscando `https://www.tecconcursos.com.br/<caminho>` (`run_worker_first` inclui `/tec/*`). Só mentor logado; aluno e visitante recebem 403. O cookie `mentoria_session` nunca vai ao TEC, os cookies do TEC ficam com `Path=/tec/` e sem `Domain`, e `Location` é reescrito.
-- HTML espelhado: `HTMLRewriter` troca links do TEC por `/tec/...`, injeta `TEC_AGENT_SCRIPT` (reescreve fetch/XHR e conta respostas com campo booleano tipo `acertou`/`correta`) e manda CSP (`proxiedCsp`) com `connect-src`/`form-action` só em `/tec/` da Mentoria, mais os hosts do TEC e do reCAPTCHA do login (`TEC_EXTRA_HOSTS`); bloqueios de CSP aparecem na lista "O que o espelho viu". A página do mentor mostra o espelho num iframe da própria Mentoria (pedido do Pedro), com `sandbox` sem `allow-top-navigation`; por ser a mesma origem, o JS do TEC alcança a janela e a API da Mentoria, então isso serve só para o teste do mentor. Para alunos, o espelho precisa ir para um subdomínio separado.
-- Página "TEC (teste)" do mentor (`src/components/mentor/tec-test-page.tsx`), ambiente de teste separado do plano: botão "Entrar no TEC" (abre `/tec/login` no quadro) e lista os blocos do plano do aluno ativo que têm link do TEC; "Abrir no TEC" abre o caderno no espelho, num quadro no topo da página, com o contador (acertos/erros via BroadcastChannel `tec-proxy`, `src/lib/tec-url.ts`). "Registrar sessão pelo aluno" abre o `SessionDialog` já preenchido (`prefill`) e grava como sessão lançada pelo mentor. Também mostra as chamadas POST que o espelho viu, para confirmar os campos de certa/errada do TEC num teste com login.
+- A aba abre o iframe oficial do TEC. Aceita o endereço numérico do caderno (`/questoes/cadernos/<id>`), o link compartilhado (`/s/<código>`) e o código para incorporar. Se um bloco tiver vários links do TEC, a aba exibe cada caderno separadamente.
+- `use-tec-capture.ts` pede compartilhamento da aba no Chrome ou Edge e recorta o quadro do TEC. O OCR roda localmente, sem gravar ou enviar imagens. A contagem usa a diferença entre o placar atual confirmado e o inicial. Se o placar recuar, a contagem exige conferência manual.
+- `tec-test-page.tsx` preenche o `SessionDialog` com os totais, que o mentor pode corrigir antes de registrar a sessão pelo aluno. O caderno avulso serve para testar a leitura sem gravar sessão.
 
 ## Estrutura de Arquivos
 
