@@ -5,12 +5,12 @@
   "compatibility_date": "2026-12-01",
 
   // App React (build do Vite em dist/). Rotas desconhecidas caem no index.html (SPA);
-  // /api/* sempre passa pelo Worker.
+  // /api/* sempre passa pelo Worker, e /tec/* também (espelho do TEC, teste do mentor).
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/tec", "/tec/*"]
   },
 
   // Banco de dados. Troque database_id pelo id mostrado em

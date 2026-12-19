@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import type { FlashcardFocus } from '@/components/flashcards/flashcards-page';
 import { MentorOverviewPage } from '@/components/mentor/mentor-overview-page';
 import { MentorStudentPage, type StudentSection } from '@/components/mentor/mentor-student-page';
+import { TecTestPage } from '@/components/mentor/tec-test-page';
 import { TemplatesPage } from '@/components/plans/templates-page';
 import {
   AppShell,
@@ -168,6 +169,7 @@ function AuthenticatedRouter() {
           ) : null}
           {mentorTab === 'ranking' ? <RankingPage isMentor /> : null}
           {mentorTab === 'edital' ? <EditalView isMentor /> : null}
+          {mentorTab === 'tec' ? <TecTestPage /> : null}
           {mentorTab === 'plans' ? (
             <MentorStudentPage
               section={studentSection}
