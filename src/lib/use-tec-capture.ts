@@ -119,8 +119,8 @@ export function useTecCapture() {
         if (currentCapture.current !== capture || !ctx) return;
         try {
           const scale = video.videoWidth / frame.clientWidth;
-          const height = Math.min(video.videoHeight, Math.round(360 * scale));
-          const width = video.videoWidth;
+          const height = Math.min(video.videoHeight, Math.round(270 * scale));
+          const width = Math.min(video.videoWidth, Math.round(860 * scale));
           if (!width || !height || !Number.isFinite(scale)) {
             candidate = null;
             setStatus('Leitura pausada. Mostre o placar do TEC.');
@@ -134,7 +134,19 @@ export function useTecCapture() {
           ctx.drawImage(video, 0, 0, width, height, 0, 0, canvas.width, canvas.height);
           const { data } = await worker.recognize(canvas);
           if (currentCapture.current !== capture) return;
-          const score = data.confidence >= 60 ? parseTecScore(data.text) : null;
+          let score = parseTecScore(data.text);
+          if (!score) {
+            const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < pixels.data.length; i += 4) {
+              const brightness = (pixels.data[i] + pixels.data[i + 1] + pixels.data[i + 2]) / 3;
+              const value = brightness > 120 ? 0 : 255;
+              pixels.data[i] = value;
+              pixels.data[i + 1] = value;
+              pixels.data[i + 2] = value;
+            }
+            ctx.putImageData(pixels, 0, 0);
+            score = parseTecScore((await worker.recognize(canvas)).data.text);
+          }
           if (!score) {
             candidate = null;
             setStatus('Leitura pausada. Mostre o placar do TEC.');
