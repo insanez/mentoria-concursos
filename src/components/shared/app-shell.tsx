@@ -4,6 +4,7 @@ import {
   BookOpen,
   CalendarRange,
   FileQuestion,
+  FlaskConical,
   Layers3,
   LayoutDashboard,
   LogOut,
@@ -34,7 +35,7 @@ import { computeStudentRank, rankInput, type Rank } from '@/lib/rank';
 import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
-export type MentorTab = 'plans' | 'overview' | 'ranking' | 'templates' | 'questions' | 'edital';
+export type MentorTab = 'plans' | 'overview' | 'ranking' | 'templates' | 'questions' | 'edital' | 'tec';
 export type StudentTab = 'plan' | 'flashcards' | 'ranking' | 'questions' | 'edital' | 'performance';
 export type NavTab = MentorTab | StudentTab;
 
@@ -53,6 +54,8 @@ const MENTOR_NAV: NavItem[] = [
   { id: 'templates', label: 'Modelos de plano', short: 'Modelos', icon: CalendarRange },
   { id: 'questions', label: 'Banco de questões', short: 'Banco', icon: FileQuestion },
   { id: 'edital', label: 'Edital', short: 'Edital', icon: BookOpen },
+  // Teste do espelho do TEC (worker/tec-proxy.ts), só do mentor.
+  { id: 'tec', label: 'TEC (teste)', short: 'TEC', icon: FlaskConical },
 ];
 
 const STUDENT_NAV: NavItem[] = [
