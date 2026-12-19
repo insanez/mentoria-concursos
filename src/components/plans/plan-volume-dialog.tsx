@@ -30,6 +30,10 @@ import { selectClass } from './plan-form-utils';
  * do bloco ou a quantidade de blocos muda o total da semana; mudar o total da
  * semana mantém o tamanho do bloco e refaz a quantidade de blocos.
  */
+/** No celular a tabela vira um cartão por matéria: cada célula mostra o nome da coluna em cima. */
+const MOBILE_CELL =
+  'py-1.5 pr-2 max-sm:flex max-sm:flex-col max-sm:gap-0.5 max-sm:p-0 max-sm:before:text-[11px] max-sm:before:text-muted-foreground max-sm:before:content-[attr(data-label)]';
+
 export function PlanVolumeDialog({
   open,
   onOpenChange,
@@ -241,8 +245,8 @@ export function PlanVolumeDialog({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead className="text-muted-foreground">
+          <table className="w-full text-xs max-sm:block">
+            <thead className="text-muted-foreground max-sm:hidden">
               <tr className="text-left">
                 <th className="py-1 pr-2">Matéria</th>
                 <th className="py-1 pr-2">Desempenho</th>
@@ -253,11 +257,11 @@ export function PlanVolumeDialog({
                 <th className="py-1">Voltas até o fim (calculado)</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-sm:block">
               {parsed.map((d) => (
-                <tr key={d.discipline_id} className="border-t border-border">
-                  <td className="py-1.5 pr-2 font-medium">{d.discipline_name}</td>
-                  <td className="py-1.5 pr-2 whitespace-nowrap">
+                <tr key={d.discipline_id} className="border-t border-border max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:gap-y-2 max-sm:py-2.5">
+                  <td className="py-1.5 pr-2 font-medium max-sm:col-span-2 max-sm:p-0 max-sm:text-sm">{d.discipline_name}</td>
+                  <td className="py-1.5 pr-2 whitespace-nowrap max-sm:col-span-2 max-sm:-mt-1.5 max-sm:p-0">
                     {(() => {
                       const p = performance.get(d.discipline_id);
                       if (!p || p.resolved === 0 || p.acc === null) return <span className="text-muted-foreground">sem questões</span>;
@@ -270,7 +274,7 @@ export function PlanVolumeDialog({
                       );
                     })()}
                   </td>
-                  <td className="py-1.5 pr-2">
+                  <td className={MOBILE_CELL} data-label="Por semana">
                     <Input
                       className="h-8 w-20 text-xs"
                       inputMode="numeric"
@@ -279,7 +283,7 @@ export function PlanVolumeDialog({
                       onChange={(e) => setWeekly((w) => ({ ...w, [d.discipline_id]: e.target.value }))}
                     />
                   </td>
-                  <td className="py-1.5 pr-2">
+                  <td className={MOBILE_CELL} data-label="Questões por bloco">
                     <Input
                       className="h-8 w-20 text-xs"
                       inputMode="numeric"
@@ -288,7 +292,7 @@ export function PlanVolumeDialog({
                       onChange={(e) => setPerBlock(d.discipline_id, e.target.value)}
                     />
                   </td>
-                  <td className="py-1.5 pr-2">
+                  <td className={MOBILE_CELL} data-label="Blocos/semana">
                     <Input
                       className="h-8 w-16 text-xs"
                       type="number"
@@ -298,7 +302,7 @@ export function PlanVolumeDialog({
                       onChange={(e) => setBlocksPerWeek(d.discipline_id, e.target.value)}
                     />
                   </td>
-                  <td className="py-1.5 pr-2">
+                  <td className={MOBILE_CELL} data-label="Blocos seguidos">
                     <select
                       className="h-8 rounded-md border border-input bg-background px-1.5 text-xs"
                       aria-label={`Blocos seguidos de ${d.discipline_name}`}
@@ -313,7 +317,7 @@ export function PlanVolumeDialog({
                       <option value="0">Auto (~60 q.)</option>
                     </select>
                   </td>
-                  <td className="py-1.5">
+                  <td className={cn(MOBILE_CELL, 'max-sm:col-span-2')} data-label="Voltas até o fim">
                     {current.finalCycle[d.discipline_id] ?? '—'}
                     {preview.finalCycle[d.discipline_id] !== current.finalCycle[d.discipline_id]
                       ? ` → ${preview.finalCycle[d.discipline_id]}`

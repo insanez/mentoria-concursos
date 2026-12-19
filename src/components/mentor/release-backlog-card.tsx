@@ -96,7 +96,7 @@ export function ReleaseBacklogCard({ onOpenStudent }: { onOpenStudent: (studentI
         {error ? <p className="text-xs text-rose-600">{error}</p> : null}
         {data && students.length === 0 ? <p className="text-xs text-muted-foreground">Nenhum aluno com plano ativo.</p> : null}
         {students.length > 0 ? (
-          <div className="hidden md:grid grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_10rem_1.5rem] gap-3 px-3 text-[11px] uppercase tracking-wide text-muted-foreground">
+          <div className="hidden lg:grid grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_10rem_1.5rem] gap-3 px-3 text-[11px] uppercase tracking-wide text-muted-foreground">
             <span>Aluno</span>
             <span>Meta atual</span>
             <span>Situação</span>
@@ -153,13 +153,13 @@ function StudentRow({
         type="button"
         onClick={onToggle}
         aria-expanded={expanded}
-        className="grid w-full grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_10rem_1.5rem] items-center gap-x-3 gap-y-1.5 px-3 py-2 text-left hover:bg-accent/50 rounded-md"
+        className="grid w-full grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_10rem_1.5rem] items-center gap-x-3 gap-y-1.5 px-3 py-2 text-left hover:bg-accent/50 rounded-md"
       >
         <span className="min-w-0">
           <span className="block text-sm font-medium truncate">{s.student_name}</span>
           <span className="block text-[11px] text-muted-foreground truncate">{s.plan_name}</span>
         </span>
-        <span className="col-span-2 md:col-span-1 order-last md:order-none min-w-0 text-xs">
+        <span className="col-span-2 lg:col-span-1 order-last lg:order-none min-w-0 text-xs">
           {current && p && p.blocks_total > 0 ? (
             <span className="flex items-center gap-2">
               <span className="shrink-0 font-medium">Meta {current.number}</span>
@@ -174,11 +174,11 @@ function StudentRow({
             </span>
           )}
         </span>
-        <span className="flex items-center gap-2 justify-self-end md:justify-self-start">
+        <span className="flex items-center gap-2 justify-self-end lg:justify-self-start">
           <StatusBadge s={s} />
-          <ChevronDown className={cn('h-4 w-4 text-muted-foreground transition-transform md:hidden', expanded && 'rotate-180')} />
+          <ChevronDown className={cn('h-4 w-4 text-muted-foreground transition-transform lg:hidden', expanded && 'rotate-180')} />
         </span>
-        <ChevronDown className={cn('hidden md:block h-4 w-4 text-muted-foreground transition-transform', expanded && 'rotate-180')} />
+        <ChevronDown className={cn('hidden lg:block h-4 w-4 text-muted-foreground transition-transform', expanded && 'rotate-180')} />
       </button>
 
       {expanded ? (
@@ -193,7 +193,7 @@ function StudentRow({
               Abrir plano do aluno
             </Button>
           </div>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
             {s.weeks.map((w) => (
               <WeekCard
                 key={w.id}

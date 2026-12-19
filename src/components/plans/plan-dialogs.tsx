@@ -153,7 +153,7 @@ export function SessionDialog({
             Resolvidas: <strong>{resolved}</strong>
             {pct !== null ? ` · aproveitamento ${pct}%` : ''}
           </p>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor="ps-date">Data</Label>
               <Input id="ps-date" type="date" value={sessionDate} onChange={(e) => setSessionDate(e.target.value)} />

@@ -41,25 +41,27 @@ export type NavTab = MentorTab | StudentTab;
 interface NavItem {
   id: NavTab;
   label: string;
+  /** Nome curto da barra de baixo do celular (6 abas em ~60px cada). */
+  short: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
 const MENTOR_NAV: NavItem[] = [
-  { id: 'plans', label: 'Acompanhar aluno', icon: UserRound },
-  { id: 'overview', label: 'Visão geral', icon: LayoutDashboard },
-  { id: 'ranking', label: 'Ranking', icon: Trophy },
-  { id: 'templates', label: 'Modelos de plano', icon: CalendarRange },
-  { id: 'questions', label: 'Banco de questões', icon: FileQuestion },
-  { id: 'edital', label: 'Edital', icon: BookOpen },
+  { id: 'plans', label: 'Acompanhar aluno', short: 'Aluno', icon: UserRound },
+  { id: 'overview', label: 'Visão geral', short: 'Visão geral', icon: LayoutDashboard },
+  { id: 'ranking', label: 'Ranking', short: 'Ranking', icon: Trophy },
+  { id: 'templates', label: 'Modelos de plano', short: 'Modelos', icon: CalendarRange },
+  { id: 'questions', label: 'Banco de questões', short: 'Banco', icon: FileQuestion },
+  { id: 'edital', label: 'Edital', short: 'Edital', icon: BookOpen },
 ];
 
 const STUDENT_NAV: NavItem[] = [
-  { id: 'plan', label: 'Plano semanal', icon: CalendarRange },
-  { id: 'flashcards', label: 'Flashcards', icon: Layers3 },
-  { id: 'ranking', label: 'Ranking', icon: Trophy },
-  { id: 'questions', label: 'Questões', icon: FileQuestion },
-  { id: 'edital', label: 'Meu edital', icon: BookOpen },
-  { id: 'performance', label: 'Meu desempenho', icon: BarChart3 },
+  { id: 'plan', label: 'Plano semanal', short: 'Plano', icon: CalendarRange },
+  { id: 'flashcards', label: 'Flashcards', short: 'Flashcards', icon: Layers3 },
+  { id: 'ranking', label: 'Ranking', short: 'Ranking', icon: Trophy },
+  { id: 'questions', label: 'Questões', short: 'Questões', icon: FileQuestion },
+  { id: 'edital', label: 'Meu edital', short: 'Edital', icon: BookOpen },
+  { id: 'performance', label: 'Meu desempenho', short: 'Evolução', icon: BarChart3 },
 ].filter((item) => STUDENT_QUESTIONS_ENABLED || item.id !== 'questions') as NavItem[];
 
 export function AppShell({
@@ -248,7 +250,7 @@ export function AppShell({
           <div className="flex items-center gap-2 min-w-0">
             <span className="md:hidden flex items-center gap-1.5 min-w-0">
               <BrandMark className="h-6 w-6" />
-              <BrandWordmark className="text-sm" />
+              <BrandWordmark className="hidden sm:block text-sm" />
             </span>
             {activeExam ? (
               <div className="flex items-center gap-1.5 min-w-0">
@@ -392,6 +394,8 @@ export function AppShell({
             <button
               key={item.id}
               type="button"
+              aria-label={item.label}
+              title={item.label}
               onClick={() => onTabChange(item.id)}
               className={cn(
                 'flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium cursor-pointer',
@@ -401,7 +405,7 @@ export function AppShell({
               )}
             >
               <Icon className="h-4 w-4" />
-              <span className="truncate max-w-full px-1">{item.label}</span>
+              <span className="truncate max-w-full px-0.5 tracking-tight">{item.short}</span>
             </button>
           );
         })}
