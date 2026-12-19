@@ -437,6 +437,42 @@ describe('revisão e resolução', () => {
     expect((await studentOk<SolveFilterOption[]>('listSolveFilters')).find((r) => r.law_id === LAW)).toMatchObject({ total: 3, answered: 0, wrong: 0 });
   });
 
+  it('lei em dois blocos: as questões aparecem inteiras nos dois e cada resposta conta uma vez, no bloco aberto', async () => {
+    const second = 'pmal-soldado-2027:legislacao-pmal:b02';
+    await ok(mentor, 'importPlanTemplates');
+    await ok(mentor, 'assignPlan', 'aluno-1', 'pmal-soldado-2027');
+    bankBlock();
+    bankBlock(second);
+    const [a, b, own] = seed([{}, {}, {}]);
+    db.raw.prepare('INSERT INTO question_law_blocks (law_id, block_id) VALUES (?, ?)').run(LAW, second);
+    // Questão com bloco próprio continua só nele.
+    db.raw.prepare('UPDATE questions SET block_id = ? WHERE id = ?').run(BLOCK, own);
+    for (const list of [ok.bind(null, mentor), studentOk] as (<T>(m: string, ...args: unknown[]) => Promise<T>)[]) {
+      const ids = async (block_id?: string) => (await list<SolveQuestion[]>('listSolveQuestions', { block_id })).map((q) => q.id);
+      expect(await ids(BLOCK)).toEqual([a, b, own]);
+      expect(await ids(second)).toEqual([a, b]);
+      expect(await ids()).toEqual([a, b, own]);
+      const rows = (await list<SolveFilterOption[]>('listSolveFilters')).filter((r) => r.law_id === LAW);
+      expect(rows.reduce((n, r) => n + r.total, 0)).toBe(3);
+      expect(rows.find((r) => r.total === 2)!.extra_blocks).toEqual([{ id: second, topic: expect.any(String) }]);
+      expect(rows.find((r) => r.total === 1)!.extra_blocks).toEqual([]);
+    }
+    const sessionBlocks = () =>
+      db.raw
+        .prepare(
+          `SELECT pb.template_block_id AS block, s.resolved FROM plan_sessions s JOIN plan_tasks t ON t.id = s.task_id
+           JOIN plan_blocks pb ON pb.id = t.block_id ORDER BY block`,
+        )
+        .all();
+    await studentOk('answerQuestion', a, 'C', second);
+    expect(sessionBlocks()).toEqual([{ block: second, resolved: 1 }]);
+    await studentOk('answerQuestion', b, 'C');
+    expect(sessionBlocks()).toEqual([{ block: BLOCK, resolved: 1 }, { block: second, resolved: 1 }]);
+    // Bloco que não é da questão é ignorado.
+    await studentOk('answerQuestion', own, 'C', second);
+    expect(sessionBlocks()).toEqual([{ block: BLOCK, resolved: 2 }, { block: second, resolved: 1 }]);
+  });
+
   it('desfazer não apaga resposta de outra pessoa', async () => {
     const [a] = seed([{}]);
     db.raw.prepare("INSERT INTO question_answers (user_id, question_id, answer, correct, created_at) VALUES ('aluno-1', ?, 'C', 1, '')").run(a);

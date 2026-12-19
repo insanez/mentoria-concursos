@@ -26,7 +26,7 @@ const question = (id: number, over: Partial<SolveQuestion> = {}): SolveQuestion 
 });
 const row = (over: Partial<SolveFilterOption> = {}): SolveFilterOption => ({
   law_id: 'lei-1', law_name: 'Estatuto', discipline_id: 'd1', discipline_name: 'Legislação', block_id: 'b1',
-  block_topic: 'Estatuto (bloco)', total: 3, answered: 1, wrong: 0, ...over,
+  block_topic: 'Estatuto (bloco)', extra_blocks: [], total: 3, answered: 1, wrong: 0, ...over,
 });
 const rows = [
   row(),
@@ -70,7 +70,7 @@ describe('tela Resolver', () => {
     press('RESOLVER QUESTÃO');
     expect(await screen.findByText(/Você errou\. Gabarito: Certo/)).toBeInTheDocument();
     expect(screen.getByText(/Trecho literal/)).toBeInTheDocument();
-    expect(api.answer).toHaveBeenCalledWith(1, 'E');
+    expect(api.answer).toHaveBeenCalledWith(1, 'E', null);
     expect(title()).toContain('2 Resolvidas, 1 Acertos e 1 Erros');
     // Vai e volta: o gabarito continua aberto.
     press('Próxima');
@@ -153,5 +153,11 @@ describe('contagens do filtro', () => {
     expect(legis.counts).toEqual({ all: 8, unanswered: 3, wrong: 2 });
     expect(filterCounts(rows, { block_id: 'b2' }).counts).toEqual({ all: 5, unanswered: 1, wrong: 2 });
     expect(filterCounts(rows, { block_id: 'b2' }).blockName).toBe('RDPM');
+    // Lei em dois blocos: inteira nos dois, sem contar em dobro no total.
+    const shared = [row({ extra_blocks: [{ id: 'b9', topic: 'Segunda metade' }] }), rows[1]];
+    expect(filterCounts(shared, { block_id: 'b1' }).counts.all).toBe(3);
+    expect(filterCounts(shared, { block_id: 'b9' }).counts).toEqual({ all: 3, unanswered: 2, wrong: 0 });
+    expect(filterCounts(shared, { block_id: 'b9' }).blockName).toBe('Segunda metade');
+    expect(filterCounts(shared, {}).counts.all).toBe(8);
   });
 });

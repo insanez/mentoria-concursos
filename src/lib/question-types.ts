@@ -87,6 +87,8 @@ export interface SolveFilterOption {
   discipline_name: string | null;
   block_id: string | null;
   block_topic: string | null;
+  /** Outros blocos que mostram estas mesmas questões (lei ligada a mais de um bloco). */
+  extra_blocks: { id: string; topic: string | null }[];
   /** Questões aprovadas. */
   total: number;
   /** Com resposta minha. */

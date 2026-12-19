@@ -75,6 +75,8 @@ const LAW_FROM = `question_laws l
   LEFT JOIN plan_template_disciplines d ON d.id = l.discipline_id
   LEFT JOIN plan_template_blocks b ON b.id = l.block_id`;
 const QUESTION_COLUMNS = 'q.*, l.name AS law_name, l.reference AS law_reference';
+/** Questão sem bloco próprio vale também nos blocos extras da lei (question_law_blocks). */
+const EXTRA_BLOCK = 'SELECT 1 FROM question_law_blocks lb WHERE q.block_id IS NULL AND lb.law_id = l.id AND lb.block_id';
 /** Minha última resposta da questão (parâmetro: id do usuário). */
 const LAST_ANSWER = `LEFT JOIN question_answers a ON a.id = (
   SELECT MAX(x.id) FROM question_answers x WHERE x.question_id = q.id AND x.user_id = ?)`;
@@ -134,13 +136,13 @@ export class QuestionBankService {
       };
     }
     // Banco desligado para o aluno: só os blocos liberados em que o mentor marcou "Questões do banco".
-    return {
-      sql: `COALESCE(q.block_id, l.block_id) IN (
-        SELECT pb.template_block_id FROM plan_tasks t
+    const marked = `SELECT pb.template_block_id FROM plan_tasks t
         JOIN plan_blocks pb ON pb.id = t.block_id
         JOIN plan_assignments a ON a.id = t.assignment_id
-        WHERE a.student_id = ? AND a.status = 'active' AND t.question_bank = 1 AND t.released = 1)`,
-      values: [this.user.id],
+        WHERE a.student_id = ? AND a.status = 'active' AND t.question_bank = 1 AND t.released = 1`;
+    return {
+      sql: `(COALESCE(q.block_id, l.block_id) IN (${marked}) OR EXISTS (${EXTRA_BLOCK} IN (${marked})))`,
+      values: [this.user.id, this.user.id],
     };
   }
 
@@ -383,13 +385,13 @@ export class QuestionBankService {
   private filterSql(r: Row): { where: string[]; values: unknown[] } {
     const where = ['1 = 1'];
     const values: unknown[] = [];
-    const add = (sql: string, value: string | null) => {
+    const add = (sql: string, value: string | null, times = 1) => {
       if (!value) return;
       where.push(sql);
-      values.push(value);
+      for (let i = 0; i < times; i += 1) values.push(value);
     };
     add('q.law_id = ?', optionalId(r.law_id, 'lei'));
-    add('COALESCE(q.block_id, l.block_id) = ?', optionalId(r.block_id, 'bloco'));
+    add(`(COALESCE(q.block_id, l.block_id) = ? OR EXISTS (${EXTRA_BLOCK} = ?))`, optionalId(r.block_id, 'bloco'), 2);
     add('l.discipline_id = ?', optionalId(r.discipline_id, 'matéria'));
     if (r.scope === 'unanswered') where.push('a.id IS NULL');
     else if (r.scope === 'wrong') where.push('a.correct = 0');
@@ -401,25 +403,37 @@ export class QuestionBankService {
 
   /**
    * Opções do filtro da tela Resolver, com contagens das minhas respostas: uma linha por lei e bloco
-   * com questão aprovada que eu posso resolver.
+   * com questão aprovada que eu posso resolver. `extra_blocks` são os outros blocos que mostram as mesmas
+   * questões (numa linha só, para não contar em dobro).
    */
   async listSolveFilters(): Promise<SolveFilterOption[]> {
     const scope = this.studentScope();
     const { results } = await this.db
       .prepare(
         `SELECT l.id AS law_id, l.name AS law_name, l.discipline_id, d.name AS discipline_name,
-           COALESCE(q.block_id, l.block_id) AS block_id, b.topic AS block_topic,
+           COALESCE(q.block_id, l.block_id) AS block_id, b.topic AS block_topic, q.block_id IS NULL AS shared,
            COUNT(*) AS total, COUNT(a.id) AS answered, COALESCE(SUM(CASE WHEN a.correct = 0 THEN 1 ELSE 0 END), 0) AS wrong
          FROM questions q JOIN question_laws l ON l.id = q.law_id
          LEFT JOIN plan_template_disciplines d ON d.id = l.discipline_id
          LEFT JOIN plan_template_blocks b ON b.id = COALESCE(q.block_id, l.block_id) ${LAST_ANSWER}
          WHERE q.status = 'approved' AND ${scope.sql}
-         GROUP BY l.id, COALESCE(q.block_id, l.block_id)
+         GROUP BY l.id, COALESCE(q.block_id, l.block_id), q.block_id IS NULL
          ORDER BY d.name IS NULL, COALESCE(d.position, 0), d.name, COALESCE(b.position, 0), l.name`,
       )
       .bind(this.user.id, ...scope.values)
-      .all<SolveFilterOption>();
-    return results ?? [];
+      .all<Omit<SolveFilterOption, 'extra_blocks'> & { shared: number }>();
+    const extras = await this.db
+      .prepare(
+        `SELECT lb.law_id, lb.block_id AS id, b.topic FROM question_law_blocks lb
+         LEFT JOIN plan_template_blocks b ON b.id = lb.block_id ORDER BY COALESCE(b.position, 0), lb.block_id`,
+      )
+      .all<{ law_id: string; id: string; topic: string | null }>();
+    return (results ?? []).map(({ shared, ...option }) => ({
+      ...option,
+      extra_blocks: shared
+        ? (extras.results ?? []).filter((e) => e.law_id === option.law_id).map(({ id, topic }) => ({ id, topic }))
+        : [],
+    }));
   }
 
   /** Questão aprovada que o usuário pode resolver (aluno: do concurso do plano ativo). */
@@ -453,18 +467,21 @@ export class QuestionBankService {
     return results ?? [];
   }
 
-  async answerQuestion(questionId: unknown, answer: unknown): Promise<AnswerResult> {
+  /** `fromBlock`: bloco em que a pessoa está resolvendo, para a resposta contar nele quando a lei tem mais de um. */
+  async answerQuestion(questionId: unknown, answer: unknown, fromBlock?: unknown): Promise<AnswerResult> {
     const given = parseAnswer(answer);
+    const preferred = optionalId(fromBlock, 'bloco');
     const q = await this.requireSolvable(numericId(questionId));
     const correct = given === q.answer;
     // Aluno: em bloco com "Questões do banco", a resposta também conta na meta do bloco.
     let sessionId: string | null = null;
     if (this.user.role === 'student') {
-      const block = await this.db
-        .prepare('SELECT COALESCE(q.block_id, l.block_id) AS block_id FROM questions q JOIN question_laws l ON l.id = q.law_id WHERE q.id = ?')
-        .bind(q.id)
-        .first<{ block_id: string | null }>();
-      sessionId = await new PlanService(this.db, this.user).recordBankAnswer(block?.block_id ?? null, correct);
+      const plans = new PlanService(this.db, this.user);
+      // Uma resposta conta uma vez só: no bloco de onde ela veio ou, se ele não aceita mais, no próximo.
+      for (const block of await this.questionBlocks(q.id, preferred)) {
+        sessionId = await plans.recordBankAnswer(block, correct);
+        if (sessionId) break;
+      }
     }
     await this.db
       .prepare('INSERT INTO question_answers (user_id, question_id, answer, correct, created_at, session_id) VALUES (?, ?, ?, ?, ?, ?)')
@@ -479,6 +496,23 @@ export class QuestionBankService {
       law_excerpt: q.law_excerpt,
       explanation: q.explanation,
     };
+  }
+
+  /** Blocos em que a questão aparece: o preferido primeiro, depois o bloco dela (ou da lei) e os extras. */
+  private async questionBlocks(id: number, preferred: string | null): Promise<string[]> {
+    const { results } = await this.db
+      .prepare(
+        `SELECT block_id FROM (
+           SELECT COALESCE(q.block_id, l.block_id) AS block_id, 0 AS extra
+             FROM questions q JOIN question_laws l ON l.id = q.law_id WHERE q.id = ?
+           UNION ALL
+           SELECT lb.block_id, 1 FROM questions q JOIN question_law_blocks lb ON lb.law_id = q.law_id
+             WHERE q.id = ? AND q.block_id IS NULL)
+         WHERE block_id IS NOT NULL ORDER BY block_id = ? DESC, extra, block_id`,
+      )
+      .bind(id, id, preferred)
+      .all<{ block_id: string }>();
+    return (results ?? []).map((r) => r.block_id);
   }
 
   /** Apaga a minha última resposta. null = não há o que desfazer. */

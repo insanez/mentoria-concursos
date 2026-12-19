@@ -30,7 +30,8 @@ export const questionsApi = {
   setStatus: (id: number, status: QuestionStatus) => rpcCall<void>('setQuestionStatus', id, status),
   solveFilters: () => rpcCall<SolveFilterOption[]>('listSolveFilters'),
   solveList: (filter: QuestionFilter) => rpcCall<SolveQuestion[]>('listSolveQuestions', filter),
-  answer: (id: number, answer: QuestionAnswer) => rpcCall<AnswerResult>('answerQuestion', id, answer),
+  answer: (id: number, answer: QuestionAnswer, blockId: string | null = null) =>
+    rpcCall<AnswerResult>('answerQuestion', id, answer, blockId),
   undo: () => rpcCall<UndoResult | null>('undoLastAnswer'),
   report: (id: number, note: string) => rpcCall<void>('reportQuestion', id, note),
   reports: () => rpcCall<QuestionReport[]>('listQuestionReports'),

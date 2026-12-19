@@ -7,6 +7,7 @@ import { useMentoria } from '@/lib/mentoria-context';
 import type { PlanDetail, PlanOverview } from '@/lib/plan-types';
 import { plansApi } from '@/lib/plans-api';
 import { questionsApi } from '@/lib/questions-api';
+import { optionBlocks } from '@/lib/solve-filter';
 import type { FlashcardList } from '@/lib/flashcard-types';
 import { flashcardsApi } from '@/lib/flashcards-api';
 import type { FlashcardFocus } from '@/components/flashcards/flashcards-page';
@@ -55,7 +56,7 @@ export function PlansPage({
   useEffect(() => {
     if (!onOpenQuestions || isLocalDevMode) return;
     questionsApi.solveFilters().then(
-      (rows) => setQuestionBlocks(new Set(rows.flatMap((r) => (r.block_id ? [r.block_id] : [])))),
+      (rows) => setQuestionBlocks(new Set(rows.flatMap((r) => optionBlocks(r).map((b) => b.id)))),
       () => setQuestionBlocks(new Set()), // o atalho some, o plano continua
     );
   }, [onOpenQuestions]);

@@ -7,6 +7,11 @@ export interface FilterChoice {
   count: number;
 }
 
+/** Blocos em que as questões da linha aparecem (o da lei ou questão e os extras). */
+export function optionBlocks(row: SolveFilterOption): { id: string; topic: string | null }[] {
+  return row.block_id ? [{ id: row.block_id, topic: row.block_topic }, ...row.extra_blocks] : row.extra_blocks;
+}
+
 /** Opções e contagens do filtro, a partir das linhas (lei + bloco) que posso resolver. */
 export function filterCounts(rows: SolveFilterOption[], filter: QuestionFilter) {
   const sum = (list: SolveFilterOption[]) => list.reduce((n, r) => n + r.total, 0);
@@ -23,16 +28,18 @@ export function filterCounts(rows: SolveFilterOption[], filter: QuestionFilter) 
   };
   const inDiscipline = rows.filter((r) => !filter.discipline_id || r.discipline_id === filter.discipline_id);
   const selected = inDiscipline.filter(
-    (r) => (!filter.law_id || r.law_id === filter.law_id) && (!filter.block_id || r.block_id === filter.block_id),
+    (r) => (!filter.law_id || r.law_id === filter.law_id) && (!filter.block_id || optionBlocks(r).some((b) => b.id === filter.block_id)),
   );
   const lawBlocks = new Map<string, Set<string>>();
-  for (const r of rows) if (r.block_id) lawBlocks.set(r.law_id, (lawBlocks.get(r.law_id) ?? new Set()).add(r.block_id));
+  for (const r of rows) {
+    for (const b of optionBlocks(r)) lawBlocks.set(r.law_id, (lawBlocks.get(r.law_id) ?? new Set()).add(b.id));
+  }
   return {
     disciplines: group(rows, (r) => r.discipline_id, (r) => r.discipline_name ?? 'Matéria'),
     laws: group(inDiscipline, (r) => r.law_id, (r) => r.law_name),
     lawDiscipline: new Map(rows.map((r) => [r.law_id, r.discipline_id])),
     lawBlocks,
-    blockName: rows.find((r) => r.block_id === filter.block_id)?.block_topic ?? null,
+    blockName: rows.flatMap(optionBlocks).find((b) => b.id === filter.block_id)?.topic ?? null,
     counts: {
       all: sum(selected),
       unanswered: selected.reduce((n, r) => n + r.total - r.answered, 0),

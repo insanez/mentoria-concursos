@@ -105,7 +105,7 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
   const solve = () =>
     act(async () => {
       if (!question || !choice) return;
-      const r = await questionsApi.answer(question.id, choice);
+      const r = await questionsApi.answer(question.id, choice, block_id ?? null);
       setResults((all) => ({ ...all, [question.id]: r }));
       setLast(question.id, r.correct ? 1 : 0);
       loadOptions();
