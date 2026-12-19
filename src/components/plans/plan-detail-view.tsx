@@ -7,6 +7,7 @@ import {
   ChevronUp,
   Layers3,
   LayoutGrid,
+  MonitorPlay,
   Lock,
   CalendarDays,
   CheckCircle2,
@@ -56,8 +57,10 @@ import type { PlanBlock, PlanDetail, PlanSession, PlanTask, PlanWeek } from '@/l
 import { STUDENT_QUESTIONS_ENABLED } from '@/lib/question-types';
 import { plansApi } from '@/lib/plans-api';
 import { cn } from '@/lib/utils';
+import { tecEmbedUrl } from '@/lib/tec-score';
 import { ManualTaskDialog, SessionDialog, TaskEditDialog, WeekEditDialog } from './plan-dialogs';
 import { PlanVolumeDialog } from './plan-volume-dialog';
+import { TecFrameDialog } from './tec-frame-dialog';
 
 // O editor de cards (com o editor de texto rico) só baixa quando o aluno vai criar um card.
 const CardEditorDialog = lazy(() =>
@@ -1410,6 +1413,7 @@ function TaskCard({
 }: TaskRowProps) {
   // O mentor abre o pop-up para acompanhar: as sessões já aparecem abertas.
   const [showSessions, setShowSessions] = useState(isMentor);
+  const [tecFrame, setTecFrame] = useState<{ src: string; url: string; label: string } | null>(null);
   const { counted, complete, progress, correct } = taskState(task, stats, sessions);
   const remaining = Math.max(0, task.question_target - counted);
 
@@ -1492,23 +1496,42 @@ function TaskCard({
         ) : null}
       </div>
 
-      {/* Cadernos */}
+      {/* Cadernos (os do TEC também abrem num quadro aqui dentro) */}
       {task.links.length > 0 ? (
         <div className="flex min-w-0 flex-col gap-1">
-          {task.links.map((l) => (
-            <a
-              key={l.url}
-              href={l.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={l.url}
-              className="flex min-w-0 items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs hover:bg-accent"
-            >
-              <ExternalLink className="h-3 w-3 shrink-0" />
-              <span className="truncate">{linkLabel(l)}</span>
-            </a>
-          ))}
+          {task.links.map((l) => {
+            const embed = tecEmbedUrl(l.url);
+            return (
+              <div key={l.url} className="flex min-w-0 items-center gap-1.5">
+                <a
+                  href={l.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={l.url}
+                  className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs hover:bg-accent"
+                >
+                  <ExternalLink className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{linkLabel(l)}</span>
+                </a>
+                {embed ? (
+                  <Button size="xs" className="shrink-0" onClick={() => setTecFrame({ src: embed, url: l.url, label: linkLabel(l) })}>
+                    <MonitorPlay className="h-3 w-3" aria-hidden="true" /> Resolver aqui
+                  </Button>
+                ) : null}
+              </div>
+            );
+          })}
         </div>
+      ) : null}
+      {tecFrame ? (
+        <TecFrameDialog
+          open
+          onOpenChange={(v) => { if (!v) setTecFrame(null); }}
+          src={tecFrame.src}
+          external={tecFrame.url}
+          title={`${task.discipline_name ?? tecFrame.label} · ${topicText}`}
+          onLog={!isMentor && canWrite ? () => { setTecFrame(null); onLog(); } : undefined}
+        />
       ) : null}
 
       {/* Ações */}

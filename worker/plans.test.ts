@@ -71,6 +71,13 @@ const count = (table: string) => Number((db.raw.prepare(`SELECT COUNT(*) AS n FR
 
 const CADERNO = JSON.stringify([{ title: 'Caderno', url: 'https://example.com/caderno' }]);
 
+/** Tira o caderno do bloco da tarefa em todas as metas (blocos iguais dividem os cadernos). */
+function semCaderno(taskId: string) {
+  db.raw
+    .prepare("UPDATE plan_tasks SET links = '[]' WHERE block_id = (SELECT block_id FROM plan_tasks WHERE id = ?)")
+    .run(taskId);
+}
+
 /** Atribui o plano; por padrão já libera todas as metas e blocos (como o mentor faria). */
 async function assign(templateId = 'pcpe-agente-2027', studentId = 'aluno-1', { release = true } = {}) {
   await ok(mentor, 'importPlanTemplates');
@@ -1036,7 +1043,7 @@ describe('edital a partir dos planos', () => {
       const d = await ok<PlanDetail>(mentor, 'getPlan', a.id);
       const meta1 = d.weeks.find((w) => w.number === 1)!;
       for (const t of d.tasks.filter((x) => x.week_id === meta1.id && x.discipline_id === PPPE_LAW)) {
-        db.raw.prepare('UPDATE plan_tasks SET links = ?, released = 1 WHERE id = ?').run(CADERNO, t.id);
+        db.raw.prepare('UPDATE plan_tasks SET released = 1 WHERE id = ?').run(t.id);
         db.raw
           .prepare("INSERT INTO plan_sessions (id, task_id, student_id, session_date, correct, wrong, resolved, created_at) VALUES (?, ?, 'aluno-1', '2026-12-14', 10, 2, 12, 'x')")
           .run(`s-${t.id}`, t.id);
@@ -1109,7 +1116,8 @@ describe('edital a partir dos planos', () => {
     const week1 = d.weeks[0];
     const task = d.tasks.find((t) => t.week_id === week1.id && t.kind === 'base')!;
     db.raw.prepare('UPDATE plan_weeks SET released = 1 WHERE id = ?').run(week1.id);
-    db.raw.prepare("UPDATE plan_tasks SET released = 1, links = '[]' WHERE id = ?").run(task.id);
+    db.raw.prepare('UPDATE plan_tasks SET released = 1 WHERE id = ?').run(task.id);
+    semCaderno(task.id);
     expect(await planTopics()).toEqual([]); // liberada, mas sem caderno
 
     db.raw.prepare('UPDATE plan_tasks SET links = ? WHERE id = ?').run(CADERNO, task.id);
@@ -1135,7 +1143,7 @@ describe('tarefas sem caderno', () => {
     const d = await assign();
     await ok(mentor, 'setPlanOpenBlocks', d.assignment.id, 0);
     const task = d.tasks.find((t) => t.kind === 'base' && t.week_id === d.weeks[0].id)!;
-    db.raw.prepare("UPDATE plan_tasks SET links = '[]' WHERE id = ?").run(task.id);
+    semCaderno(task.id);
     const seen = await ok<PlanDetail>(student, 'getPlan', d.assignment.id);
     expect(seen.tasks.some((t) => t.id === task.id)).toBe(false);
     const res = await rpc(student, 'createPlanSession', { task_id: task.id, correct: 1, wrong: 0 });
@@ -1145,6 +1153,57 @@ describe('tarefas sem caderno', () => {
 
     db.raw.prepare('UPDATE plan_tasks SET links = ? WHERE id = ?').run(CADERNO, task.id);
     expect((await ok<PlanDetail>(student, 'getPlan', d.assignment.id)).tasks.some((t) => t.id === task.id)).toBe(true);
+  });
+});
+
+describe('blocos iguais dividem os cadernos', () => {
+  const TEC = [{ title: 'TEC', url: 'https://www.tecconcursos.com.br/s/Ex4' }];
+  const sameBlock = (d: PlanDetail, taskId: string) => {
+    const block = d.tasks.find((t) => t.id === taskId)!.block_id;
+    return d.tasks.filter((t) => t.kind === 'base' && t.block_id === block && t.id !== taskId);
+  };
+
+  it('o caderno posto num bloco vai para o mesmo bloco nas outras metas, mesmo ocultas; caderno diferente fica', async () => {
+    const d = await assign('pmal-soldado-2027', 'aluno-1', { release: false });
+    const task = d.tasks.find((t) => t.kind === 'base' && t.week_id === d.weeks[0].id)!;
+    const others = sameBlock(d, task.id);
+    expect(others.length).toBeGreaterThan(1);
+    const own = [{ title: 'Outro', url: 'https://example.com/outro' }];
+    semCaderno(task.id);
+    db.raw.prepare('UPDATE plan_tasks SET links = ? WHERE id = ?').run(JSON.stringify(own), others[1].id);
+
+    await ok(mentor, 'updatePlanTask', task.id, { links: TEC });
+    const after = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
+    const byId = new Map(after.tasks.map((t) => [t.id, t]));
+    expect(byId.get(others[0].id)!.links).toEqual(TEC);
+    expect(byId.get(others[1].id)!.links).toEqual(own);
+    // outro bloco não muda
+    const other = after.tasks.find((t) => t.kind === 'base' && t.block_id !== task.block_id)!;
+    expect(other.links).toEqual(d.tasks.find((t) => t.id === other.id)!.links);
+
+    // trocar o caderno muda junto nas metas que tinham o mesmo
+    const novo = [{ title: 'TEC 2', url: 'https://www.tecconcursos.com.br/s/Ab9' }];
+    await ok(mentor, 'updatePlanTask', task.id, { links: novo });
+    let now = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
+    expect(now.tasks.find((t) => t.id === others[0].id)!.links).toEqual(novo);
+    expect(now.tasks.find((t) => t.id === others[1].id)!.links).toEqual(own);
+    // tirar também; sem caderno nenhum no bloco, todas ficam sem
+    await ok(mentor, 'updatePlanTask', others[1].id, { links: [] });
+    await ok(mentor, 'updatePlanTask', task.id, { links: [] });
+    now = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
+    for (const t of [task, ...others]) expect(now.tasks.find((x) => x.id === t.id)!.links).toEqual([]);
+  });
+
+  it('bloco sem caderno, já existente ou criado depois, recebe o caderno do mesmo bloco', async () => {
+    const d = await assign('pmal-soldado-2027');
+    await ok(mentor, 'setPlanOpenBlocks', d.assignment.id, 0);
+    const task = d.tasks.find((t) => t.kind === 'base' && t.week_id === d.weeks[0].id)!;
+    semCaderno(task.id);
+    db.raw.prepare('UPDATE plan_tasks SET links = ? WHERE id = ?').run(JSON.stringify(TEC), task.id);
+    const seen = await ok<PlanDetail>(student, 'getPlan', d.assignment.id);
+    const all = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
+    for (const t of sameBlock(all, task.id)) expect(t.links).toEqual(TEC);
+    expect(seen.tasks.find((t) => t.id === task.id)!.links).toEqual(TEC);
   });
 });
 
@@ -1613,7 +1672,7 @@ describe('bloco sem caderno e meta seguinte', () => {
     await ok(mentor, 'setPlanOpenBlocks', d.assignment.id, 5);
     const base = d.tasks.filter((t) => t.week_id === w1.id && t.kind === 'base');
     const without = base.slice(0, missing);
-    for (const t of without) db.raw.prepare("UPDATE plan_tasks SET links = '[]' WHERE id = ?").run(t.id);
+    for (const t of without) semCaderno(t.id);
     const finish = async (tasks: PlanTask[]) => {
       // O mentor lança pelo aluno para não depender da ordem da fila.
       for (const t of tasks) {
@@ -1669,7 +1728,7 @@ describe('bloco sem caderno e meta seguinte', () => {
 
   it('meta em que nenhum bloco tem caderno não abre a seguinte', async () => {
     const s = await setup(0);
-    db.raw.prepare("UPDATE plan_tasks SET links = '[]' WHERE week_id = ?").run(s.w1.id);
+    for (const t of db.raw.prepare('SELECT id FROM plan_tasks WHERE week_id = ?').all(s.w1.id) as { id: string }[]) semCaderno(t.id);
     expect(await s.weeks()).toEqual([1]);
   });
 });
@@ -1704,7 +1763,7 @@ describe('falta liberar (visão do mentor)', () => {
 
     // Libera a meta 1 inteira; um bloco fica sem caderno.
     await ok(mentor, 'setWeekReleased', week1.id, true, true);
-    db.raw.prepare("UPDATE plan_tasks SET links = '[]' WHERE id = ?").run(base1[0].id);
+    semCaderno(base1[0].id);
     [b] = await ok<Backlog>(mentor, 'releaseBacklog');
     expect(b.current_week).toBe(1);
     expect(b.open_tasks).toBe(base1.length - 1);
@@ -1739,7 +1798,7 @@ describe('rank e dias seguidos com o plano semanal', () => {
     const d = await assign('pmpe-soldado-2027');
     const base = d.tasks.filter((t) => t.week_id === d.weeks[0].id && t.kind === 'base');
     // Um bloco sem caderno: não aparece para o aluno e não entra na conta das metas.
-    db.raw.prepare("UPDATE plan_tasks SET links = '[]' WHERE id = ?").run(base[base.length - 1].id);
+    semCaderno(base[base.length - 1].id);
     const first = base[0];
     await ok(student, 'createPlanSession', { task_id: first.id, correct: first.question_target - 5, wrong: 5 });
     type Data = { planStudy: PlanStudy };
