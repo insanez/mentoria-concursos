@@ -89,6 +89,19 @@ describe('ranking da mentoria', () => {
     expect(JSON.stringify(r)).not.toMatch(/accuracy|correct/);
   });
 
+  it('editar a quantidade de questões de uma sessão já muda o ranking', async () => {
+    const { id: assignmentId } = db.raw.prepare("SELECT id FROM plan_assignments WHERE student_id = 'aluno-1'").get() as { id: string };
+    const ana = await ok<PlanDetail>(student, 'getPlan', assignmentId);
+    const session = ana.sessions[0];
+    // Ana: 50 questões em 60 min = 250 + 10 = 260 pts, passa o Bruno (200).
+    await ok(student, 'updatePlanSession', session.id, { correct: 40, wrong: 10, duration_minutes: 60 });
+    const r = await ok<RankingResult>(mentor, 'getRanking');
+    expect(r.rows.map((x) => [x.name, x.questions, x.points, x.position]).slice(0, 2)).toEqual([
+      ['ana beatriz lima', 50, 260, 1],
+      ['Bruno Soares', 40, 200, 2],
+    ]);
+  });
+
   it('flashcards estudados (todo o histórico) valem 3 pontos cada', async () => {
     db.raw.prepare(
       `INSERT INTO flashcards (id, student_id, subject, topic, kind, front_html, back_html, due_at, created_at, updated_at)

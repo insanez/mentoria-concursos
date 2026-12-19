@@ -11,7 +11,7 @@ import {
   sessionMinutes,
   summarizeWeek,
 } from '../src/lib/plan-calc';
-import type { PlanDetail, PlanImportResult, PlanOverview, PlanTask } from '../src/lib/plan-types';
+import type { PlanDetail, PlanImportResult, PlanOverview, PlanSession, PlanTask } from '../src/lib/plan-types';
 import type { PlanStudy } from '../src/lib/rank';
 import { handleApi, type AppEnv } from './app';
 import { hashPassword } from './crypto';
@@ -487,6 +487,27 @@ describe('sessões e conclusão', () => {
 
     await ok(student, 'deletePlanSession', s1.id);
     expect(await complete()).toEqual({ complete: false, on: null });
+  });
+
+  it('aluno e mentor corrigem uma sessão registrada; outro aluno não', async () => {
+    const d = await assign();
+    const task = d.tasks[0];
+    const s1 = await ok<{ id: string; created_at: string }>(student, 'createPlanSession', { task_id: task.id, correct: 5, wrong: 1, duration_minutes: 30 });
+    const edited = await ok<PlanSession>(student, 'updatePlanSession', s1.id, {
+      correct: 18, wrong: 2, blank: 1, session_date: '2026-12-10', duration_minutes: 75, notes: 'corrigido',
+    });
+    expect(edited).toMatchObject({ id: s1.id, task_id: task.id, correct: 18, wrong: 2, blank: 1, resolved: 21,
+      session_date: '2026-12-10', duration_minutes: 75, notes: 'corrigido', logged_by_mentor: 0, created_at: s1.created_at });
+    await ok(mentor, 'updatePlanSession', s1.id, { correct: 10, wrong: 0 });
+    const after = await ok<PlanDetail>(student, 'getPlan', d.assignment.id);
+    expect(after.sessions).toHaveLength(1);
+    expect(after.sessions[0]).toMatchObject({ resolved: 10, blank: 0, duration_minutes: null, logged_by_mentor: 0 });
+    expect((await rpc(student, 'updatePlanSession', s1.id, { correct: 0, wrong: 0 })).status).toBe(400);
+    expect((await rpc(student, 'updatePlanSession', 'nao-existe', { correct: 1, wrong: 0 })).status).toBe(404);
+    const outro = await loginAs('outro@x.com', '1234');
+    expect((await rpc(outro, 'updatePlanSession', s1.id, { correct: 99, wrong: 0 })).status).toBe(404);
+    db.raw.prepare('UPDATE plan_sessions SET from_question_bank = 1 WHERE id = ?').run(s1.id);
+    expect((await rpc(student, 'updatePlanSession', s1.id, { correct: 3, wrong: 0 })).status).toBe(400);
   });
 
   it('plano no histórico não aceita novos registros do aluno', async () => {

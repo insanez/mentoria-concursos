@@ -18,6 +18,27 @@ describe('registrar sessão', () => {
   });
 });
 
+describe('editar sessão', () => {
+  it('abre preenchido com a sessão e envia os números corrigidos', async () => {
+    const onSave = vi.fn(async () => {});
+    const session = {
+      id: 's1', task_id: 't1', student_id: 'a1', session_date: '2026-12-10', correct: 8, wrong: 2, blank: 0,
+      resolved: 10, notes: 'obs', created_at: '2026-12-10T10:00:00Z', duration_minutes: 80,
+    };
+    render(<SessionDialog open onOpenChange={vi.fn()} task={null} topic="Assunto" today="2026-12-12" session={session} onSave={onSave} />);
+    expect(screen.getByText('Editar sessão')).toBeTruthy();
+    expect((screen.getByLabelText('Acertos') as HTMLInputElement).value).toBe('8');
+    expect((screen.getByLabelText('Horas') as HTMLInputElement).value).toBe('1');
+    expect((screen.getByLabelText('Minutos') as HTMLInputElement).value).toBe('20');
+    fireEvent.change(screen.getByLabelText('Acertos'), { target: { value: '18' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+    await vi.waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({ correct: 18, wrong: 2, blank: 0, session_date: '2026-12-10', duration_minutes: 80, notes: 'obs' }),
+    );
+  });
+});
+
 const week = (id: string, number: number): PlanWeek => ({
   id,
   assignment_id: 'a1',

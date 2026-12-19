@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input, Textarea } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { PlanBlock, PlanTask, PlanWeek } from '@/lib/plan-types';
+import type { PlanBlock, PlanSession, PlanTask, PlanWeek } from '@/lib/plan-types';
 import type { ResourceLink } from '@/types/database';
 import { linksToText, selectClass, textToLinks } from './plan-form-utils';
 
@@ -48,6 +48,7 @@ export function SessionDialog({
   topic,
   today,
   bankDone = 0,
+  session = null,
   onSave,
 }: {
   open: boolean;
@@ -55,6 +56,8 @@ export function SessionDialog({
   task: PlanTask | null;
   topic: string;
   today: string;
+  /** Sessão já registrada: o diálogo abre preenchido para corrigir. */
+  session?: PlanSession | null;
   /** Questões deste bloco resolvidas no banco do app (já contam aqui). */
   bankDone?: number;
   onSave: (input: {
@@ -77,15 +80,16 @@ export function SessionDialog({
 
   useEffect(() => {
     if (!open) return;
-    setCorrect('');
-    setWrong('');
-    setBlank('');
-    setHours('');
-    setMinutes('');
-    setNotes('');
-    setSessionDate(today);
+    const str = (n: number | null | undefined) => (n ? String(n) : '');
+    setCorrect(session ? String(session.correct) : '');
+    setWrong(session ? String(session.wrong) : '');
+    setBlank(str(session?.blank));
+    setHours(session?.duration_minutes ? String(Math.floor(session.duration_minutes / 60)) : '');
+    setMinutes(session?.duration_minutes ? String(session.duration_minutes % 60) : '');
+    setNotes(session?.notes ?? '');
+    setSessionDate(session?.session_date ?? today);
     setError(null);
-  }, [open, today, setError]);
+  }, [open, today, session, setError]);
 
   const values = [correct, wrong, blank].map(toInt);
   const valid = values.every((n) => Number.isInteger(n) && n >= 0);
@@ -99,7 +103,7 @@ export function SessionDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Registrar sessão</DialogTitle>
+          <DialogTitle>{session ? 'Editar sessão' : 'Registrar sessão'}</DialogTitle>
           <DialogDescription>
             {task?.discipline_name ? `${task.discipline_name} · ` : ''}
             {topic}
@@ -190,7 +194,7 @@ export function SessionDialog({
           <FormError error={error} />
           <DialogFooter>
             <Button type="submit" disabled={saving}>
-              {saving ? 'Salvando...' : 'Salvar sessão'}
+              {saving ? 'Salvando...' : session ? 'Salvar alterações' : 'Salvar sessão'}
             </Button>
           </DialogFooter>
         </form>

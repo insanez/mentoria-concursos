@@ -567,6 +567,7 @@ export const PLAN_RPC_METHODS = [
   'createManualTask',
   'deleteManualTask',
   'createPlanSession',
+  'updatePlanSession',
   'deletePlanSession',
   'setEssaySubmitted',
   'regeneratePlan',
@@ -1246,8 +1247,8 @@ export class PlanService {
 
   // ---- Aluno (e mentor, em nome do aluno) -------------------------------
 
-  async createPlanSession(input: CreatePlanSessionInput): Promise<PlanSession> {
-    const task = await this.loadTask(input?.task_id, { write: true });
+  /** Valida os números de uma sessão (registro novo ou edição). */
+  private sessionFields(input: Omit<CreatePlanSessionInput, 'task_id'>) {
     const correct = int(input.correct, 'acertos');
     const wrong = int(input.wrong, 'erros');
     const blank = input.blank === undefined || input.blank === null ? 0 : int(input.blank, 'em branco');
@@ -1260,6 +1261,13 @@ export class PlanService {
       rawDuration === undefined || rawDuration === null || rawDuration === 0
         ? null
         : int(rawDuration, 'tempo da sessão (minutos)', 1440);
+    const notes = text(input.notes, 'observações', { optional: true, max: 1000 });
+    return { correct, wrong, blank, resolved, sessionDate, duration, notes };
+  }
+
+  async createPlanSession(input: CreatePlanSessionInput): Promise<PlanSession> {
+    const task = await this.loadTask(input?.task_id, { write: true });
+    const { correct, wrong, blank, resolved, sessionDate, duration, notes } = this.sessionFields(input);
     // A sessão conta na tarefa-base quando a atividade substitui parte dela.
     const countedId = task.replaces_task_id ?? task.id;
     const before = await this.taskDone(countedId);
@@ -1271,10 +1279,38 @@ export class PlanService {
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(sessionId, task.id, task.student_id, sessionDate, correct, wrong, blank, resolved,
-        text(input.notes, 'observações', { optional: true, max: 1000 }), nowIso(), this.isMentor ? 1 : 0, duration)
+        notes, nowIso(), this.isMentor ? 1 : 0, duration)
       .run();
     if (!this.isMentor) await this.notifyCompletion(countedId, before, before + resolved);
     return (await this.first('SELECT * FROM plan_sessions WHERE id = ?', sessionId)) as unknown as PlanSession;
+  }
+
+  /**
+   * Corrige uma sessão já registrada (acertos, erros, em branco, data, tempo e observações).
+   * Quem pode apagar a sessão pode editá-la. Sessões do banco de questões não são editadas:
+   * os números delas vêm das respostas no banco. Ranking, rank e metas leem as sessões,
+   * então já mudam com a edição.
+   */
+  async updatePlanSession(sessionId: unknown, input: Omit<CreatePlanSessionInput, 'task_id'>): Promise<PlanSession> {
+    const sid = id(sessionId, 'sessão');
+    const row = await this.first('SELECT task_id, from_question_bank FROM plan_sessions WHERE id = ?', sid);
+    if (!row) throw new HttpError(404, 'Sessão não encontrada.');
+    const task = await this.loadTask(row.task_id, { write: true }); // confere dono, plano ativo e bloco aberto
+    if (Number(row.from_question_bank ?? 0) === 1) {
+      throw new HttpError(400, 'Esta sessão vem do banco de questões e se atualiza sozinha com as respostas.');
+    }
+    const { correct, wrong, blank, resolved, sessionDate, duration, notes } = this.sessionFields({ ...input });
+    const countedId = task.replaces_task_id ?? task.id;
+    const before = await this.taskDone(countedId);
+    await this.db
+      .prepare(
+        `UPDATE plan_sessions SET session_date = ?, correct = ?, wrong = ?, blank = ?, resolved = ?, notes = ?, duration_minutes = ?
+         WHERE id = ?`,
+      )
+      .bind(sessionDate, correct, wrong, blank, resolved, notes, duration, sid)
+      .run();
+    if (!this.isMentor) await this.notifyCompletion(countedId, before, await this.taskDone(countedId));
+    return (await this.first('SELECT * FROM plan_sessions WHERE id = ?', sid)) as unknown as PlanSession;
   }
 
   async deletePlanSession(sessionId: unknown): Promise<void> {

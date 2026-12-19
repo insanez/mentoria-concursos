@@ -32,6 +32,8 @@ export const plansApi = {
   createManualTask: (input: CreateManualTaskInput) => rpcCall<PlanTask>('createManualTask', input),
   deleteManualTask: (taskId: string) => rpcCall<void>('deleteManualTask', taskId),
   createSession: (input: CreatePlanSessionInput) => rpcCall<PlanSession>('createPlanSession', input),
+  updateSession: (sessionId: string, input: Omit<CreatePlanSessionInput, 'task_id'>) =>
+    rpcCall<PlanSession>('updatePlanSession', sessionId, input),
   deleteSession: (sessionId: string) => rpcCall<void>('deletePlanSession', sessionId),
   setEssay: (weekId: string, submitted: boolean, notes?: string | null) =>
     rpcCall<void>('setEssaySubmitted', weekId, submitted, notes),

@@ -52,7 +52,7 @@ import {
   unlockedWeekNumber,
   type TaskStats,
 } from '@/lib/plan-calc';
-import type { PlanBlock, PlanDetail, PlanTask, PlanWeek } from '@/lib/plan-types';
+import type { PlanBlock, PlanDetail, PlanSession, PlanTask, PlanWeek } from '@/lib/plan-types';
 import { STUDENT_QUESTIONS_ENABLED } from '@/lib/question-types';
 import { plansApi } from '@/lib/plans-api';
 import { cn } from '@/lib/utils';
@@ -117,6 +117,8 @@ export function PlanDetailView({
   const [view, setView] = useState<'week' | 'history' | 'blocks'>('week');
 
   const [sessionTask, setSessionTask] = useState<PlanTask | null>(null);
+  /** Sessão já registrada que está sendo corrigida (abre o mesmo diálogo, preenchido). */
+  const [editingSession, setEditingSession] = useState<PlanSession | null>(null);
   const [editTask, setEditTask] = useState<PlanTask | null>(null);
   const [manualOpen, setManualOpen] = useState(false);
   const [weekEditOpen, setWeekEditOpen] = useState(false);
@@ -533,19 +535,30 @@ export function PlanDetailView({
 
       <SessionDialog
         open={sessionTask !== null}
-        onOpenChange={(o) => !o && setSessionTask(null)}
+        onOpenChange={(o) => {
+          if (!o) {
+            setSessionTask(null);
+            setEditingSession(null);
+          }
+        }}
         task={sessionTask}
+        session={editingSession}
         topic={sessionTask ? topicOf(sessionTask) : ''}
         today={detail.today}
         bankDone={
           sessionTask
             ? detail.sessions
-                .filter((s) => s.task_id === sessionTask.id && s.from_question_bank)
+                .filter((s) => s.task_id === sessionTask.id && s.from_question_bank && !editingSession)
                 .reduce((n, s) => n + s.resolved, 0)
             : 0
         }
         onSave={async (input) => {
           const task = sessionTask!;
+          if (editingSession) {
+            await plansApi.updateSession(editingSession.id, input);
+            await onReload();
+            return;
+          }
           await plansApi.createSession({ task_id: task.id, ...input });
           if (!isMentor && input.wrong > 0) {
             setCardsCreated(0);
@@ -659,6 +672,10 @@ export function PlanDetailView({
       onEdit: () => setEditTask(t),
       onDelete: () => act(() => plansApi.deleteManualTask(t.id)),
       onDeleteSession: (id: string) => act(() => plansApi.deleteSession(id)),
+      onEditSession: (sessionId: string) => {
+        setEditingSession(detail.sessions.find((s) => s.id === sessionId) ?? null);
+        setSessionTask(t);
+      },
       onRelease: (released: boolean) => act(() => plansApi.setTaskReleased(t.id, released)),
     };
   }
@@ -1245,6 +1262,8 @@ type TaskRowProps = {
   onEdit: () => void;
   onDelete: () => void;
   onDeleteSession: (id: string) => void;
+  /** Abre a sessão já registrada para corrigir os números (questões, acertos, tempo). */
+  onEditSession: (sessionId: string) => void;
   onRelease: (released: boolean) => void;
   /** Abre as questões do banco para este bloco (só quando há questões aprovadas). */
   onQuestions?: () => void;
@@ -1385,6 +1404,7 @@ function TaskCard({
   onEdit,
   onDelete,
   onDeleteSession,
+  onEditSession,
   onRelease,
   onQuestions,
 }: TaskRowProps) {
@@ -1542,9 +1562,16 @@ function TaskCard({
                 ) : null}
               </span>
               {canWrite ? (
-                <Button size="xs" variant="ghost" className="shrink-0" onClick={() => onDeleteSession(s.id)} aria-label="Apagar sessão">
-                  <Trash2 className="h-3 w-3" />
-                </Button>
+                <span className="flex shrink-0 items-center">
+                  {s.from_question_bank ? null : (
+                    <Button size="xs" variant="ghost" onClick={() => onEditSession(s.id)} aria-label="Editar sessão">
+                      <Pencil className="h-3 w-3" />
+                    </Button>
+                  )}
+                  <Button size="xs" variant="ghost" onClick={() => onDeleteSession(s.id)} aria-label="Apagar sessão">
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
+                </span>
               ) : null}
             </li>
           ))}
