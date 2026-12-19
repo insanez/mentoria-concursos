@@ -17,12 +17,14 @@ export function tecLink(value: string): URL | null {
   return null;
 }
 
-/** Accept the public share link or the src from the TEC's official embed code. */
+/** Accept TEC workbook URLs and the src from its official embed code. */
 export function tecEmbedUrl(value: string): string | null {
   const src = value.match(/<iframe\b[^>]*\s+src\s*=\s*["']([^"']+)["']/i)?.[1] ?? value;
   const url = tecLink(src);
   const code = url?.pathname.match(/^\/(?:s|caderno)\/([a-z\d]+)\/?$/i)?.[1];
-  return code ? TEC_ORIGIN + '/caderno/' + code : null;
+  if (code) return TEC_ORIGIN + '/caderno/' + code;
+  const workbook = url?.pathname.match(/^\/questoes\/cadernos\/([1-9]\d*)\/?$/)?.[1];
+  return workbook ? TEC_ORIGIN + '/questoes/cadernos/' + workbook : null;
 }
 
 export function parseTecScore(text: string): TecScore | null {

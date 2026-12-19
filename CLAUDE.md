@@ -122,7 +122,7 @@ Use o GitHub sempre, por conta própria, sem esperar o Pedro pedir. Ele trabalha
 
 ## TEC (teste só do mentor)
 
-- A aba abre o iframe oficial do TEC. Aceita link compartilhado (`/s/<código>`) e código para incorporar. Para links de caderno com ID numérico, o mentor pode colar o link compartilhado e usar o mesmo bloco do plano.
+- A aba abre o iframe oficial do TEC. Aceita o endereço numérico do caderno (`/questoes/cadernos/<id>`), o link compartilhado (`/s/<código>`) e o código para incorporar. Se um bloco tiver vários links do TEC, a aba exibe cada caderno separadamente.
 - `use-tec-capture.ts` pede compartilhamento da aba no Chrome ou Edge e recorta o quadro do TEC. O OCR roda localmente, sem gravar ou enviar imagens. A contagem usa a diferença entre o placar atual confirmado e o inicial. Se o placar recuar, a contagem exige conferência manual.
 - `tec-test-page.tsx` preenche o `SessionDialog` com os totais, que o mentor pode corrigir antes de registrar a sessão pelo aluno. O caderno avulso serve para testar a leitura sem gravar sessão.
 

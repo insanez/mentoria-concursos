@@ -13,6 +13,7 @@ import { useActivePlan } from '@/lib/use-active-plan';
 import { useTecCapture } from '@/lib/use-tec-capture';
 
 interface TecTaskRow {
+  id: string;
   task: PlanTask;
   url: string;
   label: string;
@@ -28,17 +29,19 @@ function tecTasks(detail: PlanDetail): TecTaskRow[] {
   const blocks = new Map(detail.blocks.map((b) => [b.id, b]));
   const rows: TecTaskRow[] = [];
   for (const task of detail.tasks) {
-    const link = task.links.find((l) => tecLink(l.url));
-    if (!link) continue;
     const block = task.block_id ? blocks.get(task.block_id) : undefined;
-    rows.push({
-      task,
-      url: link.url,
-      label: link.title || 'Caderno TEC',
-      weekNumber: weeks.get(task.week_id) ?? 0,
-      topic: task.title && block ? `${task.title} · ${block.topic}` : (block?.topic ?? task.title ?? ''),
-      done: stats.get(task.id)?.done ?? 0,
-    });
+    const links = task.links.filter((link) => tecLink(link.url));
+    for (const [index, link] of links.entries()) {
+      rows.push({
+        id: task.id + ':' + index,
+        task,
+        url: link.url,
+        label: link.title || 'Caderno TEC',
+        weekNumber: weeks.get(task.week_id) ?? 0,
+        topic: task.title && block ? `${task.title} · ${block.topic}` : (block?.topic ?? task.title ?? ''),
+        done: stats.get(task.id)?.done ?? 0,
+      });
+    }
   }
   return rows.sort((a, b) => a.weekNumber - b.weekNumber || a.task.position - b.task.position);
 }
@@ -83,7 +86,7 @@ function TecWorkbooks({ studentName, detail, loading, error, reload }: {
     <div className="space-y-4">
       {selection ? (
         <WorkbookTest
-          key={selection.row?.task.id ?? 'standalone'}
+          key={selection.row?.id ?? 'standalone'}
           initial={selection}
           today={detail?.today}
           close={() => setSelection(null)}
@@ -106,7 +109,7 @@ function TecWorkbooks({ studentName, detail, loading, error, reload }: {
         {rows.length ? (
           <ul className="divide-y divide-border">
             {rows.map((row) => (
-              <li key={row.task.id} className="flex items-center gap-2 py-2">
+              <li key={row.id} className="flex items-center gap-2 py-2">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5 text-sm">
                     <Badge variant="warning">Meta {row.weekNumber}</Badge>
@@ -114,7 +117,7 @@ function TecWorkbooks({ studentName, detail, loading, error, reload }: {
                     {!row.task.released ? <Badge variant="muted">oculto para o aluno</Badge> : null}
                   </div>
                   <p className="truncate text-xs text-muted-foreground" title={row.topic}>
-                    {row.topic} · {row.done}/{row.task.question_target} questões
+                    {row.topic} · {row.label} · {row.done}/{row.task.question_target} questões
                   </p>
                 </div>
                 <Button size="sm" variant="outline" onClick={() => select(row)}>Testar caderno</Button>
@@ -197,14 +200,14 @@ function WorkbookTest({ initial, today, close, onSaved }: {
             if (embed) setSource(embed);
           }}>
             <label htmlFor="tec-embed" className="block text-xs text-muted-foreground">
-              No TEC, abra Compartilhar no caderno. Cole o link de compartilhamento ou o código para incorporar.
+              Cole o link do caderno, o link de compartilhamento ou o código para incorporar do TEC.
             </label>
             <div className="flex flex-wrap gap-2">
               <Input id="tec-embed" value={link} onChange={(event) => setLink(event.target.value)}
                 placeholder="Link ou código do caderno" className="min-w-48 flex-1" />
               <Button type="submit" size="sm">Abrir caderno no quadro</Button>
             </div>
-            {linkError ? <p role="alert" className="text-xs text-rose-600">Use um link de compartilhamento ou o iframe oficial do TEC.</p> : null}
+            {linkError ? <p role="alert" className="text-xs text-rose-600">Use o endereço de um caderno, o link de compartilhamento ou o iframe oficial do TEC.</p> : null}
           </form>
         )}
 

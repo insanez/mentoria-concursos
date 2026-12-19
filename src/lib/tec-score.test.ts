@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { parseTecScore, scoreDifference, tecEmbedUrl } from './tec-score';
 
 describe('placar incorporado do TEC', () => {
-  it('aceita apenas o link de compartilhamento e o iframe oficial', () => {
+  it('aceita links de cadernos, compartilhamento e o iframe oficial', () => {
     expect(tecEmbedUrl('https://www.tecconcursos.com.br/s/Ex4')).toBe('https://www.tecconcursos.com.br/caderno/Ex4');
     expect(tecEmbedUrl('<iframe title="Caderno" src="https://www.tecconcursos.com.br/caderno/Ex4"></iframe>'))
       .toBe('https://www.tecconcursos.com.br/caderno/Ex4');
-    expect(tecEmbedUrl('https://www.tecconcursos.com.br/questoes/cadernos/123')).toBeNull();
+    expect(tecEmbedUrl('https://www.tecconcursos.com.br/questoes/cadernos/123?questao=22'))
+      .toBe('https://www.tecconcursos.com.br/questoes/cadernos/123');
+    expect(tecEmbedUrl('https://www.tecconcursos.com.br/questoes/123')).toBeNull();
+    expect(tecEmbedUrl('https://www.tecconcursos.com.br/questoes/cadernos/123/editar')).toBeNull();
     expect(tecEmbedUrl('https://www.tecconcursos.com.br.example.com/caderno/Ex4')).toBeNull();
   });
 
