@@ -1,8 +1,15 @@
-import { useEffect, useState } from 'react';
-import { ExternalLink, FlaskConical, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ExternalLink, FlaskConical, Plus, RotateCcw, X } from 'lucide-react';
+import { SessionDialog } from '@/components/plans/plan-dialogs';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useMentoria } from '@/lib/mentoria-context';
+import { computeTaskStats } from '@/lib/plan-calc';
+import type { PlanDetail, PlanTask } from '@/lib/plan-types';
+import { plansApi } from '@/lib/plans-api';
 import { TEC_CHANNEL, TEC_HOSTS, TEC_PREFIX, toProxyUrl } from '@/lib/tec-url';
+import { useActivePlan } from '@/lib/use-active-plan';
 import { cn } from '@/lib/utils';
 
 interface TecRequest {
@@ -19,7 +26,7 @@ type TecMessage =
   | { type: 'answer'; correct: boolean; url: string }
   | ({ type: 'request' } & Omit<TecRequest, 'at'>);
 
-/** Link digitado → caminho do espelho; aceita link do TEC ou caminho ("/questoes/cadernos/123"). */
+/** Link do TEC → caminho do espelho; aceita link completo ou caminho ("/questoes/cadernos/123"). */
 function mirrorPath(link: string): string | null {
   const value = link.trim();
   if (!value) return `${TEC_PREFIX}/`;
@@ -32,17 +39,63 @@ function mirrorPath(link: string): string | null {
   }
 }
 
+const isTecLink = (url: string) => mirrorPath(url) !== null && url.trim() !== '';
+
+interface TecTaskRow {
+  task: PlanTask;
+  url: string;
+  label: string;
+  weekNumber: number;
+  topic: string;
+  done: number;
+}
+
+/** Blocos do plano do aluno com caderno do TEC, na ordem das metas. */
+function tecTasks(detail: PlanDetail): TecTaskRow[] {
+  const stats = computeTaskStats(detail.tasks, detail.sessions);
+  const weeks = new Map(detail.weeks.map((w) => [w.id, w.number]));
+  const blocks = new Map(detail.blocks.map((b) => [b.id, b]));
+  const rows: TecTaskRow[] = [];
+  for (const task of detail.tasks) {
+    const link = task.links.find((l) => isTecLink(l.url));
+    if (!link) continue;
+    const block = task.block_id ? blocks.get(task.block_id) : undefined;
+    rows.push({
+      task,
+      url: link.url,
+      label: link.title || 'Caderno TEC',
+      weekNumber: weeks.get(task.week_id) ?? 0,
+      topic: task.title && block ? `${task.title} · ${block.topic}` : (block?.topic ?? task.title ?? ''),
+      done: stats.get(task.id)?.done ?? 0,
+    });
+  }
+  return rows.sort((a, b) => a.weekNumber - b.weekNumber || a.task.position - b.task.position);
+}
+
+/** Abre o espelho em outra aba. noopener: a aba do TEC não alcança esta janela da Mentoria. */
+function openMirror(path: string) {
+  window.open(path, '_blank', 'noopener');
+}
+
 /**
- * TEC (teste), só do mentor: abre o caderno do TEC pelo espelho da Mentoria (worker/tec-proxy.ts),
- * em outra aba, e conta aqui os acertos e erros que a página espelhada avisa.
+ * Ambiente de teste do espelho do TEC, só do mentor (worker/tec-proxy.ts): o mentor faz o papel do
+ * aluno, abre o caderno TEC de um bloco do plano dele, e os acertos e erros contados no espelho
+ * viram uma sessão lançada pelo mentor nesse bloco.
  */
 export function TecTestPage() {
-  const [link, setLink] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const { activeStudent, activeStudentId } = useMentoria();
+  const { detail, loading, error: planError, reload } = useActivePlan(activeStudentId, true);
+  const rows = useMemo(() => (detail ? tecTasks(detail) : []), [detail]);
+
+  const [running, setRunning] = useState<TecTaskRow | null>(null);
   const [right, setRight] = useState(0);
   const [wrong, setWrong] = useState(0);
   const [page, setPage] = useState<string | null>(null);
   const [requests, setRequests] = useState<TecRequest[]>([]);
+  const [logOpen, setLogOpen] = useState(false);
+  const [prefill, setPrefill] = useState<{ correct: number; wrong: number; notes: string } | null>(null);
+  const [link, setLink] = useState('');
+  const [linkError, setLinkError] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof BroadcastChannel === 'undefined') return;
@@ -67,114 +120,201 @@ export function TecTestPage() {
     return () => channel.close();
   }, []);
 
-  const open = () => {
-    const path = mirrorPath(link);
-    if (!path) {
-      setError('Cole um link do tecconcursos.com.br.');
-      return;
-    }
-    setError(null);
-    // noopener: a aba do TEC não pode alcançar esta janela da Mentoria.
-    window.open(path, '_blank', 'noopener');
-  };
-
-  const reset = () => {
+  const resetCount = () => {
     setRight(0);
     setWrong(0);
     setRequests([]);
   };
 
+  const start = (row: TecTaskRow) => {
+    const path = mirrorPath(row.url);
+    if (!path) return;
+    resetCount();
+    setRunning(row);
+    openMirror(path);
+  };
+
+  const openLink = () => {
+    const path = mirrorPath(link);
+    if (!path) {
+      setLinkError('Cole um link do tecconcursos.com.br.');
+      return;
+    }
+    setLinkError(null);
+    openMirror(path);
+  };
+
+  const register = () => {
+    setPrefill({ correct: right, wrong, notes: 'Caderno TEC (espelho de teste)' });
+    setLogOpen(true);
+  };
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-24">
       <div className="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-200">
         <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
-          Teste só do mentor. O TEC abre em outra aba pelo endereço da Mentoria e os acertos e erros aparecem aqui.
-          O login do TEC passa pelo servidor da Mentoria; use a sua conta de teste.
+          Ambiente de teste, só do mentor. Você faz o papel do aluno: abre o caderno TEC de um bloco, resolve na outra aba
+          e volta aqui para registrar a sessão no plano dele (fica como “lançada pelo mentor”). O login do TEC passa pelo
+          servidor da Mentoria; use a sua conta de teste. Na primeira vez, entre no TEC pela aba que abrir.
         </span>
       </div>
 
       <div className="rounded-lg border border-border bg-card p-4 space-y-3">
-        <label className="text-sm font-medium" htmlFor="tec-link">Link do caderno no TEC</label>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Input
-            id="tec-link"
-            value={link}
-            onChange={(e) => setLink(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') open();
-            }}
-            placeholder="https://www.tecconcursos.com.br/questoes/cadernos/..."
-          />
-          <Button type="button" onClick={open} className="shrink-0">
-            <ExternalLink className="h-4 w-4" /> Abrir no espelho
-          </Button>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-sm font-semibold">
+            Blocos com caderno TEC {activeStudent ? `· ${activeStudent.full_name}` : ''}
+          </h3>
+          <span className="text-xs text-muted-foreground">Troque o aluno no seletor do topo.</span>
         </div>
-        {error ? <p className="text-xs text-rose-600">{error}</p> : null}
-        <p className="text-xs text-muted-foreground">Sem link, abre a página inicial do TEC para você entrar na conta.</p>
-      </div>
-
-      <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-lg border border-border bg-card p-3 text-center">
-          <div className="text-2xl font-semibold text-emerald-600">{right}</div>
-          <div className="text-xs text-muted-foreground">Acertos</div>
-        </div>
-        <div className="rounded-lg border border-border bg-card p-3 text-center">
-          <div className="text-2xl font-semibold text-rose-600">{wrong}</div>
-          <div className="text-xs text-muted-foreground">Erros</div>
-        </div>
-        <div className="rounded-lg border border-border bg-card p-3 text-center">
-          <div className="text-2xl font-semibold">{right + wrong}</div>
-          <div className="text-xs text-muted-foreground">Questões</div>
-        </div>
-      </div>
-
-      <div className="rounded-lg border border-border bg-card p-4 space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h3 className="text-sm font-semibold">O que o espelho viu</h3>
-            <p className="text-xs text-muted-foreground">
-              {page ? `Última página: ${page}` : 'Nenhuma página aberta ainda.'}
-            </p>
-          </div>
-          <Button type="button" variant="outline" size="sm" onClick={reset}>
-            <RotateCcw className="h-4 w-4" /> Zerar
-          </Button>
-        </div>
-        {requests.length === 0 ? (
-          <p className="text-xs text-muted-foreground">
-            As respostas enviadas ao TEC aparecem aqui. Se elas surgirem sem "certa/errada", me mande esta lista para eu ajustar a contagem.
-          </p>
-        ) : (
-          <ul className="space-y-1.5">
-            {requests.map((r, i) => (
-              <li key={`${r.at}-${i}`} className="rounded border border-border px-2 py-1.5 text-xs">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-muted-foreground">{r.at}</span>
-                  <span className="font-mono">{r.method} {r.status}</span>
-                  <span
-                    className={cn(
-                      'rounded px-1.5 font-medium',
-                      r.correct === true && 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
-                      r.correct === false && 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
-                      r.correct === null && 'bg-muted text-muted-foreground',
-                    )}
-                  >
-                    {r.correct === true ? 'certa' : r.correct === false ? 'errada' : 'sem resultado'}
-                  </span>
+        {loading ? <p className="text-xs text-muted-foreground">Carregando o plano…</p> : null}
+        {planError ? <p className="text-xs text-rose-600">{planError}</p> : null}
+        {!loading && !planError && !detail ? (
+          <p className="text-xs text-muted-foreground">Este aluno não tem plano.</p>
+        ) : null}
+        {!loading && detail && rows.length === 0 ? (
+          <p className="text-xs text-muted-foreground">Nenhum bloco do plano deste aluno tem link do TEC.</p>
+        ) : null}
+        {rows.length > 0 ? (
+          <ul className="divide-y divide-border">
+            {rows.map((row) => (
+              <li
+                key={row.task.id}
+                className={cn('flex items-center gap-2 py-2', running?.task.id === row.task.id && 'bg-accent/60 -mx-2 px-2 rounded')}
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5 text-sm">
+                    <Badge variant="warning">Meta {row.weekNumber}</Badge>
+                    <span className="font-medium">{row.task.discipline_name ?? 'Tarefa'}</span>
+                    {!row.task.released ? <Badge variant="muted">oculto para o aluno</Badge> : null}
+                  </div>
+                  <p className="truncate text-xs text-muted-foreground" title={row.topic}>
+                    {row.topic} · {row.done}/{row.task.question_target} questões
+                  </p>
                 </div>
-                <div className="mt-0.5 break-all font-mono text-[11px]">{r.url}</div>
-                {r.sample ? (
-                  <details className="mt-0.5">
-                    <summary className="cursor-pointer text-muted-foreground">Resposta do TEC</summary>
-                    <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all text-[11px]">{r.sample}</pre>
-                  </details>
-                ) : null}
+                <Button size="sm" variant={running?.task.id === row.task.id ? 'default' : 'outline'} onClick={() => start(row)}>
+                  <ExternalLink className="h-3.5 w-3.5" /> Abrir no TEC
+                </Button>
               </li>
             ))}
           </ul>
-        )}
+        ) : null}
       </div>
+
+      <details className="rounded-lg border border-border bg-card p-4">
+        <summary className="cursor-pointer text-sm font-semibold">Abrir outro link do TEC</summary>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <Input
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') openLink();
+            }}
+            placeholder="https://www.tecconcursos.com.br/... (vazio = página inicial, para entrar)"
+            aria-label="Link do TEC"
+          />
+          <Button type="button" variant="outline" onClick={openLink} className="shrink-0">
+            <ExternalLink className="h-4 w-4" /> Abrir
+          </Button>
+        </div>
+        {linkError ? <p className="mt-1 text-xs text-rose-600">{linkError}</p> : null}
+      </details>
+
+      <details className="rounded-lg border border-border bg-card p-4">
+        <summary className="cursor-pointer text-sm font-semibold">
+          O que o espelho viu ({requests.length})
+        </summary>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {page ? `Última página: ${page}. ` : ''}
+          Respostas enviadas ao TEC. Se aparecerem como “sem resultado”, me mande esta lista para eu ajustar a contagem.
+        </p>
+        <ul className="mt-2 space-y-1.5">
+          {requests.map((r, i) => (
+            <li key={`${r.at}-${i}`} className="rounded border border-border px-2 py-1.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-muted-foreground">{r.at}</span>
+                <span className="font-mono">
+                  {r.method} {r.status}
+                </span>
+                <span
+                  className={cn(
+                    'rounded px-1.5 font-medium',
+                    r.correct === true && 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
+                    r.correct === false && 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300',
+                    r.correct === null && 'bg-muted text-muted-foreground',
+                  )}
+                >
+                  {r.correct === true ? 'certa' : r.correct === false ? 'errada' : 'sem resultado'}
+                </span>
+              </div>
+              <div className="mt-0.5 break-all font-mono text-[11px]">{r.url}</div>
+              {r.sample ? (
+                <details className="mt-0.5">
+                  <summary className="cursor-pointer text-muted-foreground">Resposta do TEC</summary>
+                  <pre className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all text-[11px]">{r.sample}</pre>
+                </details>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </details>
+
+      {/* Contador do caderno aberto, sempre à vista. */}
+      {running ? (
+        <div className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 rounded-lg border border-primary/40 bg-card p-3 shadow-lg md:inset-x-auto md:right-6 md:bottom-6 md:w-96">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-xs text-muted-foreground">Resolvendo no TEC · Meta {running.weekNumber}</p>
+              <p className="truncate text-sm font-medium" title={running.topic}>
+                {running.task.discipline_name} · {running.topic}
+              </p>
+            </div>
+            <Button size="xs" variant="ghost" onClick={() => setRunning(null)} aria-label="Fechar contador">
+              <X className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+          <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+            <div>
+              <div className="text-xl font-semibold text-emerald-600 tabular-nums">{right}</div>
+              <div className="text-[11px] text-muted-foreground">Acertos</div>
+            </div>
+            <div>
+              <div className="text-xl font-semibold text-rose-600 tabular-nums">{wrong}</div>
+              <div className="text-[11px] text-muted-foreground">Erros</div>
+            </div>
+            <div>
+              <div className="text-xl font-semibold tabular-nums">{right + wrong}</div>
+              <div className="text-[11px] text-muted-foreground">Questões</div>
+            </div>
+          </div>
+          <div className="mt-2 flex items-center gap-1.5">
+            <Button size="sm" className="flex-1" onClick={register}>
+              <Plus className="h-3.5 w-3.5" /> Registrar sessão pelo aluno
+            </Button>
+            <Button size="sm" variant="outline" onClick={resetCount} aria-label="Zerar contagem">
+              <RotateCcw className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      {detail ? (
+        <SessionDialog
+          open={logOpen}
+          onOpenChange={setLogOpen}
+          task={running?.task ?? null}
+          topic={running?.topic ?? ''}
+          today={detail.today}
+          prefill={prefill}
+          onSave={async (input) => {
+            if (!running) return;
+            await plansApi.createSession({ task_id: running.task.id, ...input });
+            resetCount();
+            setRunning(null);
+            await reload();
+          }}
+        />
+      ) : null}
     </div>
   );
 }

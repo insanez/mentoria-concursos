@@ -49,6 +49,7 @@ export function SessionDialog({
   today,
   bankDone = 0,
   session = null,
+  prefill = null,
   onSave,
 }: {
   open: boolean;
@@ -60,6 +61,8 @@ export function SessionDialog({
   session?: PlanSession | null;
   /** Questões deste bloco resolvidas no banco do app (já contam aqui). */
   bankDone?: number;
+  /** Sessão nova já preenchida (ex.: acertos e erros contados no espelho do TEC). */
+  prefill?: { correct: number; wrong: number; notes?: string } | null;
   onSave: (input: {
     correct: number;
     wrong: number;
@@ -81,15 +84,15 @@ export function SessionDialog({
   useEffect(() => {
     if (!open) return;
     const str = (n: number | null | undefined) => (n ? String(n) : '');
-    setCorrect(session ? String(session.correct) : '');
-    setWrong(session ? String(session.wrong) : '');
+    setCorrect(session ? String(session.correct) : prefill ? String(prefill.correct) : '');
+    setWrong(session ? String(session.wrong) : prefill ? String(prefill.wrong) : '');
     setBlank(str(session?.blank));
     setHours(session?.duration_minutes ? String(Math.floor(session.duration_minutes / 60)) : '');
     setMinutes(session?.duration_minutes ? String(session.duration_minutes % 60) : '');
-    setNotes(session?.notes ?? '');
+    setNotes(session?.notes ?? prefill?.notes ?? '');
     setSessionDate(session?.session_date ?? today);
     setError(null);
-  }, [open, today, session, setError]);
+  }, [open, today, session, prefill, setError]);
 
   const values = [correct, wrong, blank].map(toInt);
   const valid = values.every((n) => Number.isInteger(n) && n >= 0);

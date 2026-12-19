@@ -124,7 +124,7 @@ Use o GitHub sempre, por conta própria, sem esperar o Pedro pedir. Ele trabalha
 
 - Pedido do Pedro (com autorização do TEC), só como teste: `worker/tec-proxy.ts` serve `/tec/<caminho>` buscando `https://www.tecconcursos.com.br/<caminho>` (`run_worker_first` inclui `/tec/*`). Só mentor logado; aluno e visitante recebem 403. O cookie `mentoria_session` nunca vai ao TEC, os cookies do TEC ficam com `Path=/tec/` e sem `Domain`, e `Location` é reescrito.
 - HTML espelhado: `HTMLRewriter` troca links do TEC por `/tec/...`, injeta `TEC_AGENT_SCRIPT` (reescreve fetch/XHR e conta respostas com campo booleano tipo `acertou`/`correta`) e manda CSP com `connect-src`/`form-action` só em `/tec/` (o JS do TEC roda na nossa origem e não pode alcançar `/api/`). Por isso o espelho abre em outra aba com `noopener`, nunca em iframe da Mentoria.
-- Tela "TEC (teste)" do mentor (`src/components/mentor/tec-test-page.tsx`): abre o link no espelho e mostra acertos, erros e as chamadas POST que o espelho viu (BroadcastChannel `tec-proxy`, `src/lib/tec-url.ts`). Ainda não grava sessão; os nomes dos campos do TEC precisam ser confirmados num teste com login.
+- Página "TEC (teste)" do mentor (`src/components/mentor/tec-test-page.tsx`), ambiente de teste separado do plano: lista os blocos do plano do aluno ativo que têm link do TEC; "Abrir no TEC" abre o caderno no espelho e liga um contador fixo (acertos/erros via BroadcastChannel `tec-proxy`, `src/lib/tec-url.ts`). "Registrar sessão pelo aluno" abre o `SessionDialog` já preenchido (`prefill`) e grava como sessão lançada pelo mentor. Também mostra as chamadas POST que o espelho viu, para confirmar os campos de certa/errada do TEC num teste com login.
 
 ## Estrutura de Arquivos
 
