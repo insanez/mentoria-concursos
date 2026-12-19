@@ -1043,7 +1043,7 @@ describe('edital a partir dos planos', () => {
       const d = await ok<PlanDetail>(mentor, 'getPlan', a.id);
       const meta1 = d.weeks.find((w) => w.number === 1)!;
       for (const t of d.tasks.filter((x) => x.week_id === meta1.id && x.discipline_id === PPPE_LAW)) {
-        db.raw.prepare('UPDATE plan_tasks SET released = 1 WHERE id = ?').run(t.id);
+        db.raw.prepare('UPDATE plan_tasks SET links = ?, released = 1 WHERE id = ?').run(CADERNO, t.id);
         db.raw
           .prepare("INSERT INTO plan_sessions (id, task_id, student_id, session_date, correct, wrong, resolved, created_at) VALUES (?, ?, 'aluno-1', '2026-12-14', 10, 2, 12, 'x')")
           .run(`s-${t.id}`, t.id);
@@ -1187,23 +1187,30 @@ describe('blocos iguais dividem os cadernos', () => {
     let now = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
     expect(now.tasks.find((t) => t.id === others[0].id)!.links).toEqual(novo);
     expect(now.tasks.find((t) => t.id === others[1].id)!.links).toEqual(own);
-    // tirar também; sem caderno nenhum no bloco, todas ficam sem
-    await ok(mentor, 'updatePlanTask', others[1].id, { links: [] });
+    // tirar o caderno de um bloco vale só para ele, e não volta ao abrir o plano
     await ok(mentor, 'updatePlanTask', task.id, { links: [] });
     now = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
-    for (const t of [task, ...others]) expect(now.tasks.find((x) => x.id === t.id)!.links).toEqual([]);
+    expect(now.tasks.find((t) => t.id === task.id)!.links).toEqual([]);
+    expect(now.tasks.find((t) => t.id === others[0].id)!.links).toEqual(novo);
   });
 
-  it('bloco sem caderno, já existente ou criado depois, recebe o caderno do mesmo bloco', async () => {
+  it('migração 0030: bloco sem caderno do plano ativo recebe o do mesmo bloco; histórico fica', async () => {
+    const sql = readFileSync(new URL('../migrations/0030_cadernos_blocos_iguais.sql', import.meta.url), 'utf8');
     const d = await assign('pmal-soldado-2027');
-    await ok(mentor, 'setPlanOpenBlocks', d.assignment.id, 0);
     const task = d.tasks.find((t) => t.kind === 'base' && t.week_id === d.weeks[0].id)!;
     semCaderno(task.id);
     db.raw.prepare('UPDATE plan_tasks SET links = ? WHERE id = ?').run(JSON.stringify(TEC), task.id);
-    const seen = await ok<PlanDetail>(student, 'getPlan', d.assignment.id);
+    const old = await assign('pcpe-agente-2027', 'aluno-2');
+    db.raw.prepare("UPDATE plan_assignments SET status = 'archived' WHERE id = ?").run(old.assignment.id);
+    const oldTask = old.tasks.find((t) => t.kind === 'base')!;
+    semCaderno(oldTask.id);
+    db.raw.prepare('UPDATE plan_tasks SET links = ? WHERE id = ?').run(JSON.stringify(TEC), oldTask.id);
+
+    db.raw.exec(sql);
     const all = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
     for (const t of sameBlock(all, task.id)) expect(t.links).toEqual(TEC);
-    expect(seen.tasks.find((t) => t.id === task.id)!.links).toEqual(TEC);
+    const hist = await ok<PlanDetail>(mentor, 'getPlan', old.assignment.id);
+    for (const t of sameBlock(hist, oldTask.id)) expect(t.links).toEqual([]);
   });
 });
 
