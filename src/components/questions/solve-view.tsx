@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, Flag, Shuffle, Undo2, X, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Flag, RotateCcw, Shuffle, Undo2, X, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/input';
@@ -37,6 +37,7 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
+  const [resetting, setResetting] = useState(false);
   /** Questão para abrir quando a lista do novo filtro chegar (desfazer fora do filtro atual). */
   const goTo = useRef<number | null>(null);
 
@@ -131,6 +132,23 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
       loadOptions();
     });
 
+  /** Zera as respondidas do filtro atual: voltam para "Não resolvidas", sem mexer no total feito. */
+  const resetAnswers = () =>
+    act(async () => {
+      const { questions: n } = await questionsApi.resetAnswers({ law_id, block_id, discipline_id });
+      setResetting(false);
+      setResults({});
+      setChoice(null);
+      setNotice(
+        n === 0
+          ? 'Não havia questão respondida aqui.'
+          : `${n === 1 ? '1 questão voltou' : `${n} questões voltaram`} para "Não resolvidas". Seu total de questões feitas continua o mesmo.`,
+      );
+      loadOptions();
+      if (scope === 'unanswered') onFilterChange({ ...filter });
+      else onFilterChange({ ...filter, scope: 'unanswered' });
+    });
+
   const random = () => {
     if (!questions || questions.length < 2) return;
     const jump = 1 + Math.floor(Math.random() * (questions.length - 1));
@@ -192,6 +210,11 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
               {options ? <> <span className="tabular-nums opacity-80">{f.counts[s.id]}</span></> : null}
             </button>
           ))}
+          {options && f.counts.all - f.counts.unanswered > 0 ? (
+            <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => setResetting(true)}>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Zerar respondidas
+            </Button>
+          ) : null}
           {block_id ? (
             <button
               type="button"
@@ -351,6 +374,31 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
           onSent={() => setNotice('Erro reportado. Obrigado por avisar!')}
         />
       ) : null}
+      <Dialog open={resetting} onOpenChange={setResetting}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Zerar respondidas</DialogTitle>
+            <DialogDescription>
+              As {f.counts.all - f.counts.unanswered} questões já respondidas de{' '}
+              <strong>
+                {f.blockName ??
+                  f.laws.find((o) => o.id === law_id)?.name ??
+                  f.disciplines.find((o) => o.id === discipline_id)?.name ??
+                  'todas as matérias'}
+              </strong>{' '}
+              voltam para "Não resolvidas", para você refazer. Seu total de questões feitas, o rank e as metas não mudam.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setResetting(false)}>
+              Cancelar
+            </Button>
+            <Button disabled={busy} onClick={() => void resetAnswers()}>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Zerar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
