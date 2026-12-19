@@ -1743,41 +1743,36 @@
             {
               "id": "pppe-policial-penal-2027:legislacao-estadual:b01",
               "order": 1,
-              "topic": "Código Penitenciário de Pernambuco — Lei 15.755/2016, primeira metade."
-            },
-            {
-              "id": "pppe-policial-penal-2027:legislacao-estadual:b02",
-              "order": 2,
-              "topic": "Código Penitenciário — segunda metade."
+              "topic": "Código Penitenciário de Pernambuco — Lei 15.755/2016."
             },
             {
               "id": "pppe-policial-penal-2027:legislacao-estadual:b03",
-              "order": 3,
+              "order": 2,
               "topic": "LC 106/2007 — regime disciplinar."
             },
             {
               "id": "pppe-policial-penal-2027:legislacao-estadual:b04",
-              "order": 4,
+              "order": 3,
               "topic": "Constituição estadual — primeira metade."
             },
             {
               "id": "pppe-policial-penal-2027:legislacao-estadual:b05",
-              "order": 5,
+              "order": 4,
               "topic": "Constituição estadual — segunda metade."
             },
             {
               "id": "pppe-policial-penal-2027:legislacao-estadual:b06",
-              "order": 6,
+              "order": 5,
               "topic": "LC 422/2019, LC 150/2009, LC 487/2022 e EC 53/2020."
             },
             {
               "id": "pppe-policial-penal-2027:legislacao-estadual:b07",
-              "order": 7,
+              "order": 6,
               "topic": "Lei 6.123/1968 — primeira metade."
             },
             {
               "id": "pppe-policial-penal-2027:legislacao-estadual:b08",
-              "order": 8,
+              "order": 7,
               "topic": "Lei 6.123/1968 — segunda metade."
             }
           ]
@@ -2263,7 +2258,7 @@
             {
               "id": "pppe-policial-penal-2027:m02:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b02",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b03",
               "cycle": 1,
               "questionTarget": 130,
               "questionLinks": []
@@ -2380,7 +2375,7 @@
             {
               "id": "pppe-policial-penal-2027:m03:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b03",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b04",
               "cycle": 1,
               "questionTarget": 130,
               "questionLinks": []
@@ -2497,7 +2492,7 @@
             {
               "id": "pppe-policial-penal-2027:m04:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b04",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b05",
               "cycle": 1,
               "questionTarget": 130,
               "questionLinks": []
@@ -2614,7 +2609,7 @@
             {
               "id": "pppe-policial-penal-2027:m05:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b05",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b06",
               "cycle": 1,
               "questionTarget": 130,
               "questionLinks": []
@@ -2739,7 +2734,7 @@
             {
               "id": "pppe-policial-penal-2027:m06:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b06",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b07",
               "cycle": 1,
               "questionTarget": 130,
               "questionLinks": []
@@ -2856,7 +2851,7 @@
             {
               "id": "pppe-policial-penal-2027:m07:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b07",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b08",
               "cycle": 1,
               "questionTarget": 130,
               "questionLinks": []
@@ -2957,8 +2952,8 @@
             {
               "id": "pppe-policial-penal-2027:m08:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b08",
-              "cycle": 1,
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b01",
+              "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []
             },
@@ -3066,7 +3061,7 @@
             {
               "id": "pppe-policial-penal-2027:m09:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b01",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b03",
               "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []
@@ -3183,7 +3178,7 @@
             {
               "id": "pppe-policial-penal-2027:m10:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b02",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b04",
               "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []
@@ -3300,7 +3295,7 @@
             {
               "id": "pppe-policial-penal-2027:m11:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b03",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b05",
               "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []
@@ -3417,7 +3412,7 @@
             {
               "id": "pppe-policial-penal-2027:m12:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b04",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b06",
               "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []
@@ -3542,7 +3537,7 @@
             {
               "id": "pppe-policial-penal-2027:m13:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b05",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b07",
               "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []
@@ -3659,7 +3654,7 @@
             {
               "id": "pppe-policial-penal-2027:m14:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b06",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b08",
               "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []

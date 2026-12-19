@@ -248,11 +248,11 @@ describe('sequência de blocos', () => {
     expect(d.disciplines.find((x) => x.discipline_name === arq)).toMatchObject({ weekly_target: 90, per_block: 90 });
   });
 
-  it('PPPE: Ética volta ao bloco 1 na meta 4; Legislação Estadual na meta 9', async () => {
+  it('PPPE: Ética volta ao bloco 1 na meta 4; Legislação Estadual na meta 8', async () => {
     const d = await assign('pppe-policial-penal-2027');
     expect(d.weeks).toHaveLength(14);
     expect(blockAt(d, 'Ética no Serviço Público', 4)).toEqual({ position: 1, cycle: 2 });
-    expect(blockAt(d, 'Legislação Estadual', 9)).toEqual({ position: 1, cycle: 2 });
+    expect(blockAt(d, 'Legislação Estadual', 8)).toEqual({ position: 1, cycle: 2 });
     const last = d.weeks.find((w) => w.number === 14)!;
     expect(d.tasks.filter((t) => t.week_id === last.id && t.kind === 'base')).toHaveLength(11);
   });
@@ -1101,6 +1101,91 @@ describe('edital a partir dos planos', () => {
       for (const w of d.weeks.filter((x) => x.number >= 2)) {
         for (const [topic] of lawsOf(d, w.number)) expect(OLD_PPPE_LAWS.slice(0, 6)).not.toContain(topic);
       }
+    });
+  });
+
+  describe('migração 0032 (Código Penitenciário do PPPE em bloco único)', () => {
+    const sql = readFileSync(new URL('../migrations/0032_pppe_codigo_penitenciario_unico.sql', import.meta.url), 'utf8');
+    const STATE = 'pppe-policial-penal-2027:legislacao-estadual';
+    const UNICO = 'Código Penitenciário de Pernambuco — Lei 15.755/2016.';
+    function plansUntil0032(): PlanFile {
+      const file = structuredClone(BUNDLED_PLANS);
+      const p = file.plans.find((x) => x.id === 'pppe-policial-penal-2027')!;
+      const d = p.disciplines.find((x) => x.id === STATE)!;
+      const [first, ...rest] = d.blocks;
+      d.blocks = [
+        { ...first, topic: 'Código Penitenciário de Pernambuco — Lei 15.755/2016, primeira metade.' },
+        { id: `${STATE}:b02`, order: 2, topic: 'Código Penitenciário — segunda metade.' },
+        ...rest.map((b) => ({ ...b, order: b.order + 1 })),
+      ];
+      for (const w of p.weeks) {
+        const t = w.tasks.find((x) => x.disciplineId === STATE)!;
+        t.blockId = d.blocks[(w.number - 1) % 8].id;
+        t.cycle = Math.floor((w.number - 1) / 8) + 1;
+      }
+      return file;
+    }
+    /** Como o plano do aluno: 2 blocos de 20 por meta. */
+    async function assignHalves() {
+      await importPlanTemplates(db, plansUntil0032());
+      const a = await ok<{ id: string }>(mentor, 'assignPlan', 'aluno-1', 'pppe-policial-penal-2027');
+      await ok(mentor, 'regeneratePlan', a.id, { from_week: 1, per_block: { [STATE]: 20 }, weekly_target: { [STATE]: 40 } });
+      return a.id;
+    }
+    const tasksOf = (d: PlanDetail, week: number) =>
+      d.tasks
+        .filter((t) => t.discipline_id === STATE && t.week_id === d.weeks.find((w) => w.number === week)!.id)
+        .sort((a, b) => a.position - b.position)
+        .map((t) => [d.blocks.find((b) => b.id === t.block_id)!.topic, t.question_target, t.cycle]);
+
+    it('modelo, edital e banco ficam com um bloco; reimportar depois não muda nada', async () => {
+      await importPlanTemplates(db, plansUntil0032());
+      db.raw
+        .prepare("INSERT INTO question_laws (id, template_id, discipline_id, block_id, name, created_at, updated_at) VALUES ('lei-x', 'pppe-policial-penal-2027', ?, ?, 'Lei', 'x', 'x')")
+        .run(STATE, `${STATE}:b01`);
+      db.raw.prepare("INSERT INTO question_law_blocks (law_id, block_id) VALUES ('lei-x', ?)").run(`${STATE}:b02`);
+      db.raw.exec(sql);
+      db.raw.exec(sql);
+      expect(await importPlanTemplates(db)).toMatchObject({ inserted: 0, updated: 0 });
+      const titles = db.raw.prepare('SELECT title FROM topics WHERE subject_id = ? ORDER BY sort_order').all(`edital:${STATE}`).map((r) => r.title);
+      const blocks = BUNDLED_PLANS.plans.find((p) => p.id === 'pppe-policial-penal-2027')!.disciplines.find((d) => d.id === STATE)!.blocks;
+      expect(blocks).toHaveLength(7);
+      expect(titles).toEqual(blocks.map((b) => b.topic.replace(/\.$/, '')));
+      expect(db.raw.prepare('SELECT COUNT(*) AS n FROM question_law_blocks').get()).toEqual({ n: 0 });
+      expect(db.raw.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name LIKE '_m0032%'").get()).toEqual({ n: 0 });
+    });
+
+    it('no plano ativo, junta as duas metades da meta somando as questões; o resto não muda', async () => {
+      const id = await assignHalves();
+      const before = await ok<PlanDetail>(mentor, 'getPlan', id);
+      expect(tasksOf(before, 1)).toHaveLength(2);
+      db.raw.exec(sql);
+      db.raw.exec(sql);
+      const d = await ok<PlanDetail>(mentor, 'getPlan', id);
+      for (const w of d.weeks) {
+        if ((w.number - 1) % 4 === 0) expect(tasksOf(d, w.number)).toEqual([[UNICO, 40, (w.number - 1) / 4 + 1]]);
+        else expect(tasksOf(d, w.number)).toEqual(tasksOf(before, w.number));
+      }
+      const others = (p: PlanDetail) => p.tasks.filter((t) => t.discipline_id !== STATE);
+      expect(others(d)).toEqual(others(before));
+      expect(d.blocks.filter((b) => b.discipline_id === STATE).map((b) => b.position).sort()).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    });
+
+    it('segunda metade com sessão ou caderno não é apagada: passa para o bloco único', async () => {
+      const id = await assignHalves();
+      const before = await ok<PlanDetail>(mentor, 'getPlan', id);
+      const second = before.blocks.find((b) => b.template_block_id === `${STATE}:b02`)!;
+      const inWeek = (n: number) => before.tasks.find((t) => t.block_id === second.id && t.week_id === before.weeks.find((w) => w.number === n)!.id)!;
+      db.raw
+        .prepare("INSERT INTO plan_sessions (id, task_id, student_id, session_date, correct, wrong, resolved, created_at) VALUES ('s-1', ?, 'aluno-1', '2026-12-14', 10, 2, 12, 'x')")
+        .run(inWeek(1).id);
+      db.raw.prepare('UPDATE plan_tasks SET links = ? WHERE id = ?').run(CADERNO, inWeek(5).id);
+      db.raw.exec(sql);
+      const d = await ok<PlanDetail>(mentor, 'getPlan', id);
+      expect(tasksOf(d, 1)).toEqual([[UNICO, 20, 1], [UNICO, 20, 1]]);
+      expect(tasksOf(d, 5)).toEqual([[UNICO, 20, 2], [UNICO, 20, 2]]);
+      expect(tasksOf(d, 9)).toEqual([[UNICO, 40, 3]]);
+      expect(d.sessions.map((s) => s.task_id)).toEqual([inWeek(1).id]);
     });
   });
 
