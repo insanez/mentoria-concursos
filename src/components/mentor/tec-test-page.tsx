@@ -73,9 +73,17 @@ function tecTasks(detail: PlanDetail): TecTaskRow[] {
 }
 
 /** Abre o espelho em outra aba. noopener: a aba do TEC não alcança esta janela da Mentoria. */
-function openMirror(path: string) {
+function openInNewTab(path: string) {
   window.open(path, '_blank', 'noopener');
 }
+
+/**
+ * O quadro do TEC roda na mesma origem da Mentoria (pedido do Pedro: abrir dentro do site).
+ * sandbox sem allow-top-navigation impede o TEC de tirar a página da Mentoria da tela; com
+ * allow-same-origin o login do TEC funciona. Isso não isola o JS do TEC da Mentoria (é teste).
+ */
+const FRAME_SANDBOX =
+  'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads';
 
 /**
  * Ambiente de teste do espelho do TEC, só do mentor (worker/tec-proxy.ts): o mentor faz o papel do
@@ -94,6 +102,7 @@ export function TecTestPage() {
   const [requests, setRequests] = useState<TecRequest[]>([]);
   const [logOpen, setLogOpen] = useState(false);
   const [prefill, setPrefill] = useState<{ correct: number; wrong: number; notes: string } | null>(null);
+  const [frameSrc, setFrameSrc] = useState<string | null>(null);
   const [link, setLink] = useState('');
   const [linkError, setLinkError] = useState<string | null>(null);
 
@@ -131,7 +140,8 @@ export function TecTestPage() {
     if (!path) return;
     resetCount();
     setRunning(row);
-    openMirror(path);
+    setFrameSrc(path);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openLink = () => {
@@ -141,7 +151,10 @@ export function TecTestPage() {
       return;
     }
     setLinkError(null);
-    openMirror(path);
+    setRunning(null);
+    resetCount();
+    setFrameSrc(path);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const register = () => {
@@ -150,15 +163,76 @@ export function TecTestPage() {
   };
 
   return (
-    <div className="space-y-4 pb-24">
+    <div className="space-y-4">
       <div className="flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-200">
         <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
-          Ambiente de teste, só do mentor. Você faz o papel do aluno: abre o caderno TEC de um bloco, resolve na outra aba
-          e volta aqui para registrar a sessão no plano dele (fica como “lançada pelo mentor”). O login do TEC passa pelo
-          servidor da Mentoria; use a sua conta de teste. Na primeira vez, entre no TEC pela aba que abrir.
+          Ambiente de teste, só do mentor. Você faz o papel do aluno: abre o caderno TEC de um bloco, resolve no quadro
+          abaixo e registra a sessão no plano dele (fica como “lançada pelo mentor”). O login do TEC passa pelo servidor
+          da Mentoria; use a sua conta de teste. Na primeira vez, entre no TEC dentro do quadro.
         </span>
       </div>
+
+      {frameSrc ? (
+        <div className="rounded-lg border border-primary/40 bg-card">
+          <div className="flex flex-wrap items-center gap-3 border-b border-border p-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-muted-foreground">
+                {running ? `Resolvendo no TEC · Meta ${running.weekNumber}` : 'TEC pelo espelho'}
+              </p>
+              <p className="truncate text-sm font-medium" title={running?.topic}>
+                {running ? `${running.task.discipline_name ?? 'Tarefa'} · ${running.topic}` : frameSrc}
+              </p>
+            </div>
+            <div className="flex items-center gap-3 text-center">
+              <div>
+                <div className="text-lg font-semibold leading-tight text-emerald-600 tabular-nums">{right}</div>
+                <div className="text-[11px] text-muted-foreground">Acertos</div>
+              </div>
+              <div>
+                <div className="text-lg font-semibold leading-tight text-rose-600 tabular-nums">{wrong}</div>
+                <div className="text-[11px] text-muted-foreground">Erros</div>
+              </div>
+              <div>
+                <div className="text-lg font-semibold leading-tight tabular-nums">{right + wrong}</div>
+                <div className="text-[11px] text-muted-foreground">Questões</div>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {running ? (
+                <Button size="sm" onClick={register}>
+                  <Plus className="h-3.5 w-3.5" /> Registrar sessão pelo aluno
+                </Button>
+              ) : null}
+              <Button size="sm" variant="outline" onClick={resetCount} aria-label="Zerar contagem" title="Zerar contagem">
+                <RotateCcw className="h-3.5 w-3.5" />
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => openInNewTab(frameSrc)} aria-label="Abrir em outra aba" title="Abrir em outra aba">
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setFrameSrc(null);
+                  setRunning(null);
+                }}
+                aria-label="Fechar o TEC"
+                title="Fechar o TEC"
+              >
+                <X className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          </div>
+          <iframe
+            key={frameSrc}
+            src={frameSrc}
+            title="TEC Concursos (espelho de teste)"
+            sandbox={FRAME_SANDBOX}
+            className="block h-[75vh] w-full rounded-b-lg bg-white"
+          />
+        </div>
+      ) : null}
 
       <div className="rounded-lg border border-border bg-card p-4 space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -258,45 +332,6 @@ export function TecTestPage() {
           ))}
         </ul>
       </details>
-
-      {/* Contador do caderno aberto, sempre à vista. */}
-      {running ? (
-        <div className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 rounded-lg border border-primary/40 bg-card p-3 shadow-lg md:inset-x-auto md:right-6 md:bottom-6 md:w-96">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">Resolvendo no TEC · Meta {running.weekNumber}</p>
-              <p className="truncate text-sm font-medium" title={running.topic}>
-                {running.task.discipline_name} · {running.topic}
-              </p>
-            </div>
-            <Button size="xs" variant="ghost" onClick={() => setRunning(null)} aria-label="Fechar contador">
-              <X className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-          <div className="mt-2 grid grid-cols-3 gap-2 text-center">
-            <div>
-              <div className="text-xl font-semibold text-emerald-600 tabular-nums">{right}</div>
-              <div className="text-[11px] text-muted-foreground">Acertos</div>
-            </div>
-            <div>
-              <div className="text-xl font-semibold text-rose-600 tabular-nums">{wrong}</div>
-              <div className="text-[11px] text-muted-foreground">Erros</div>
-            </div>
-            <div>
-              <div className="text-xl font-semibold tabular-nums">{right + wrong}</div>
-              <div className="text-[11px] text-muted-foreground">Questões</div>
-            </div>
-          </div>
-          <div className="mt-2 flex items-center gap-1.5">
-            <Button size="sm" className="flex-1" onClick={register}>
-              <Plus className="h-3.5 w-3.5" /> Registrar sessão pelo aluno
-            </Button>
-            <Button size="sm" variant="outline" onClick={resetCount} aria-label="Zerar contagem">
-              <RotateCcw className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-        </div>
-      ) : null}
 
       {detail ? (
         <SessionDialog

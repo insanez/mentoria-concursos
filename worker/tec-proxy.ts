@@ -3,8 +3,9 @@
 // /tec/<caminho> busca https://www.tecconcursos.com.br/<caminho> e devolve como se fosse da
 // Mentoria. Como a página passa a ter a nossa origem, o script injetado (TEC_AGENT_SCRIPT)
 // consegue ver as respostas que o TEC devolve e avisar a tela "TEC (teste)" (BroadcastChannel).
-// O espelho abre em outra aba, nunca em iframe da Mentoria: num iframe da mesma origem o JS do
-// TEC alcançaria a janela da Mentoria (window.parent) e a API com o login do mentor.
+// A página "TEC (teste)" mostra o espelho num quadro (iframe) da própria Mentoria, a pedido do
+// Pedro. Por ser a mesma origem, o JS do TEC consegue alcançar a janela da Mentoria e a API com o
+// login do mentor; aceitável só como teste. Para alunos, servir o espelho num subdomínio separado.
 //
 // Cuidados:
 // - Só mentor logado entra (cookie da Mentoria); o cookie da Mentoria nunca vai para o TEC.
@@ -41,7 +42,7 @@ export function tecCookieHeader(header: string | null): string | null {
  * Script injetado no topo de cada página espelhada:
  * - reescreve para /tec/ as chamadas fetch/XHR com caminho absoluto do TEC;
  * - observa as respostas JSON de envio de resposta e conta acertos/erros;
- * - avisa a tela do mentor, aberta em outra aba, pelo BroadcastChannel 'tec-proxy'.
+ * - avisa a página "TEC (teste)" pelo BroadcastChannel 'tec-proxy'.
  * Os nomes dos campos do TEC ainda não são conhecidos: por isso também manda um registro
  * curto de cada chamada POST, para ajustar a contagem depois do primeiro teste com login.
  */
