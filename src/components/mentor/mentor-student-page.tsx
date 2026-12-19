@@ -9,6 +9,8 @@ import { flashcardsApi } from '@/lib/flashcards-api';
 import { useMentoria } from '@/lib/mentoria-context';
 import { accuracy, computeTaskStats, currentWeek, isTaskComplete, summarizeWeek } from '@/lib/plan-calc';
 import { useActivePlan } from '@/lib/use-active-plan';
+import { NavLink } from '@/components/shared/nav-link';
+import { studentSectionPath } from '@/lib/nav-url';
 import { cn } from '@/lib/utils';
 
 // Flashcards e desempenho só baixam quando a aba é aberta.
@@ -149,12 +151,12 @@ export function MentorStudentPage({
 
       <div role="tablist" aria-label="Acompanhamento do aluno" className="flex gap-1 overflow-x-auto border-b border-border">
         {SECTIONS.map((s) => (
-          <button
+          <NavLink
             key={s.id}
-            type="button"
+            href={studentSectionPath(s.id)}
             role="tab"
             aria-selected={section === s.id}
-            onClick={() => onSectionChange(s.id)}
+            onNavigate={() => onSectionChange(s.id)}
             className={cn(
               '-mb-px shrink-0 cursor-pointer border-b-2 px-3.5 py-2 text-sm',
               section === s.id
@@ -163,7 +165,7 @@ export function MentorStudentPage({
             )}
           >
             {s.label}
-          </button>
+          </NavLink>
         ))}
       </div>
 

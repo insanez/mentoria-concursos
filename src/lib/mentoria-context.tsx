@@ -145,6 +145,25 @@ const EMPTY_DATASET: MentoriaDataset = {
 
 const MentoriaContext = createContext<MentoriaContextValue | null>(null);
 
+const ACTIVE_STUDENT_KEY = 'mentoria:aluno-ativo';
+
+function readStoredStudent(): string | null {
+  try {
+    return window.localStorage.getItem(ACTIVE_STUDENT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function storeStudent(id: string | null) {
+  try {
+    if (id) window.localStorage.setItem(ACTIVE_STUDENT_KEY, id);
+    else window.localStorage.removeItem(ACTIVE_STUDENT_KEY);
+  } catch {
+    // Sem localStorage (modo privado): só não lembra o aluno.
+  }
+}
+
 export function MentoriaProvider({
   children,
   api = defaultMentoriaApi,
@@ -157,7 +176,12 @@ export function MentoriaProvider({
   const [dataLoading, setDataLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dataset, setDataset] = useState<MentoriaDataset>(EMPTY_DATASET);
-  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+  // Aluno escolhido pelo mentor fica no aparelho: nova aba e recarregar abrem no mesmo aluno.
+  const [selectedStudentId, setSelectedStudentIdState] = useState<string | null>(readStoredStudent);
+  const setSelectedStudentId = useCallback((id: string | null) => {
+    setSelectedStudentIdState(id);
+    storeStudent(id);
+  }, []);
 
   const loadData = useCallback(async () => {
     setDataLoading(true);

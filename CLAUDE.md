@@ -85,6 +85,12 @@ Use o GitHub sempre, por conta própria, sem esperar o Pedro pedir. Ele trabalha
 - Editar sessão (lápis na lista de sessões do pop-up da tarefa, aluno e mentor; RPC `updatePlanSession`): corrige acertos, erros, em branco, data, tempo e observações com o mesmo diálogo de registro. Quem pode apagar a sessão pode editá-la; sessões do banco de questões não são editáveis. Ranking, rank, metas e Desempenho leem as sessões, então já mudam. Mantém `logged_by_mentor` e `created_at`.
 - Tarefas da meta aparecem em linha única; o clique abre o pop-up com tudo. No pop-up do mentor, as ações dele ficam separadas e "Lançar sessão pelo aluno" grava `plan_sessions.logged_by_mentor = 1` (`migrations/0009_session_logged_by_mentor.sql`).
 
+## Endereços das abas (nova aba)
+
+- Cada aba tem endereço próprio (`src/lib/nav-url.ts`): mentor `/aluno` (`/aluno/flashcards`, `/aluno/desempenho`), `/visao-geral`, `/ranking`, `/modelos`, `/resolver`, `/edital`, `/tec`; aluno `/plano`, `/flashcards`, `/ranking`, `/questoes`, `/edital`, `/desempenho`. "/" abre a aba inicial.
+- Menu lateral, barra do celular e abas da ficha do aluno são links (`shared/nav-link.tsx`): clique normal troca de aba sem recarregar; clique do meio, Ctrl+clique e "Abrir em nova aba" ficam com o navegador (pedido do Pedro). O Worker já devolve o app em qualquer endereço (`not_found_handling`).
+- O aluno escolhido pelo mentor fica no aparelho (`localStorage`, `mentoria:aluno-ativo`), para a nova aba abrir no mesmo aluno.
+
 ## Ranking da mentoria
 
 - Menu "Ranking" (aluno e mentor), `src/components/ranking/ranking-page.tsx`. Um ranking geral só (desde o começo), sem % de acerto (pedido do Pedro, para não desanimar): pontos = 5 por questão + 10 por hora + 3 por flashcard estudado (pedidos do Pedro; `rankingPoints` em `src/lib/ranking.ts`). Flashcard estudado = cada resposta em `flashcard_reviews`, com todo o histórico (apagar o card tira as respostas dele e os pontos). Questões = registros avulsos + sessões de todos os planos + respostas soltas do banco (o mesmo `rankInput` do rank); horas = `plan_sessions.duration_minutes`. Empate: mais questões, depois mais horas, depois mais flashcards. Cada aluno mostra a turma = sigla do modelo do plano ativo ("PMAL", `rankingGroup`); sem plano ativo, nada.

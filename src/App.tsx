@@ -16,6 +16,14 @@ import { PlansPage } from '@/components/plans/plans-page';
 import { defaultMentoriaApi, type MentoriaApi } from '@/lib/api';
 import { MentoriaProvider, useMentoria } from '@/lib/mentoria-context';
 import { STUDENT_QUESTIONS_ENABLED, type QuestionFilter } from '@/lib/question-types';
+import {
+  mentorTabFromPath,
+  mentorTabPath,
+  studentSectionFromPath,
+  studentSectionPath,
+  studentTabFromPath,
+  studentTabPath,
+} from '@/lib/nav-url';
 import { parseSolveUrl, solveUrl } from '@/lib/question-url';
 import { ThemeProvider } from '@/lib/theme';
 
@@ -70,61 +78,54 @@ function TabLoading() {
   return <p className="text-sm text-muted-foreground">Carregando...</p>;
 }
 
-/**
- * Aba do mentor e filtro da tela Resolver (null = fora dela). Só a tela Resolver tem endereço próprio
- * (/resolver?...); a aba de onde ele saiu fica no histórico, para o botão Voltar do navegador.
- */
-function useMentorNavigation() {
-  const [solve, setSolve] = useState<QuestionFilter | null>(() => parseSolveUrl(window.location));
-  const [tab, setTab] = useState<MentorTab>(solve ? 'questions' : 'plans');
+type UrlState = { pathname: string; search: string };
+const readUrl = (): UrlState => ({ pathname: window.location.pathname, search: window.location.search });
 
+/**
+ * Endereço atual. Cada aba tem endereço próprio (src/lib/nav-url.ts), então o menu é feito de links:
+ * dá para abrir em nova aba, recarregar sem perder a tela e usar o Voltar do navegador.
+ */
+function useUrl() {
+  const [url, setUrl] = useState<UrlState>(readUrl);
   useEffect(() => {
-    const onPop = (e: PopStateEvent) => {
-      const filter = parseSolveUrl(window.location);
-      const previous = (e.state as { mentorTab?: MentorTab } | null)?.mentorTab;
-      setSolve(filter);
-      if (filter) setTab('questions');
-      else if (previous) setTab(previous);
-    };
+    const onPop = () => setUrl(readUrl());
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
-
-  const openTab = (next: MentorTab) => {
-    if (solve) window.history.pushState({ mentorTab: next }, '', '/');
-    setSolve(null);
-    setTab(next);
-  };
-  const openSolve = (filter: QuestionFilter) => {
-    window.history.replaceState({ mentorTab: tab }, '');
-    window.history.pushState(null, '', solveUrl(filter));
-    setSolve(filter);
-    setTab('questions');
-  };
-  const changeSolve = (filter: QuestionFilter) => {
-    window.history.replaceState(null, '', solveUrl(filter));
-    setSolve(filter);
-  };
-  return { tab, openTab, solve, openSolve, changeSolve };
+  const navigate = useCallback((to: string, replace = false) => {
+    if (to !== window.location.pathname + window.location.search) {
+      if (replace) window.history.replaceState(null, '', to);
+      else window.history.pushState(null, '', to);
+    }
+    setUrl(readUrl());
+  }, []);
+  return { url, navigate };
 }
 
 function AuthenticatedRouter() {
   const { session, authLoading } = useMentoria();
-  const { tab: mentorTab, openTab: setMentorTab, solve, openSolve, changeSolve } = useMentorNavigation();
-  const [studentTab, setStudentTab] = useState<StudentTab>('plan');
-  const [studentSection, setStudentSection] = useState<StudentSection>('plan');
+  const { url, navigate } = useUrl();
+  const solve = parseSolveUrl(url);
+  const mentorTab: MentorTab = solve ? 'questions' : mentorTabFromPath(url.pathname);
+  const studentSection: StudentSection = studentSectionFromPath(url.pathname);
+  const studentTab: StudentTab = studentTabFromPath(url.pathname);
+  const setMentorTab = (tab: MentorTab) => navigate(mentorTabPath(tab));
+  const setStudentSection = (section: StudentSection) => navigate(studentSectionPath(section));
+  const setStudentTab = useCallback((tab: StudentTab) => navigate(studentTabPath(tab)), [navigate]);
+  const openSolve = (filter: QuestionFilter) => navigate(solveUrl(filter));
+  const changeSolve = (filter: QuestionFilter) => navigate(solveUrl(filter), true);
   const [flashFocus, setFlashFocus] = useState<FlashcardFocus | null>(null);
   const [studentSolve, setStudentSolve] = useState<QuestionFilter>({ scope: 'all' });
   const openStudentQuestions = useCallback((blockId: string) => {
     // Do bloco do plano: já filtrado no assunto e só com o que ele ainda não resolveu (pode trocar).
     setStudentSolve({ block_id: blockId, scope: 'unanswered' });
     setStudentTab('questions');
-  }, []);
+  }, [setStudentTab]);
   const clearFlashFocus = useCallback(() => setFlashFocus(null), []);
   const openFlashcards = useCallback((focus: FlashcardFocus) => {
     setFlashFocus(focus);
     setStudentTab('flashcards');
-  }, []);
+  }, [setStudentTab]);
 
   if (authLoading) {
     return (
@@ -141,6 +142,9 @@ function AuthenticatedRouter() {
   const isMentor = session.profile.role === 'mentor';
   const activeTab: NavTab = isMentor ? mentorTab : studentTab;
 
+  const tabHref = (tab: NavTab) =>
+    isMentor ? mentorTabPath(tab as MentorTab) : studentTabPath(tab as StudentTab);
+
   const handleTabChange = (tab: NavTab) => {
     if (isMentor) {
       // O Banco de questões abre direto na tela Resolver (com endereço próprio).
@@ -152,7 +156,7 @@ function AuthenticatedRouter() {
   };
 
   return (
-    <AppShell activeTab={activeTab} onTabChange={handleTabChange}>
+    <AppShell activeTab={activeTab} onTabChange={handleTabChange} tabHref={tabHref}>
       {isMentor ? (
         <>
           {mentorTab === 'overview' ? (
@@ -161,8 +165,8 @@ function AuthenticatedRouter() {
                 if (t === 'edital') {
                   setMentorTab('edital');
                 } else {
+                  // A ficha do aluno já abre "Acompanhar aluno" na aba certa.
                   setStudentSection(t === 'performance' ? 'performance' : 'plan');
-                  setMentorTab('plans');
                 }
               }}
             />

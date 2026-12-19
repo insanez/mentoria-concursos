@@ -16,6 +16,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { BrandLogo, BrandMark, BrandWordmark } from '@/components/shared/brand';
+import { NavLink } from '@/components/shared/nav-link';
 import { NotificationBell } from '@/components/mentor/notification-bell';
 import { StudentManagerDialog } from '@/components/mentor/student-manager-dialog';
 import { Badge } from '@/components/ui/badge';
@@ -70,10 +71,13 @@ const STUDENT_NAV: NavItem[] = [
 export function AppShell({
   activeTab,
   onTabChange,
+  tabHref,
   children,
 }: {
   activeTab: NavTab;
   onTabChange: (tab: NavTab) => void;
+  /** Endereço de cada aba, para o menu funcionar como link (nova aba, clique do meio). */
+  tabHref: (tab: NavTab) => string;
   children: React.ReactNode;
 }) {
   const {
@@ -192,10 +196,11 @@ export function AppShell({
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
-              <button
+              <NavLink
                 key={item.id}
-                type="button"
-                onClick={() => onTabChange(item.id)}
+                href={tabHref(item.id)}
+                onNavigate={() => onTabChange(item.id)}
+                aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors cursor-pointer',
                   active
@@ -205,7 +210,7 @@ export function AppShell({
               >
                 <Icon className="h-4 w-4 shrink-0" />
                 <span className="truncate">{item.label}</span>
-              </button>
+              </NavLink>
             );
           })}
         </nav>
@@ -394,12 +399,13 @@ export function AppShell({
           const Icon = item.icon;
           const active = activeTab === item.id;
           return (
-            <button
+            <NavLink
               key={item.id}
-              type="button"
+              href={tabHref(item.id)}
               aria-label={item.label}
               title={item.label}
-              onClick={() => onTabChange(item.id)}
+              aria-current={active ? 'page' : undefined}
+              onNavigate={() => onTabChange(item.id)}
               className={cn(
                 'flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium cursor-pointer',
                 active
@@ -409,7 +415,7 @@ export function AppShell({
             >
               <Icon className="h-4 w-4" />
               <span className="truncate max-w-full px-0.5 tracking-tight">{item.short}</span>
-            </button>
+            </NavLink>
           );
         })}
       </nav>
