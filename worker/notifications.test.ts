@@ -66,6 +66,8 @@ beforeEach(async () => {
   const insert = db.raw.prepare('INSERT INTO users (id, role, full_name, email, password_hash) VALUES (?, ?, ?, ?, ?)');
   insert.run('mentor-1', 'mentor', 'Mentor', 'mentor@x.com', await hashPassword('senha-mentor'));
   insert.run('aluno-1', 'student', 'Ana', 'aluno@x.com', await hashPassword('1234'));
+  // Limite de acerto 0: aqui só interessam os avisos de conclusão (alertas em mentor-tools.test.ts).
+  db.raw.prepare("INSERT INTO student_plans (id, student_id, low_accuracy_threshold) VALUES ('sp-1', 'aluno-1', 0)").run();
   mentor = await loginAs('mentor@x.com', 'senha-mentor');
   student = await loginAs('aluno@x.com', '1234');
 });

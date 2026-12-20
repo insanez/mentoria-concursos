@@ -73,10 +73,13 @@ export function AppShell({
   activeTab,
   onTabChange,
   tabHref,
+  onOpenStudentPerformance,
   children,
 }: {
   activeTab: NavTab;
   onTabChange: (tab: NavTab) => void;
+  /** Mentor: abre a aba Desempenho da ficha do aluno ativo (aviso de acerto baixo). */
+  onOpenStudentPerformance?: () => void;
   /** Endereço de cada aba, para o menu funcionar como link (nova aba, clique do meio). */
   tabHref: (tab: NavTab) => string;
   children: React.ReactNode;
@@ -287,6 +290,15 @@ export function AppShell({
               <NotificationBell
                 onOpen={(n) => {
                   if (students.some((st) => st.id === n.student_id)) setActiveStudentId(n.student_id);
+                  // Acerto baixo abre o Desempenho do aluno; aluno parado abre a ficha dele.
+                  if (n.kind === 'low_accuracy' && onOpenStudentPerformance) {
+                    onOpenStudentPerformance();
+                    return;
+                  }
+                  if (n.kind === 'student_idle') {
+                    onTabChange('plans');
+                    return;
+                  }
                   // Abre o pop-up do bloco (ou a meta) que o aviso descreve.
                   requestPlanFocus({
                     studentId: n.student_id,

@@ -124,7 +124,7 @@ export function validatePlanFile(file: PlanFile): void {
 
 const bool = (v: unknown) => v === 1 || v === true || v === '1';
 
-function parseLinks(raw: unknown): ResourceLink[] {
+export function parseLinks(raw: unknown): ResourceLink[] {
   let value: unknown = raw;
   if (typeof raw === 'string') {
     try {
@@ -143,14 +143,14 @@ function parseLinks(raw: unknown): ResourceLink[] {
     .filter((l) => /^https?:\/\//i.test(l.url));
 }
 
-const mapTask = (r: Row): PlanTask => ({
+export const mapTask = (r: Row): PlanTask => ({
   ...(r as unknown as PlanTask),
   links: parseLinks(r.links),
   released: bool(r.released),
   question_bank: bool(r.question_bank),
 });
 
-const mapWeek = (r: Row): PlanWeek => ({ ...(r as unknown as PlanWeek), released: bool(r.released) });
+export const mapWeek = (r: Row): PlanWeek => ({ ...(r as unknown as PlanWeek), released: bool(r.released) });
 
 function int(value: unknown, field: string, max = 100_000): number {
   const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
@@ -232,7 +232,10 @@ function syncNewDisciplinesStatements(db: Db, today: string, now: string): DbSta
         `INSERT OR IGNORE INTO plan_tasks (id, assignment_id, week_id, kind, template_task_id, block_id, discipline_id,
            discipline_name, cycle, question_target, links, position, created_by, created_at, updated_at, released)
          SELECT lower(hex(randomblob(16))), a.id, w.id, 'base', k.id, pb.id, d.id, d.name, k.cycle, k.question_target,
-           k.links, d.position, a.assigned_by, ?, ?, w.released
+           CASE WHEN COALESCE(k.links, '[]') IN ('[]', '')
+             THEN COALESCE((SELECT m.links FROM plan_template_block_links m WHERE m.template_block_id = k.block_id), '[]')
+             ELSE k.links END,
+           d.position, a.assigned_by, ?, ?, w.released
          FROM plan_assignments a
          JOIN plan_template_weeks tw ON tw.template_id = a.template_id
          JOIN plan_template_tasks k ON k.week_id = tw.id
@@ -935,7 +938,7 @@ export class PlanService {
     const template = await this.first('SELECT * FROM plan_templates WHERE id = ?', id(templateId, 'modelo'));
     if (!template) throw new HttpError(404, 'Modelo de plano não encontrado. Importe os modelos primeiro.');
 
-    const [disciplines, blocks, weeks, tasks] = await Promise.all([
+    const [disciplines, blocks, weeks, tasks, modelLinks] = await Promise.all([
       this.all('SELECT * FROM plan_template_disciplines WHERE template_id = ? ORDER BY position', template.id),
       this.all(
         `SELECT b.* FROM plan_template_blocks b JOIN plan_template_disciplines d ON d.id = b.discipline_id
@@ -948,7 +951,15 @@ export class PlanService {
          WHERE w.template_id = ?`,
         template.id,
       ),
+      // Cadernos do modelo (tela "Modelos de plano"): valem onde o arquivo do modelo não traz caderno.
+      this.all(
+        `SELECT m.template_block_id, m.links FROM plan_template_block_links m
+         JOIN plan_template_blocks b ON b.id = m.template_block_id
+         JOIN plan_template_disciplines d ON d.id = b.discipline_id WHERE d.template_id = ?`,
+        template.id,
+      ),
     ]);
+    const modelLinksOf = new Map(modelLinks.map((m) => [String(m.template_block_id), String(m.links)]));
 
     const now = nowIso();
     const assignmentId = newId();
@@ -1011,7 +1022,7 @@ export class PlanService {
             d.name,
             t.cycle,
             t.question_target,
-            t.links ?? '[]',
+            parseLinks(t.links).length > 0 ? t.links : (modelLinksOf.get(String(t.block_id)) ?? '[]'),
             // Mesmo formato da reorganização: matéria * 100 + bloco (uma meta pode ter vários blocos da matéria).
             Number(d.position) * 100 + (blockPosition.get(String(t.block_id)) ?? 0),
             this.user.id,

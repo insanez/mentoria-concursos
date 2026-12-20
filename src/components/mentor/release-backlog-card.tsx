@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { ChevronDown, ListChecks } from 'lucide-react';
+import { ChevronDown, ListChecks, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { formatDateBr } from '@/lib/domain';
+import { readyToRelease } from '@/lib/mentor-tools';
+import { mentorToolsApi, type ReleaseReadyResult } from '@/lib/mentor-tools-api';
 import type { ReleaseBacklogTask, ReleaseBacklogWeek, StudentReleaseBacklog } from '@/lib/plan-types';
 import { plansApi } from '@/lib/plans-api';
 import { cn } from '@/lib/utils';
@@ -25,11 +27,20 @@ const rank = (s: StudentReleaseBacklog) => (s.open_tasks === 0 ? 0 : pendingCoun
  * ao abrir, a meta atual e as duas próximas lado a lado, com o progresso do que ele vê e o
  * que ainda falta liberar (meta fechada, blocos ocultos, blocos sem caderno).
  */
-export function ReleaseBacklogCard({ onOpenStudent }: { onOpenStudent: (studentId: string) => void }) {
+export function ReleaseBacklogCard({
+  onOpenStudent,
+  onChanged,
+}: {
+  onOpenStudent: (studentId: string) => void;
+  /** Avisa a tela quando algo foi liberado (a fila "Precisa de você" recarrega). */
+  onChanged?: () => void;
+}) {
   const [data, setData] = useState<StudentReleaseBacklog[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
+  const [confirmAll, setConfirmAll] = useState(false);
+  const [result, setResult] = useState<ReleaseReadyResult | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -49,11 +60,21 @@ export function ReleaseBacklogCard({ onOpenStudent }: { onOpenStudent: (studentI
     try {
       await fn();
       await load();
+      onChanged?.();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Não foi possível liberar.');
     } finally {
       setBusy(null);
     }
+  };
+
+  /** Libera de uma vez o que já tem caderno (de todos os alunos ou de um só). */
+  const releaseReady = async (assignmentId?: string) => {
+    setConfirmAll(false);
+    setResult(null);
+    await act(assignmentId ? `ready:${assignmentId}` : 'ready:all', async () => {
+      setResult(await mentorToolsApi.releaseReady(assignmentId));
+    });
   };
 
   const toggle = (id: string) =>
@@ -71,6 +92,8 @@ export function ReleaseBacklogCard({ onOpenStudent }: { onOpenStudent: (studentI
   const stuck = students.filter((s) => rank(s) === 0).length;
   const pending = students.filter((s) => rank(s) === 1).length;
   const ok = students.length - stuck - pending;
+  const readyCount = students.reduce((n, s) => n + readyToRelease(s).taskIds.length, 0);
+  const readyStudents = students.filter((s) => readyToRelease(s).taskIds.length > 0).length;
 
   return (
     <Card>
@@ -93,6 +116,31 @@ export function ReleaseBacklogCard({ onOpenStudent }: { onOpenStudent: (studentI
         </div>
       </CardHeader>
       <CardContent className="space-y-2">
+        {readyCount > 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
+            <span>
+              <strong>{plural(readyCount, 'bloco pronto', 'blocos prontos')}</strong> para liberar (já com caderno) em{' '}
+              {plural(readyStudents, 'aluno', 'alunos')}.
+            </span>
+            {confirmAll ? (
+              <span className="flex items-center gap-1.5">
+                <span className="text-muted-foreground">Liberar tudo agora?</span>
+                <Button size="sm" disabled={busy !== null} onClick={() => void releaseReady()}>
+                  Confirmar
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setConfirmAll(false)}>
+                  Cancelar
+                </Button>
+              </span>
+            ) : (
+              <Button size="sm" disabled={busy !== null} onClick={() => setConfirmAll(true)}>
+                <Zap className="h-3.5 w-3.5" />
+                {busy === 'ready:all' ? 'Liberando...' : 'Liberar o que está pronto'}
+              </Button>
+            )}
+          </div>
+        ) : null}
+        {result ? <ReleaseResult result={result} onClose={() => setResult(null)} /> : null}
         {error ? <p className="text-xs text-rose-600">{error}</p> : null}
         {data && students.length === 0 ? <p className="text-xs text-muted-foreground">Nenhum aluno com plano ativo.</p> : null}
         {students.length > 0 ? (
@@ -113,6 +161,7 @@ export function ReleaseBacklogCard({ onOpenStudent }: { onOpenStudent: (studentI
             onOpenPlan={() => onOpenStudent(s.student_id)}
             onReleaseWeek={(w) => act(w.id, () => plansApi.setWeekReleased(w.id, true, true))}
             onReleaseTask={(t) => act(t.id, () => plansApi.setTaskReleased(t.id, true))}
+            onReleaseReady={() => void releaseReady(s.assignment_id)}
           />
         ))}
       </CardContent>
@@ -135,6 +184,7 @@ function StudentRow({
   onOpenPlan,
   onReleaseWeek,
   onReleaseTask,
+  onReleaseReady,
 }: {
   s: StudentReleaseBacklog;
   expanded: boolean;
@@ -143,8 +193,10 @@ function StudentRow({
   onOpenPlan: () => void;
   onReleaseWeek: (w: ReleaseBacklogWeek) => void;
   onReleaseTask: (t: ReleaseBacklogTask) => void;
+  onReleaseReady: () => void;
 }) {
   const current = s.weeks.find((w) => w.number === s.current_week);
+  const ready = readyToRelease(s).taskIds.length;
   const p = current?.progress;
   const share = p ? ratio(p.questions_done, p.questions_target) : 0;
   return (
@@ -189,9 +241,17 @@ function StudentRow({
                 ? 'O aluno não tem nenhum bloco aberto para fazer agora.'
                 : `${plural(s.open_tasks, 'bloco aberto', 'blocos abertos')} para o aluno agora.`}
             </span>
-            <Button size="sm" variant="outline" onClick={onOpenPlan}>
-              Abrir plano do aluno
-            </Button>
+            <span className="flex flex-wrap gap-1.5">
+              {ready > 0 ? (
+                <Button size="sm" disabled={busy !== null} onClick={onReleaseReady}>
+                  <Zap className="h-3.5 w-3.5" />
+                  {busy === `ready:${s.assignment_id}` ? 'Liberando...' : `Liberar ${plural(ready, 'bloco pronto', 'blocos prontos')}`}
+                </Button>
+              ) : null}
+              <Button size="sm" variant="outline" onClick={onOpenPlan}>
+                Abrir plano do aluno
+              </Button>
+            </span>
           </div>
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
             {s.weeks.map((w) => (
@@ -332,5 +392,40 @@ function TaskGroup({
       </summary>
       <ul className="mt-1 max-h-40 space-y-1 overflow-y-auto pl-2">{children}</ul>
     </details>
+  );
+}
+
+/** Resultado do "Liberar o que está pronto": o que foi liberado e o que ficou esperando caderno. */
+function ReleaseResult({ result, onClose }: { result: ReleaseReadyResult; onClose: () => void }) {
+  const waiting = result.waiting.reduce((n, w) => n + w.items.length, 0);
+  return (
+    <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-200">
+      <div className="flex items-start justify-between gap-2">
+        <p>
+          {result.tasks > 0
+            ? `Liberados ${plural(result.tasks, 'bloco', 'blocos')}${result.weeks > 0 ? ` e ${plural(result.weeks, 'meta', 'metas')}` : ''} de ${plural(result.students, 'aluno', 'alunos')}.`
+            : 'Nada novo para liberar.'}
+          {waiting > 0 ? ` ${plural(waiting, 'bloco ficou', 'blocos ficaram')} de fora por estar sem caderno.` : ''}
+        </p>
+        <button type="button" className="shrink-0 underline" onClick={onClose}>
+          Fechar
+        </button>
+      </div>
+      {waiting > 0 ? (
+        <details className="mt-1">
+          <summary className="cursor-pointer select-none font-medium">Ver os blocos sem caderno</summary>
+          <ul className="mt-1 max-h-48 space-y-1 overflow-y-auto pl-2">
+            {result.waiting.map((w) => (
+              <li key={w.student_id}>
+                <strong>{w.student_name}</strong>:{' '}
+                {w.items
+                  .map((i) => `M${i.week} ${[i.discipline_name, i.topic].filter(Boolean).join(' · ')}`)
+                  .join('; ')}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </div>
   );
 }

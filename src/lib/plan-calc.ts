@@ -1063,7 +1063,7 @@ export function releaseBacklog(
       start_date: w.start_date,
       end_date: w.end_date,
       released: w.released,
-      hidden: pendingBase.filter((t) => !t.released).map(label),
+      hidden: pendingBase.filter((t) => !t.released).map((t) => ({ ...label(t), ready: hasCaderno(t) })),
       no_caderno: pendingBase.filter((t) => t.released && !hasCaderno(t)).map(label),
       progress: {
         blocks_done: seen.filter(done).length,

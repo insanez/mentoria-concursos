@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Download, Layers } from 'lucide-react';
+import { BookCopy, Download, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { isLocalDevMode } from '@/lib/api';
@@ -7,6 +7,7 @@ import { formatDateBr } from '@/lib/domain';
 import { useMentoria } from '@/lib/mentoria-context';
 import type { PlanTemplateSummary } from '@/lib/plan-types';
 import { plansApi } from '@/lib/plans-api';
+import { TemplateCadernosCard } from './template-cadernos-card';
 
 /** Mentor: modelos de plano (importar e consultar). Atribuir a um aluno fica na ficha do aluno. */
 export function TemplatesPage() {
@@ -15,6 +16,7 @@ export function TemplatesPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [cadernosOf, setCadernosOf] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (isLocalDevMode) return;
@@ -106,6 +108,9 @@ export function TemplatesPage() {
                       {formatDateBr(t.start_date)} a {formatDateBr(t.end_date)}
                       {t.exam_date ? ` · prova ${formatDateBr(t.exam_date)}` : ''}
                     </p>
+                    <Button size="xs" variant="outline" className="mt-1.5" onClick={() => setCadernosOf(t.id)}>
+                      <BookCopy className="h-3 w-3" /> Cadernos do modelo
+                    </Button>
                   </li>
                 ))}
               </ul>
@@ -118,6 +123,7 @@ export function TemplatesPage() {
           </CardContent>
         </Card>
       ) : null}
+      {cadernosOf && !isLocalDevMode ? <TemplateCadernosCard templateId={cadernosOf} onClose={() => setCadernosOf(null)} /> : null}
     </div>
   );
 }

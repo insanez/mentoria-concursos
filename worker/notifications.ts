@@ -1,9 +1,11 @@
 // Sininho do mentor: avisos de blocos e metas concluídos pelos alunos.
-// Os avisos são gravados pelo PlanService quando a sessão do aluno faz a tarefa atingir a meta de questões.
+// Os avisos de conclusão são gravados pelo PlanService quando a sessão do aluno faz a tarefa atingir a meta de
+// questões; os de aluno parado e acerto baixo, por syncStudentAlerts ao listar.
 import type { MentorNotification, MentorNotificationList } from '../src/lib/notification-types';
 import type { AuthUser } from './auth';
 import { newId, nowIso, type Db } from './db';
 import { HttpError } from './http';
+import { syncStudentAlerts } from './mentor-tools';
 
 export const NOTIFICATION_RPC_METHODS = ['listNotifications', 'markNotificationsRead'] as const;
 export type NotificationRpcMethod = (typeof NOTIFICATION_RPC_METHODS)[number];
@@ -51,6 +53,8 @@ export class NotificationService {
 
   async listNotifications(): Promise<MentorNotificationList> {
     this.requireMentor();
+    // Alertas de aluno parado e de acerto baixo: calculados na hora, sem repetir (UNIQUE).
+    await syncStudentAlerts(this.db);
     const rows = await this.db
       .prepare(
         `SELECT n.*, u.full_name AS student_name FROM mentor_notifications n
