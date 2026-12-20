@@ -486,6 +486,8 @@ export function planRegeneration(
   const deleteTaskIds: string[] = [];
   const kept: PlanTask[] = [];
   const reusable = new Map<string, { links: PlanTask['links']; instructions: string | null; question_bank: boolean }>();
+  // Bloco com "Questões do banco" em alguma meta: a repetição criada agora também oferece as questões.
+  const bankBlocks = new Set(detail.tasks.filter((t) => t.kind === 'base' && t.question_bank).map((t) => t.block_id));
   for (const t of detail.tasks) {
     if (t.kind !== 'base') continue;
     const removable =
@@ -584,7 +586,7 @@ export function planRegeneration(
           position: v.discipline_position * 100 + (order % 100),
           links: reuse?.links ?? [],
           instructions: reuse?.instructions ?? null,
-          question_bank: reuse?.question_bank ?? false,
+          question_bank: reuse?.question_bank ?? bankBlocks.has(block.id),
         });
         order += 1;
         slots -= 1;

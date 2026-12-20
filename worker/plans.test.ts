@@ -10,6 +10,8 @@ import {
   mixOf,
   sessionMinutes,
   summarizeWeek,
+  revisitedTaskIds,
+  studentSeesTask,
 } from '../src/lib/plan-calc';
 import type { PlanDetail, PlanImportResult, PlanOverview, PlanSession, PlanTask } from '../src/lib/plan-types';
 import type { PlanStudy } from '../src/lib/rank';
@@ -1277,6 +1279,71 @@ describe('blocos iguais dividem os cadernos', () => {
     now = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
     expect(now.tasks.find((t) => t.id === task.id)!.links).toEqual([]);
     expect(now.tasks.find((t) => t.id === others[0].id)!.links).toEqual(novo);
+  });
+
+  it('"Questões do banco" marcado num bloco vale para ele nas outras metas, junto com o caderno; desmarcar vale só para um', async () => {
+    const d = await assign('pmal-soldado-2027', 'aluno-1', { release: false });
+    const task = d.tasks.find((t) => t.kind === 'base' && t.week_id === d.weeks[0].id)!;
+    const others = sameBlock(d, task.id);
+    const plan = async () => new Map((await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id)).tasks.map((t) => [t.id, t]));
+
+    await ok(mentor, 'updatePlanTask', task.id, { question_bank: true });
+    let now = await plan();
+    for (const t of others) expect(now.get(t.id)).toEqual({ ...t, question_bank: true }); // caderno e liberação não mudam
+    expect([...now.values()].filter((t) => t.question_bank)).toHaveLength(others.length + 1);
+
+    await ok(mentor, 'updatePlanTask', others[0].id, { question_bank: false });
+    // Salvar de novo uma tarefa já marcada não remarca a que o mentor desmarcou.
+    await ok(mentor, 'updatePlanTask', task.id, { question_bank: true, question_target: 30 });
+    now = await plan();
+    expect(now.get(others[0].id)!.question_bank).toBe(false);
+    expect(now.get(task.id)!.question_bank).toBe(true);
+    expect(now.get(others[1].id)!.question_bank).toBe(true);
+  });
+
+  it('"Questões por bloco" mantém as questões do banco nas repetições, mesmo se só a meta já estudada estava marcada', async () => {
+    const d = await assign('pmal-soldado-2027');
+    const task = d.tasks.find((t) => t.kind === 'base' && t.week_id === d.weeks[0].id)!;
+    db.raw.prepare('UPDATE plan_tasks SET links = ? WHERE block_id = ?').run('[]', task.block_id);
+    db.raw.prepare('UPDATE plan_tasks SET question_bank = 1 WHERE id = ?').run(task.id);
+    await ok(mentor, 'regeneratePlan', d.assignment.id, { from_week: 2, per_block: { [task.discipline_id!]: task.question_target } });
+    const after = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
+    const again = sameBlock(after, task.id);
+    expect(again.length).toBeGreaterThan(0);
+    for (const t of again) expect(t.question_bank).toBe(true);
+  });
+
+  it('bloco repetido com questões do banco chega ao aluno sem caderno e pede flashcards antes depois da primeira resposta', async () => {
+    const d = await assign('pmal-soldado-2027');
+    const task = d.tasks.find((t) => t.kind === 'base' && t.week_id === d.weeks[0].id)!;
+    const again = sameBlock(d, task.id)[0];
+    db.raw.prepare("UPDATE plan_tasks SET links = '[]' WHERE block_id = ?").run(task.block_id);
+    await ok(mentor, 'setPlanOpenBlocks', d.assignment.id, 0);
+    await ok(mentor, 'updatePlanTask', task.id, { question_bank: true });
+    const all = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
+    expect(studentSeesTask(all.tasks.find((t) => t.id === again.id)!, new Set())).toBe(true);
+    expect(revisitedTaskIds(all.tasks, all.sessions).has(again.id)).toBe(false); // ainda não estudou o bloco
+    db.raw
+      .prepare("INSERT INTO plan_sessions (id, task_id, student_id, session_date, correct, wrong, resolved, created_at, from_question_bank) VALUES ('s-b', ?, 'aluno-1', '2026-12-14', 1, 0, 1, 'x', 1)")
+      .run(task.id);
+    const seen = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
+    expect(revisitedTaskIds(seen.tasks, seen.sessions).has(again.id)).toBe(true);
+  });
+
+  it('migração 0033: marca as repetições do plano ativo; histórico e cadernos ficam', async () => {
+    const sql = readFileSync(new URL('../migrations/0033_questoes_banco_blocos_iguais.sql', import.meta.url), 'utf8');
+    const d = await assign('pmal-soldado-2027');
+    const task = d.tasks.find((t) => t.kind === 'base' && t.week_id === d.weeks[0].id)!;
+    const old = await assign('pcpe-agente-2027', 'aluno-2');
+    const oldTask = old.tasks.find((t) => t.kind === 'base')!;
+    db.raw.prepare("UPDATE plan_assignments SET status = 'archived' WHERE id = ?").run(old.assignment.id);
+    db.raw.prepare('UPDATE plan_tasks SET question_bank = 1 WHERE id IN (?, ?)').run(task.id, oldTask.id);
+    const before = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
+    db.raw.exec(sql);
+    const after = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
+    expect(after.tasks).toEqual(before.tasks.map((t) => (t.block_id === task.block_id ? { ...t, question_bank: true } : t)));
+    const hist = await ok<PlanDetail>(mentor, 'getPlan', old.assignment.id);
+    expect(hist.tasks.filter((t) => t.question_bank).map((t) => t.id)).toEqual([oldTask.id]);
   });
 
   it('migração 0030: bloco sem caderno do plano ativo recebe o do mesmo bloco; histórico fica', async () => {

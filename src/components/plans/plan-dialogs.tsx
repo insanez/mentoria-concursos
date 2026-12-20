@@ -344,7 +344,7 @@ export function TaskEditDialog({
               <span className="font-medium">Questões do banco do sistema</span>
               <span className="block text-muted-foreground">
                 Vale como caderno. O aluno abre as questões deste assunto no app, já em "Não resolvidas", e cada resposta
-                conta na meta do bloco.
+                conta na meta do bloco. Ao marcar, vale também para este mesmo bloco nas outras metas.
               </span>
             </span>
           </label>
