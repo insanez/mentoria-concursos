@@ -135,6 +135,8 @@ export interface ReleaseBacklogTask {
   id: string;
   discipline_name: string | null;
   topic: string | null;
+  /** Só nos ocultos: já tem caderno (ou questões do banco), então pode ser liberado. */
+  ready?: boolean;
 }
 
 /** Meta atual ou próxima: o que falta liberar (meta, blocos ocultos, sem caderno) e o progresso do aluno nela. */

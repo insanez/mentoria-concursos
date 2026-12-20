@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, RotateCcw } from 'lucide-react';
+import { ChevronDown, ChevronRight, RotateCcw, Send } from 'lucide-react';
 import { ManualTaskDialog } from '@/components/plans/plan-dialogs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { formatDateBr } from '@/lib/domain';
+import { suggestReviews, type ReviewSuggestion } from '@/lib/mentor-tools';
 import { useMentoria } from '@/lib/mentoria-context';
 import {
   accuracy,
@@ -35,6 +36,9 @@ interface ReviewTarget {
   discipline: string;
   resolved: number;
   correct: number;
+  /** Vindo das revisões sugeridas: questões e orientação já preenchidas. */
+  questions?: number;
+  instructions?: string;
 }
 
 /** Desempenho calculado a partir das sessões do plano semanal. */
@@ -45,6 +49,8 @@ export function PerformanceView({ isMentor }: { isMentor: boolean }) {
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [reviewTarget, setReviewTarget] = useState<ReviewTarget | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [sending, setSending] = useState<string | null>(null);
+  const [confirmAll, setConfirmAll] = useState(false);
 
   const data = useMemo(() => {
     if (!detail) return null;
@@ -101,6 +107,7 @@ export function PerformanceView({ isMentor }: { isMentor: boolean }) {
       weeks,
       sessions,
       low: lowAccuracyBlocks(history, settings.low_accuracy_threshold),
+      suggestions: suggestReviews(detail, settings.low_accuracy_threshold, detail.today),
     };
   }, [detail, settings.low_accuracy_threshold]);
 
@@ -129,6 +136,39 @@ export function PerformanceView({ isMentor }: { isMentor: boolean }) {
         <RotateCcw className="h-3 w-3" /> Enviar revisão
       </Button>
     );
+  };
+
+  /** Envia as revisões sugeridas como estão (meta atual do aluno, caderno que ele usou no bloco). */
+  const sendSuggestions = async (list: ReviewSuggestion[]) => {
+    if (!detail || !data?.studentWeek || list.length === 0) return;
+    setConfirmAll(false);
+    setNotice(null);
+    setSending(list.length === 1 ? list[0].block.id : 'all');
+    let sent = 0;
+    try {
+      for (const sug of list) {
+        await plansApi.createManualTask({
+          week_id: data.studentWeek.id,
+          kind: 'review',
+          title: 'Revisão de questões',
+          question_target: sug.questions,
+          block_id: sug.block.id,
+          links: blockNotebookLinks(detail.tasks, detail.sessions, sug.block.id),
+          instructions: sug.instructions,
+        });
+        sent += 1;
+      }
+      setNotice(
+        sent === 1
+          ? `Revisão de “${list[0].block.topic}” enviada na meta ${data.studentWeek.number}.`
+          : `${sent} revisões enviadas na meta ${data.studentWeek.number}.`,
+      );
+    } catch (e) {
+      setNotice(`${sent > 0 ? `${sent} enviadas. ` : ''}Erro: ${e instanceof Error ? e.message : 'não foi possível enviar.'}`);
+    } finally {
+      setSending(null);
+      await reload();
+    }
   };
 
   const toggle = (id: string) =>
@@ -319,7 +359,74 @@ export function PerformanceView({ isMentor }: { isMentor: boolean }) {
             </CardContent>
           </Card>
 
-          {data.low.length > 0 ? (
+          {canSendReview && data.suggestions.length > 0 ? (
+            <Card>
+              <CardHeader className="pb-2">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <CardTitle className="text-sm">Revisões sugeridas</CardTitle>
+                    <p className="text-xs text-muted-foreground">
+                      Assuntos abaixo de {settings.low_accuracy_threshold}% sem revisão pendente. Vão na meta{' '}
+                      {data.studentWeek?.number} com o caderno que o aluno usou no bloco.
+                    </p>
+                  </div>
+                  {data.suggestions.length > 1 ? (
+                    confirmAll ? (
+                      <span className="flex items-center gap-1.5 text-xs">
+                        Enviar {data.suggestions.length} revisões?
+                        <Button size="xs" disabled={sending !== null} onClick={() => void sendSuggestions(data.suggestions)}>
+                          Confirmar
+                        </Button>
+                        <Button size="xs" variant="ghost" onClick={() => setConfirmAll(false)}>
+                          Cancelar
+                        </Button>
+                      </span>
+                    ) : (
+                      <Button size="xs" disabled={sending !== null} onClick={() => setConfirmAll(true)}>
+                        <Send className="h-3 w-3" /> {sending === 'all' ? 'Enviando...' : `Enviar todas (${data.suggestions.length})`}
+                      </Button>
+                    )
+                  ) : null}
+                </div>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-1.5 text-xs">
+                  {data.suggestions.map((sug) => (
+                    <li key={sug.block.id} className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="min-w-0">
+                        <strong>{sug.discipline}</strong> · {sug.block.topic}
+                        <span className="block text-[11px] text-muted-foreground">
+                          {sug.resolved} q · {pct(accuracy(sug.correct, sug.resolved))} de acerto · revisão de {sug.questions} questões
+                        </span>
+                      </span>
+                      <span className="flex gap-1.5">
+                        <Button
+                          size="xs"
+                          disabled={sending !== null}
+                          onClick={() => void sendSuggestions([sug])}
+                          aria-label={`Enviar revisão sugerida de ${sug.block.topic}`}
+                        >
+                          <Send className="h-3 w-3" /> {sending === sug.block.id ? 'Enviando...' : 'Enviar'}
+                        </Button>
+                        <Button
+                          size="xs"
+                          variant="outline"
+                          onClick={() => {
+                            setNotice(null);
+                            setReviewTarget({ ...sug });
+                          }}
+                        >
+                          Ajustar
+                        </Button>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {data.low.length > 0 && !canSendReview ? (
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm">Assuntos para reforçar (abaixo de {settings.low_accuracy_threshold}%)</CardTitle>
@@ -412,7 +519,8 @@ export function PerformanceView({ isMentor }: { isMentor: boolean }) {
               ? {
                   kind: 'review',
                   title: 'Revisão de questões',
-                  question_target: REVIEW_DEFAULT_QUESTIONS,
+                  question_target: reviewTarget.questions ?? REVIEW_DEFAULT_QUESTIONS,
+                  instructions: reviewTarget.instructions ?? null,
                   block_id: reviewTarget.block.id,
                   // Mesmo caderno que o aluno usou no bloco.
                   links: blockNotebookLinks(detail.tasks, detail.sessions, reviewTarget.block.id),

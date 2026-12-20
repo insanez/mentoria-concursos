@@ -2,12 +2,25 @@
 // Clicar num aviso abre a ficha do aluno ("Acompanhar aluno") já no bloco ou na meta do aviso.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { Bell, CheckCircle2, Trophy } from 'lucide-react';
+import { Bell, CheckCircle2, Clock, TrendingDown, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { notificationsApi } from '@/lib/notifications-api';
 import { notificationHeadline, notificationNumbers, timeAgo } from '@/lib/notification-text';
 import type { MentorNotification } from '@/lib/notification-types';
 import { cn } from '@/lib/utils';
+
+const ICONS: Record<MentorNotification['kind'], typeof Bell> = {
+  task_done: CheckCircle2,
+  week_done: Trophy,
+  student_idle: Clock,
+  low_accuracy: TrendingDown,
+};
+const ICON_TONE: Record<MentorNotification['kind'], string> = {
+  task_done: 'text-emerald-600 dark:text-emerald-400',
+  week_done: 'text-amber-500',
+  student_idle: 'text-rose-600 dark:text-rose-400',
+  low_accuracy: 'text-rose-600 dark:text-rose-400',
+};
 
 /** De quanto em quanto tempo o sininho procura avisos novos. */
 const POLL_MS = 60_000;
@@ -88,7 +101,7 @@ export function NotificationBell({ onOpen }: { onOpen: (notification: MentorNoti
         >
           <div className="flex items-center justify-between border-b border-border px-3 py-2">
             <span className="text-sm font-semibold">Avisos</span>
-            <span className="text-[11px] text-muted-foreground">Blocos e metas concluídos</span>
+            <span className="text-[11px] text-muted-foreground">Conclusões e alertas</span>
           </div>
           <div className="max-h-[min(26rem,70vh)] overflow-y-auto py-1">
             {!available ? (
@@ -97,11 +110,11 @@ export function NotificationBell({ onOpen }: { onOpen: (notification: MentorNoti
               </p>
             ) : items.length === 0 ? (
               <p className="px-3 py-6 text-center text-xs text-muted-foreground">
-                Nenhum aviso ainda. Quando um aluno concluir um bloco ou uma meta, aparece aqui.
+                Nenhum aviso ainda. Quando um aluno concluir um bloco ou uma meta, ficar parado ou cair no acerto, aparece aqui.
               </p>
             ) : (
               items.map((n) => {
-                const Icon = n.kind === 'week_done' ? Trophy : CheckCircle2;
+                const Icon = ICONS[n.kind] ?? CheckCircle2;
                 const fresh = highlight.has(n.id);
                 return (
                   <DropdownMenu.Item
@@ -115,7 +128,7 @@ export function NotificationBell({ onOpen }: { onOpen: (notification: MentorNoti
                     <Icon
                       className={cn(
                         'mt-0.5 h-4 w-4 shrink-0',
-                        n.kind === 'week_done' ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400',
+                        ICON_TONE[n.kind] ?? ICON_TONE.task_done,
                       )}
                     />
                     <span className="min-w-0 flex-1">

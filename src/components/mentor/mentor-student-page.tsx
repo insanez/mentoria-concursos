@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { Eye, RefreshCw } from 'lucide-react';
+import { Eye, FileText, RefreshCw } from 'lucide-react';
 import { PlansPage } from '@/components/plans/plans-page';
 import { AssignPlanDialog } from '@/components/plans/assign-plan-dialog';
 import { StudentRankCard } from '@/components/student/rank-card';
@@ -12,6 +12,7 @@ import { useActivePlan } from '@/lib/use-active-plan';
 import { NavLink } from '@/components/shared/nav-link';
 import { studentSectionPath } from '@/lib/nav-url';
 import { cn } from '@/lib/utils';
+import { WeeklySummaryDialog } from './weekly-summary-dialog';
 
 // Flashcards e desempenho só baixam quando a aba é aberta.
 const MentorFlashcardsPage = lazy(() =>
@@ -55,6 +56,7 @@ export function MentorStudentPage({
   const { detail, reload } = useActivePlan(activeStudentId, true);
   const [planVersion, setPlanVersion] = useState(0);
   const [assignOpen, setAssignOpen] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [cardCounts, setCardCounts] = useState<{ today: number; overdue: number } | null>(null);
 
@@ -125,6 +127,11 @@ export function MentorStudentPage({
               {lastLabel ? ` · último registro ${lastLabel}` : detail ? ' · nenhum registro ainda' : ''}
             </p>
           </div>
+          {!isLocalDevMode ? (
+            <Button size="sm" variant="outline" onClick={() => setSummaryOpen(true)}>
+              <FileText className="h-3.5 w-3.5" /> Resumo da semana
+            </Button>
+          ) : null}
           <Button size="sm" variant="outline" onClick={() => setAssignOpen(true)}>
             <RefreshCw className="h-3.5 w-3.5" /> {detail ? 'Trocar plano' : 'Atribuir plano'}
           </Button>
@@ -184,6 +191,12 @@ export function MentorStudentPage({
         {section === 'performance' ? <PerformanceView isMentor /> : null}
       </Suspense>
 
+      <WeeklySummaryDialog
+        open={summaryOpen}
+        onOpenChange={setSummaryOpen}
+        students={students}
+        initialStudentId={student.id}
+      />
       <AssignPlanDialog
         open={assignOpen}
         onOpenChange={setAssignOpen}

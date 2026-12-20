@@ -1,6 +1,7 @@
 // Avisos do sininho do mentor (tabela mentor_notifications). Compartilhado com o Worker.
 
-export type MentorNotificationKind = 'task_done' | 'week_done';
+/** task_done/week_done: conclusões; student_idle: aluno parado; low_accuracy: acerto baixo numa matéria. */
+export type MentorNotificationKind = 'task_done' | 'week_done' | 'student_idle' | 'low_accuracy';
 
 export interface MentorNotification {
   id: string;
@@ -11,7 +12,7 @@ export interface MentorNotification {
   student_name: string;
   assignment_id: string;
   ref_id: string;
-  /** Matéria do bloco (task_done) ou "Meta N" (week_done). */
+  /** Matéria do bloco (task_done/low_accuracy), "Meta N" (week_done) ou "N dias sem registrar" (student_idle). */
   title: string;
   /** Assunto do bloco, quando houver. */
   detail: string | null;

@@ -412,6 +412,8 @@ export function ManualTaskDialog({
     block_id?: string | null;
     /** Caderno já preenchido (ex.: o usado no bloco). */
     links?: ResourceLink[];
+    /** Orientação já preenchida (ex.: revisão sugerida pelos erros). */
+    instructions?: string | null;
   };
   /** Se vier, o mentor escolhe a meta; `week` é a meta já marcada. */
   weeks?: PlanWeek[];
@@ -440,7 +442,7 @@ export function ManualTaskDialog({
     setBlockId(initial?.block_id ?? '');
     setReplaces('');
     setLinks(initial?.links?.length ? linksToText(initial.links) : '');
-    setInstructions('');
+    setInstructions(initial?.instructions ?? '');
     setError(null);
     // Só ao abrir: os valores iniciais não devem apagar o que o mentor já digitou.
   }, [open, setError]);

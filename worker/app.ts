@@ -14,6 +14,7 @@ import { DEFAULT_AI_MODEL, parseSyllabusWithWorkersAi, type AiBinding } from './
 import type { Db } from './db';
 import { FLASHCARD_RPC_METHODS, FlashcardService, type FlashcardRpcMethod } from './flashcards';
 import { HttpError, json, readJson } from './http';
+import { MENTOR_TOOLS_RPC_METHODS, MentorToolsService, type MentorToolsRpcMethod } from './mentor-tools';
 import { NOTIFICATION_RPC_METHODS, NotificationService, type NotificationRpcMethod } from './notifications';
 import { PLAN_RPC_METHODS, PlanService, type PlanRpcMethod } from './plans';
 import { RANKING_RPC_METHODS, RankingService, type RankingRpcMethod } from './ranking';
@@ -126,6 +127,16 @@ export async function handleApi(request: Request, env: AppEnv): Promise<Response
         const notes = new NotificationService(env.DB, user);
         const noteFn = notes[body.method as NotificationRpcMethod] as (...a: unknown[]) => Promise<unknown>;
         const result = await noteFn.apply(notes, args);
+        return json({ result: result ?? null });
+      }
+      if (typeof body.method === 'string' && (MENTOR_TOOLS_RPC_METHODS as readonly string[]).includes(body.method)) {
+        const tools = new MentorToolsService(env.DB, user, {
+          ai: env.AI,
+          model: env.AI_MODEL,
+          limit: () => rateLimit(env.AI_LIMITER, user.id, 'Muitas sugestões seguidas. Aguarde um minuto.'),
+        });
+        const toolsFn = tools[body.method as MentorToolsRpcMethod] as (...a: unknown[]) => Promise<unknown>;
+        const result = await toolsFn.apply(tools, args);
         return json({ result: result ?? null });
       }
       if (typeof body.method === 'string' && (RANKING_RPC_METHODS as readonly string[]).includes(body.method)) {

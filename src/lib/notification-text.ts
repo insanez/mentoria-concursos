@@ -12,15 +12,18 @@ export function firstName(full: string): string {
   return full.trim().split(/\s+/)[0] || full;
 }
 
-/** "Ana concluiu o bloco Direito Penal" / "Ana concluiu a Meta 3". */
+/** "Ana concluiu o bloco Direito Penal" / "Ana concluiu a Meta 3" / "Ana está há 3 dias sem registrar". */
 export function notificationHeadline(n: MentorNotification): string {
   const who = firstName(n.student_name);
+  if (n.kind === 'student_idle') return `${who} está há ${n.title}`;
+  if (n.kind === 'low_accuracy') return `${who} está com acerto baixo em ${n.title}`;
   if (n.kind === 'week_done') return `${who} concluiu a ${n.title}`;
   return `${who} ${ACTION[n.task_kind ?? 'base'] ?? ACTION.base} ${n.title}`;
 }
 
 /** "40 questões, 78%" (aproveitamento ponderado, arredondado). */
 export function notificationNumbers(n: MentorNotification): string {
+  if (n.kind === 'student_idle') return 'Mande uma mensagem';
   const q = `${n.resolved.toLocaleString('pt-BR')} ${n.resolved === 1 ? 'questão' : 'questões'}`;
   if (n.resolved <= 0) return q;
   return `${q}, ${Math.round((n.correct / n.resolved) * 100)}%`;

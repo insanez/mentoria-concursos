@@ -156,7 +156,12 @@ function AuthenticatedRouter() {
   };
 
   return (
-    <AppShell activeTab={activeTab} onTabChange={handleTabChange} tabHref={tabHref}>
+    <AppShell
+      activeTab={activeTab}
+      onTabChange={handleTabChange}
+      tabHref={tabHref}
+      onOpenStudentPerformance={() => setStudentSection('performance')}
+    >
       {isMentor ? (
         <>
           {mentorTab === 'overview' ? (

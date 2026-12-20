@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, MessageSquareText, Save } from 'lucide-react';
+import { AlertTriangle, FileText, MessageSquareText, Save, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input, Textarea } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
+import { isLocalDevMode } from '@/lib/api';
 import { formatDateBr } from '@/lib/domain';
 import { useMentoria } from '@/lib/mentoria-context';
 import {
@@ -19,8 +20,11 @@ import {
 } from '@/lib/plan-calc';
 import { bankTotals } from '@/lib/rank';
 import { useActivePlan } from '@/lib/use-active-plan';
+import { BulkActionsDialog } from './bulk-actions-dialog';
+import { MentorInboxCard } from './mentor-inbox-card';
 import { RankSettingsCard } from './rank-settings-card';
 import { ReleaseBacklogCard } from './release-backlog-card';
+import { WeeklySummaryDialog } from './weekly-summary-dialog';
 
 const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%`);
 
@@ -29,7 +33,14 @@ export function MentorOverviewPage({
 }: {
   onNavigateTab: (tab: 'edital' | 'plans' | 'performance') => void;
 }) {
-  const { activeStudent, activeStudentId, setActiveStudentId, settings, updateSettings, planStudy } = useMentoria();
+  const { activeStudent, activeStudentId, setActiveStudentId, settings, updateSettings, planStudy, students } = useMentoria();
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [summaryFor, setSummaryFor] = useState<string | null | undefined>(undefined);
+  const [inboxKey, setInboxKey] = useState(0);
+  const openStudent = (id: string, tab: 'plans' | 'performance') => {
+    setActiveStudentId(id);
+    onNavigateTab(tab);
+  };
   const bank = useMemo(() => bankTotals(planStudy, activeStudentId), [planStudy, activeStudentId]);
   const { detail, loading, error } = useActivePlan(activeStudentId, true);
 
@@ -91,7 +102,13 @@ export function MentorOverviewPage({
             {activeStudent ? `Acompanhamento de ${activeStudent.full_name}` : 'Cadastre ou selecione um aluno na barra lateral'}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={() => setSummaryFor(activeStudentId)} disabled={students.length === 0 || isLocalDevMode}>
+            <FileText className="h-3.5 w-3.5" /> Resumo da semana
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setBulkOpen(true)} disabled={students.length === 0 || isLocalDevMode}>
+            <Users className="h-3.5 w-3.5" /> Ações em vários alunos
+          </Button>
           <Button size="sm" variant="outline" onClick={() => onNavigateTab('performance')}>
             Desempenho
           </Button>
@@ -101,11 +118,26 @@ export function MentorOverviewPage({
         </div>
       </div>
 
-      <ReleaseBacklogCard
-        onOpenStudent={(id) => {
-          setActiveStudentId(id);
-          onNavigateTab('plans');
+      {/* Sem Worker (npm run dev) não há fila: ela lê os planos no D1. */}
+      {!isLocalDevMode ? (
+        <MentorInboxCard
+          refreshKey={inboxKey}
+          onOpenPlan={(id) => openStudent(id, 'plans')}
+          onOpenPerformance={(id) => openStudent(id, 'performance')}
+          onOpenSummary={(id) => setSummaryFor(id)}
+        />
+      ) : null}
+
+      <ReleaseBacklogCard onOpenStudent={(id) => openStudent(id, 'plans')} onChanged={() => setInboxKey((k) => k + 1)} />
+
+      <BulkActionsDialog open={bulkOpen} onOpenChange={setBulkOpen} />
+      <WeeklySummaryDialog
+        open={summaryFor !== undefined}
+        onOpenChange={(o) => {
+          if (!o) setSummaryFor(undefined);
         }}
+        students={students}
+        initialStudentId={summaryFor ?? null}
       />
 
       {error ? <p className="text-xs text-rose-600">{error}</p> : null}
