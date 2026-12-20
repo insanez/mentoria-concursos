@@ -1111,6 +1111,19 @@ export class PlanService {
           .bind(JSON.stringify(newLinks), task.assignment_id, task.block_id, task.id, old?.links ?? '[]'),
       );
     }
+    if (input.question_bank === true && !bool(task.question_bank) && task.kind === 'base' && task.block_id) {
+      // Marcou "Questões do banco": o mesmo bloco nas outras metas também fica marcado, mantendo os
+      // cadernos. Só na hora de marcar, para não desfazer o que o mentor desmarcou depois; desmarcar
+      // vale só para esta tarefa (pedido do Pedro).
+      stmts.push(
+        this.db
+          .prepare(
+            `UPDATE plan_tasks SET question_bank = 1
+             WHERE assignment_id = ? AND block_id = ? AND kind = 'base' AND id <> ?`,
+          )
+          .bind(task.assignment_id, input.block_id ?? task.block_id, task.id),
+      );
+    }
     await this.db.batch(stmts);
   }
 
