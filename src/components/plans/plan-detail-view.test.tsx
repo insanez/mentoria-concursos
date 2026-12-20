@@ -329,3 +329,44 @@ describe('atalho para o banco de questões', () => {
     expect(screen.queryByRole('button', { name: /^Questões: / })).toBeNull();
   });
 });
+
+describe('aviso do sininho abre o que ele descreve (mentor)', () => {
+  const props = { isMentor: true, onReload: vi.fn(async () => {}), onError: vi.fn() };
+  const twoWeeks: PlanDetail = {
+    ...detail,
+    weeks: [...detail.weeks, { ...detail.weeks[0], id: 'w2', number: 2, start_date: '2026-12-20', end_date: '2026-12-26' }],
+    tasks: [...detail.tasks, task({ id: 't3', week_id: 'w2', discipline_name: 'Direito Constitucional', block_id: null })],
+  };
+
+  it('aviso de bloco: abre o pop-up da tarefa com as sessões, mesmo em outra meta', () => {
+    const done = vi.fn();
+    render(
+      <PlanDetailView
+        {...props}
+        detail={{ ...twoWeeks, today: '2026-12-21' }}
+        focus={{ studentId: 's1', assignmentId: 'a1', kind: 'task', refId: 't1', nonce: 7 }}
+        onFocusDone={done}
+      />,
+    );
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('Corrija todas as questões.')).toBeTruthy();
+    expect(within(dialog).getByText(/40/)).toBeTruthy();
+    expect(done).toHaveBeenCalledWith(7);
+    // a meta mostrada atrás do pop-up é a da tarefa (Meta 1), não a atual (Meta 2)
+    expect(screen.getAllByText('Meta 1').length).toBeGreaterThan(0);
+  });
+
+  it('aviso de meta: mostra a meta do aviso, sem pop-up', () => {
+    render(
+      <PlanDetailView {...props} detail={twoWeeks} focus={{ studentId: 's1', assignmentId: 'a1', kind: 'week', refId: 'w2', nonce: 1 }} />,
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: /Direito Constitucional/ })).toBeTruthy();
+  });
+
+  it('tarefa que não existe mais: avisa em vez de abrir', () => {
+    render(<PlanDetailView {...props} detail={detail} focus={{ studentId: 's1', assignmentId: 'a1', kind: 'task', refId: 'sumiu', nonce: 2 }} />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText(/não está mais no plano/)).toBeTruthy();
+  });
+});
