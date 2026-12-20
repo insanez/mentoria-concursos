@@ -1,5 +1,5 @@
 // Sininho do mentor: contador de avisos não lidos e lista dos mais recentes.
-// Clicar num aviso abre a ficha do aluno ("Acompanhar aluno").
+// Clicar num aviso abre a ficha do aluno ("Acompanhar aluno") já no bloco ou na meta do aviso.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Bell, CheckCircle2, Trophy } from 'lucide-react';
@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 /** De quanto em quanto tempo o sininho procura avisos novos. */
 const POLL_MS = 60_000;
 
-export function NotificationBell({ onOpenStudent }: { onOpenStudent: (studentId: string) => void }) {
+export function NotificationBell({ onOpen }: { onOpen: (notification: MentorNotification) => void }) {
   const [items, setItems] = useState<MentorNotification[]>([]);
   const [unread, setUnread] = useState(0);
   const [open, setOpen] = useState(false);
@@ -106,7 +106,7 @@ export function NotificationBell({ onOpenStudent }: { onOpenStudent: (studentId:
                 return (
                   <DropdownMenu.Item
                     key={n.id}
-                    onSelect={() => onOpenStudent(n.student_id)}
+                    onSelect={() => onOpen(n)}
                     className={cn(
                       'flex cursor-pointer gap-2.5 px-3 py-2 outline-none data-[highlighted]:bg-accent',
                       fresh && 'bg-primary/5',

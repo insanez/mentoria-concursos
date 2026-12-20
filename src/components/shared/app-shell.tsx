@@ -18,6 +18,7 @@ import {
 import { BrandLogo, BrandMark, BrandWordmark } from '@/components/shared/brand';
 import { NavLink } from '@/components/shared/nav-link';
 import { NotificationBell } from '@/components/mentor/notification-bell';
+import { requestPlanFocus } from '@/lib/plan-focus';
 import { StudentManagerDialog } from '@/components/mentor/student-manager-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -284,8 +285,15 @@ export function AppShell({
           <div className="flex items-center gap-1.5 shrink-0">
             {isMentor ? (
               <NotificationBell
-                onOpenStudent={(studentId) => {
-                  if (students.some((st) => st.id === studentId)) setActiveStudentId(studentId);
+                onOpen={(n) => {
+                  if (students.some((st) => st.id === n.student_id)) setActiveStudentId(n.student_id);
+                  // Abre o pop-up do bloco (ou a meta) que o aviso descreve.
+                  requestPlanFocus({
+                    studentId: n.student_id,
+                    assignmentId: n.assignment_id,
+                    kind: n.kind === 'week_done' ? 'week' : 'task',
+                    refId: n.ref_id,
+                  });
                   onTabChange('plans');
                 }}
               />

@@ -14,6 +14,7 @@ import type { FlashcardFocus } from '@/components/flashcards/flashcards-page';
 import { StudentRankCard } from '@/components/student/rank-card';
 import { GeneralGuidelinesButton } from './general-guidelines';
 import { PlanDetailView } from './plan-detail-view';
+import { clearPlanFocus, currentPlanFocus, usePlanFocus } from '@/lib/plan-focus';
 
 export function PlansPage({
   isMentor,
@@ -30,6 +31,8 @@ export function PlansPage({
 }) {
   const { activeStudentId, students, settings, session, refreshData } = useMentoria();
   const [overview, setOverview] = useState<PlanOverview | null>(null);
+  /** Aluno do overview carregado (o mentor pode ter acabado de trocar de aluno). */
+  const [overviewFor, setOverviewFor] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<PlanDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -64,6 +67,7 @@ export function PlansPage({
   const loadOverview = useCallback(async () => {
     const ov = await plansApi.overview(studentId);
     setOverview(ov);
+    setOverviewFor(studentId);
     return ov;
   }, [studentId]);
 
@@ -83,7 +87,11 @@ export function PlansPage({
     (async () => {
       try {
         const ov = await loadOverview();
-        const active = ov.assignments.find((a) => a.status === 'active') ?? ov.assignments[0] ?? null;
+        // Clique num aviso do sininho: abre o plano do aviso (pode ser um do histórico).
+        const pending = currentPlanFocus();
+        const focused = isMentor ? ov.assignments.find((a) => a.id === pending?.assignmentId) : undefined;
+        if (pending && !focused) clearPlanFocus(pending.nonce); // plano de outro aluno ou apagado
+        const active = focused ?? ov.assignments.find((a) => a.status === 'active') ?? ov.assignments[0] ?? null;
         if (cancelled) return;
         setSelectedId(active?.id ?? null);
         await loadDetail(active?.id ?? null);
@@ -96,7 +104,22 @@ export function PlansPage({
     return () => {
       cancelled = true;
     };
-  }, [loadOverview, loadDetail]);
+  }, [loadOverview, loadDetail, isMentor]);
+
+  // Aviso clicado com a ficha já aberta no mesmo aluno: troca para o plano do aviso, se preciso.
+  const focus = usePlanFocus();
+  useEffect(() => {
+    if (!isMentor || !focus || loading || focus.assignmentId === selectedId) return;
+    // Overview de outro aluno: a carga do aluno novo (acima) cuida do pedido.
+    if (!overview || overviewFor !== focus.studentId) return;
+    if (!overview.assignments.some((a) => a.id === focus.assignmentId)) {
+      clearPlanFocus(focus.nonce); // plano que não existe mais
+      return;
+    }
+    setSelectedId(focus.assignmentId);
+    loadDetail(focus.assignmentId).catch((err) => setError(err instanceof Error ? err.message : String(err)));
+  }, [isMentor, focus, loading, selectedId, overview, overviewFor, loadDetail]);
+  const planFocus = isMentor && focus && detail?.assignment.id === focus.assignmentId ? focus : null;
 
   const reload = useCallback(async () => {
     setError(null);
@@ -200,6 +223,8 @@ export function PlansPage({
           onOpenQuestions={onOpenQuestions}
           onFlashcardsChanged={() => void loadFlashcards()}
           lowAccuracyThreshold={settings.low_accuracy_threshold}
+          focus={planFocus}
+          onFocusDone={clearPlanFocus}
         />
       ) : (
         <p className="text-sm text-muted-foreground">

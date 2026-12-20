@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ChevronDown,
@@ -54,6 +54,7 @@ import {
   type TaskStats,
 } from '@/lib/plan-calc';
 import type { PlanBlock, PlanDetail, PlanSession, PlanTask, PlanWeek } from '@/lib/plan-types';
+import type { PlanFocus } from '@/lib/plan-focus';
 import { STUDENT_QUESTIONS_ENABLED } from '@/lib/question-types';
 import { plansApi } from '@/lib/plans-api';
 import { cn } from '@/lib/utils';
@@ -91,6 +92,8 @@ export function PlanDetailView({
   questionBlocks,
   onOpenQuestions,
   lowAccuracyThreshold = 65,
+  focus,
+  onFocusDone,
 }: {
   detail: PlanDetail;
   isMentor: boolean;
@@ -105,6 +108,9 @@ export function PlanDetailView({
   /** Só mentor: blocos do modelo com questões aprovadas no banco, e como abri-las. */
   questionBlocks?: ReadonlySet<string>;
   onOpenQuestions?: (templateBlockId: string) => void;
+  /** Só mentor: tarefa ou meta de um aviso do sininho, para abrir já no que o aviso descreve. */
+  focus?: PlanFocus | null;
+  onFocusDone?: (nonce: number) => void;
 }) {
   const stats = useMemo(() => computeTaskStats(detail.tasks, detail.sessions), [detail]);
   const revisited = useMemo(() => revisitedTaskIds(detail.tasks, detail.sessions), [detail.tasks, detail.sessions]);
@@ -152,6 +158,31 @@ export function PlanDetailView({
     }
   };
 
+  // Aviso do sininho: abre o pop-up da tarefa (com as sessões) ou mostra a meta concluída.
+  const [focusTaskId, setFocusTaskId] = useState<string | null>(null);
+  const [focusMissing, setFocusMissing] = useState(false);
+  const weekCardRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!focus) return;
+    const task = focus.kind === 'task' ? detail.tasks.find((t) => t.id === focus.refId) : undefined;
+    const weekIdOf = focus.kind === 'week' ? focus.refId : task?.week_id;
+    const found = detail.weeks.some((w) => w.id === weekIdOf);
+    setFocusMissing(!found);
+    if (found) {
+      setWeekId(weekIdOf ?? null);
+      setView('week');
+      setOverviewOpen(false);
+      setFocusTaskId(task?.id ?? null);
+      if (!task) requestAnimationFrame(() => weekCardRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
+    }
+    onFocusDone?.(focus.nonce);
+  }, [focus, detail.tasks, detail.weeks, onFocusDone]);
+  const focusTask = focusTaskId ? (detail.tasks.find((t) => t.id === focusTaskId) ?? null) : null;
+  const closeFocusThen = (fn: () => void) => () => {
+    setFocusTaskId(null);
+    fn();
+  };
+
   if (!week) {
     return <p className="text-sm text-muted-foreground">Este plano não tem metas.</p>;
   }
@@ -168,6 +199,15 @@ export function PlanDetailView({
         <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/60 dark:text-amber-300">
           Plano no histórico (substituído em {formatDateBr(detail.assignment.archived_at?.slice(0, 10))}). Os dados ficam
           guardados para consulta.
+        </div>
+      ) : null}
+
+      {focusMissing ? (
+        <div className="flex items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/60 dark:text-amber-300">
+          <span>O bloco ou a meta deste aviso não está mais no plano (foi apagado ou o plano foi reorganizado).</span>
+          <Button size="xs" variant="ghost" onClick={() => setFocusMissing(false)}>
+            Fechar
+          </Button>
         </div>
       ) : null}
 
@@ -374,7 +414,7 @@ export function PlanDetailView({
             </p>
           ) : null}
 
-          <Card>
+          <Card ref={weekCardRef} className="scroll-mt-4">
             <CardHeader className="pb-2">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
@@ -585,6 +625,27 @@ export function PlanDetailView({
           }}
         />
         </Suspense>
+      ) : null}
+      {focusTask ? (
+        <Dialog open onOpenChange={(o) => !o && setFocusTaskId(null)}>
+          <DialogContent className="max-w-xl">
+            <DialogTitle className="sr-only">{focusTask.discipline_name ?? 'Tarefa'}</DialogTitle>
+            <DialogDescription className="sr-only">Tarefa do aviso: informações completas</DialogDescription>
+            {(() => {
+              const p = rowProps(focusTask);
+              return (
+                <TaskCard
+                  task={focusTask}
+                  weekNumber={detail.weeks.find((w) => w.id === focusTask.week_id)?.number}
+                  {...p}
+                  onLog={closeFocusThen(p.onLog)}
+                  onEdit={closeFocusThen(p.onEdit)}
+                  onQuestions={p.onQuestions ? closeFocusThen(p.onQuestions) : undefined}
+                />
+              );
+            })()}
+          </DialogContent>
+        </Dialog>
       ) : null}
       <TaskEditDialog
         open={editTask !== null}

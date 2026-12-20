@@ -101,7 +101,7 @@ Use o GitHub sempre, por conta própria, sem esperar o Pedro pedir. Ele trabalha
 - `migrations/0018_mentor_notifications.sql`: tabela `mentor_notifications` (`task_done` com `task_kind` base/review/extra, ou `week_done`), `UNIQUE (kind, ref_id)` para não repetir aviso quando o aluno apaga e registra de novo.
 - Gravado em `PlanService.createPlanSession` (`notifyCompletion`) quando a sessão do próprio aluno faz a tarefa atingir a meta de questões; sessão lançada pelo mentor não gera aviso. A meta avisa quando todas as tarefas-base dela estão concluídas (`summarizeWeek().allBaseComplete`).
 - `worker/notifications.ts`: `NotificationService` e `NOTIFICATION_RPC_METHODS` (`listNotifications`, `markNotificationsRead`), só mentor.
-- Tela: `src/components/mentor/notification-bell.tsx` no cabeçalho do `AppShell` (consulta a cada 60 s e ao voltar para a aba; abrir a lista marca tudo como lido; clicar abre "Acompanhar aluno" com o aluno do aviso). Textos em `src/lib/notification-text.ts`. Não funciona no `npm run dev` (sem Worker).
+- Tela: `src/components/mentor/notification-bell.tsx` no cabeçalho do `AppShell` (consulta a cada 60 s e ao voltar para a aba; abrir a lista marca tudo como lido; clicar abre "Acompanhar aluno" com o aluno do aviso já no que ele descreve: aviso de bloco abre o pop-up da tarefa com as sessões, aviso de meta mostra a meta; pedido do Pedro). O pedido passa por `src/lib/plan-focus.ts` (`requestPlanFocus`): `PlansPage` abre o plano do aviso (mesmo do histórico) e `PlanDetailView` recebe `focus`. Se a tarefa ou meta não existe mais, a tela avisa. Textos em `src/lib/notification-text.ts`. Não funciona no `npm run dev` (sem Worker).
 
 ## Flashcards (estilo Anki)
 
