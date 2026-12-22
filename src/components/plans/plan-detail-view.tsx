@@ -28,7 +28,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { formatDateBr } from '@/lib/domain';
-import { buildSuggestions, isStudyable, matchesFilter, type DeckFilter } from '@/lib/flashcard-deck';
+import { buildSuggestions, isStudyable, matchesFilter, practiceCards, type DeckFilter } from '@/lib/flashcard-deck';
 import type { FlashcardList } from '@/lib/flashcard-types';
 import type { CardDefaults } from '@/components/flashcards/card-editor-dialog';
 import {
@@ -103,7 +103,7 @@ export function PlanDetailView({
   onError: (message: string) => void;
   /** Cards do aluno (só no painel do aluno), para os atalhos de flashcards. */
   flashcards?: FlashcardList | null;
-  onOpenFlashcards?: (focus: DeckFilter & { study?: boolean }) => void;
+  onOpenFlashcards?: (focus: DeckFilter & { study?: boolean; practice?: boolean }) => void;
   onFlashcardsChanged?: () => void;
   /** Só mentor: blocos do modelo com questões aprovadas no banco, e como abri-las. */
   questionBlocks?: ReadonlySet<string>;
@@ -147,6 +147,12 @@ export function PlanDetailView({
   };
   const cardsToday = (f: DeckFilter) =>
     flashcards ? flashcards.cards.filter((c) => matchesFilter(c, f) && isStudyable(c, flashcards.day_end)).length : 0;
+  /** Cards do treino livre, quando os de hoje já estão em dia. */
+  const cardsPractice = (f: DeckFilter) =>
+    flashcards && cardsToday(f) === 0 ? practiceCards(flashcards.cards, f).length : 0;
+  /** Do bloco, vai direto responder: os de hoje ou, se já estão em dia, o treino livre. */
+  const openDeck = (f: DeckFilter) =>
+    onOpenFlashcards?.({ ...f, ...(cardsToday(f) > 0 ? { study: true } : cardsPractice(f) > 0 ? { practice: true } : {}) });
   const cardsTotal = (f: DeckFilter) => (flashcards ? flashcards.cards.filter((c) => matchesFilter(c, f)).length : 0);
 
   const act = async (fn: () => Promise<unknown>) => {
@@ -501,6 +507,7 @@ export function PlanDetailView({
                     const deck = deckOf(t);
                     const today = cardsToday(deck);
                     const total = cardsTotal(deck);
+                    const practice = cardsPractice(deck);
                     return (
                       <div className="-mt-1 mb-1 flex flex-wrap items-center justify-end gap-2 px-1 text-[11px] text-muted-foreground">
                         <span>
@@ -511,9 +518,9 @@ export function PlanDetailView({
                           size="xs"
                           variant="outline"
                           className="border-primary/30 text-primary"
-                          onClick={() => onOpenFlashcards({ ...deck, study: today > 0 })}
+                          onClick={() => openDeck(deck)}
                         >
-                          {today > 0 ? 'Fazer flashcards deste assunto' : 'Ver cards'}
+                          {today > 0 ? 'Fazer flashcards deste assunto' : practice > 0 ? `Treinar de novo (${practice})` : 'Ver cards'}
                         </Button>
                       </div>
                     );
@@ -705,7 +712,7 @@ export function PlanDetailView({
     if (isMentor || !onOpenFlashcards || !flashcards) return {};
     const deck = deckOf(t);
     const today = cardsToday(deck);
-    return { today, total: cardsTotal(deck), onOpen: () => onOpenFlashcards({ ...deck, study: today > 0 }) };
+    return { today, practice: cardsPractice(deck), total: cardsTotal(deck), onOpen: () => openDeck(deck) };
   }
 
   /**
@@ -1296,7 +1303,7 @@ function EssayBox({ week, canWrite, onToggle }: { week: PlanWeek; canWrite: bool
 }
 
 /** Sem `onOpen` (mentor), mostra só o aviso. */
-type FlashcardHint = { today?: number; total?: number; onOpen?: () => void };
+type FlashcardHint = { today?: number; practice?: number; total?: number; onOpen?: () => void };
 
 type TaskRowProps = {
   task: PlanTask;
@@ -1540,7 +1547,11 @@ function TaskCard({
           </span>
           {flashcardHint.onOpen && flashcardHint.total ? (
             <Button size="xs" variant="outline" className="border-primary/30 text-primary" onClick={flashcardHint.onOpen}>
-              {flashcardHint.today ? `Fazer flashcards deste assunto (${flashcardHint.today})` : 'Ver cards'}
+              {flashcardHint.today
+                ? `Fazer flashcards deste assunto (${flashcardHint.today})`
+                : flashcardHint.practice
+                  ? `Treinar de novo (${flashcardHint.practice})`
+                  : 'Ver cards'}
             </Button>
           ) : null}
         </div>

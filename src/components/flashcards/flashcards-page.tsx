@@ -13,6 +13,7 @@ import {
   countCards,
   isStudyable,
   matchesFilter,
+  practiceCards,
   type DeckCounts,
   type DeckFilter,
 } from '@/lib/flashcard-deck';
@@ -29,9 +30,11 @@ import { StudySession } from './study-session';
 export interface FlashcardFocus extends DeckFilter {
   /** Abrir direto a sessão de estudo. */
   study?: boolean;
+  /** Abrir direto o treino livre (os de hoje já estão em dia). */
+  practice?: boolean;
 }
 
-type View = { kind: 'decks' } | { kind: 'stats' } | { kind: 'cards'; filter: DeckFilter | null } | { kind: 'study'; filter: DeckFilter | null; queue: Flashcard[] };
+type View = { kind: 'decks' } | { kind: 'stats' } | { kind: 'cards'; filter: DeckFilter | null } | { kind: 'study'; filter: DeckFilter | null; queue: Flashcard[]; practice?: boolean };
 
 /** Quantos cards a lista mostra por vez (o resto entra em "Mostrar mais"). */
 const PAGE_SIZE = 60;
@@ -125,14 +128,24 @@ export function FlashcardsPage({
     [data],
   );
 
+  /** Treino livre: responde de novo sem gravar nada (agenda, estatísticas e ranking ficam iguais). */
+  const startPractice = useCallback(
+    (filter: DeckFilter | null, list: FlashcardList | null = data) => {
+      if (!list) return;
+      setView({ kind: 'study', filter, queue: practiceCards(list.cards, filter), practice: true });
+    },
+    [data],
+  );
+
   // Atalho vindo do plano ("Fazer flashcards deste assunto").
   useEffect(() => {
     if (!focus || !data) return;
     const filter = { subject: focus.subject, topic: focus.topic ?? null };
     if (focus.study) startStudy(filter, data);
+    else if (focus.practice) startPractice(filter, data);
     else setView({ kind: 'cards', filter });
     onFocusHandled?.();
-  }, [focus, data, startStudy, onFocusHandled]);
+  }, [focus, data, startStudy, startPractice, onFocusHandled]);
 
   const upsert = (card: Flashcard) =>
     setData((d) => (d ? { ...d, cards: d.cards.some((c) => c.id === card.id) ? d.cards.map((c) => (c.id === card.id ? card : c)) : [...d.cards, card] } : d));
@@ -176,6 +189,7 @@ export function FlashcardsPage({
       <>
         <StudySession
           initialQueue={view.queue}
+          practice={view.practice}
           filter={view.filter}
           capAt={data.cap_at}
           examDate={data.exam_date}
@@ -243,6 +257,7 @@ export function FlashcardsPage({
     const filter = view.filter;
     const list = filtered;
     const counts = countCards(cards.filter((c) => matchesFilter(c, filter)), data.day_start, data.day_end);
+    const practice = practiceCards(cards, filter).length;
     return (
       <div className="space-y-4">
         {header}
@@ -267,11 +282,22 @@ export function FlashcardsPage({
                 <Plus className="h-4 w-4" /> Card aqui
               </Button>
             ) : null}
-            <Button size="sm" disabled={counts.fresh + counts.due === 0} onClick={() => startStudy(filter)}>
-              <Play className="h-4 w-4" /> Estudar ({counts.fresh + counts.due})
-            </Button>
+            {counts.fresh + counts.due === 0 && practice > 0 ? (
+              <Button size="sm" onClick={() => startPractice(filter)}>
+                <RotateCcw className="h-4 w-4" /> Treinar de novo ({practice})
+              </Button>
+            ) : (
+              <Button size="sm" disabled={counts.fresh + counts.due === 0} onClick={() => startStudy(filter)}>
+                <Play className="h-4 w-4" /> Estudar ({counts.fresh + counts.due})
+              </Button>
+            )}
           </div>
         </div>
+        {counts.fresh + counts.due === 0 && practice > 0 ? (
+          <p className="text-xs text-muted-foreground">
+            Os cards de hoje já estão em dia ✓ Eles voltam sozinhos na data de cada um. Se quiser, treine de novo agora: o treino não muda essas datas.
+          </p>
+        ) : null}
         <div className="relative max-w-sm">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input className="pl-8 text-base sm:text-sm" placeholder="Buscar nos cards..." value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -359,6 +385,14 @@ export function FlashcardsPage({
 
   const deckAction = (counts: DeckCounts, filter: DeckFilter, strong = false) => {
     const today = counts.fresh + counts.due;
+    const practice = today === 0 ? practiceCards(cards, filter).length : 0;
+    if (practice > 0) {
+      return (
+        <Button size="sm" variant="outline" title="Em dia. O treino não muda a data de volta dos cards." onClick={() => startPractice(filter)}>
+          Treinar ({practice})
+        </Button>
+      );
+    }
     return today === 0 ? (
       <Button size="sm" variant="outline" onClick={() => setView({ kind: 'cards', filter })}>
         Ver cards

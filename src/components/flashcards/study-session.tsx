@@ -23,9 +23,13 @@ const GRADE_LABELS: Record<Rating, string> = { 1: 'Errei', 2: 'Difícil', 3: 'Bo
 
 type Answer = { kind: 'ce'; value: 'C' | 'E' } | { kind: 'mc'; value: number } | { kind: 'open' };
 
-/** Sessão de estudo estilo Anki: responde, vê o gabarito e o comentário e avalia. */
+/**
+ * Sessão de estudo estilo Anki: responde, vê o gabarito e o comentário e avalia.
+ * `practice` = treino livre: nada é gravado; o card errado volta no fim da fila.
+ */
 export function StudySession({
   initialQueue,
+  practice = false,
   filter,
   capAt,
   examDate,
@@ -35,6 +39,7 @@ export function StudySession({
   onExit,
 }: {
   initialQueue: Flashcard[];
+  practice?: boolean;
   filter: DeckFilter | null;
   capAt: string | null;
   examDate: string | null;
@@ -59,7 +64,13 @@ export function StudySession({
   }, []);
 
   const current = queue.find((c) => c.id === currentId) ?? null;
-  const next = useMemo(() => pickNextCard(queue, forceAhead ? Number.MAX_SAFE_INTEGER : now), [queue, now, forceAhead]);
+  const next = useMemo(
+    () =>
+      practice
+        ? { card: queue[0] ?? null, waitUntil: null }
+        : pickNextCard(queue, forceAhead ? Number.MAX_SAFE_INTEGER : now),
+    [practice, queue, now, forceAhead],
+  );
 
   useEffect(() => {
     if (current) return;
@@ -98,6 +109,16 @@ export function StudySession({
   const rate = useCallback(
     async (rating: Rating) => {
       if (!current || !answer || saving) return;
+      if (practice) {
+        setDone((n) => n + 1);
+        setQueue((q) => {
+          const rest = q.filter((c) => c.id !== current.id);
+          return rating === 1 ? [...rest, current] : rest;
+        });
+        setCurrentId(null);
+        setAnswer(null);
+        return;
+      }
       setSaving(true);
       setError(null);
       try {
@@ -116,7 +137,7 @@ export function StudySession({
         setSaving(false);
       }
     },
-    [current, answer, saving, onReview, correct, dayEnd],
+    [current, answer, saving, practice, onReview, correct, dayEnd],
   );
 
   // Atalhos de teclado.
@@ -144,11 +165,14 @@ export function StudySession({
       }
       return;
     }
-    if (/^[1-4]$/.test(key)) {
+    if (!practice && /^[1-4]$/.test(key)) {
       const r = Number(key) as Rating;
       if (correct === true && r === 1) return;
       e.preventDefault();
       void rate(r);
+    } else if (practice && correct === null && key === '1') {
+      e.preventDefault();
+      void rate(1);
     } else if (key === ' ' || key === 'enter') {
       e.preventDefault();
       void rate(3);
@@ -197,9 +221,10 @@ export function StudySession({
             ) : (
               <>
                 <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-600" />
-                <p className="font-semibold">Parabéns, você terminou por hoje!</p>
+                <p className="font-semibold">{practice ? 'Treino concluído!' : 'Parabéns, você terminou por hoje!'}</p>
                 <p className="text-sm text-muted-foreground">
                   {done === 0 ? 'Não há cards para estudar agora.' : `${done} ${done === 1 ? 'resposta' : 'respostas'} nesta sessão.`}
+                  {practice ? ' Os cards continuam voltando nas datas de antes.' : ''}
                 </p>
                 <Button onClick={onExit}>Voltar aos baralhos</Button>
               </>
@@ -234,11 +259,15 @@ export function StudySession({
           <span>
             Card {done + 1} de {total}
           </span>
-          <span className="flex gap-3 font-semibold">
-            <span className="text-sky-600 dark:text-sky-400">{counts.fresh} novos</span>
-            <span className="text-rose-600 dark:text-rose-400">{counts.learning} aprendendo</span>
-            <span className="text-emerald-600 dark:text-emerald-400">{counts.review} revisões</span>
-          </span>
+          {practice ? (
+            <span>Treino · não muda a data dos cards</span>
+          ) : (
+            <span className="flex gap-3 font-semibold">
+              <span className="text-sky-600 dark:text-sky-400">{counts.fresh} novos</span>
+              <span className="text-rose-600 dark:text-rose-400">{counts.learning} aprendendo</span>
+              <span className="text-emerald-600 dark:text-emerald-400">{counts.review} revisões</span>
+            </span>
+          )}
         </div>
         <Progress value={total ? (done / total) * 100 : 0} className="h-1.5" />
       </div>
@@ -365,7 +394,7 @@ export function StudySession({
                   <p>
                     <strong>{correct ? 'Você acertou!' : 'Você errou.'}</strong>{' '}
                     {correct
-                      ? 'Agora diga como foi para lembrar:'
+                      ? practice ? '' : 'Agora diga como foi para lembrar:'
                       : `Gabarito: ${current.kind === 'ce' ? (current.answer === 'C' ? 'CERTO' : 'ERRADO') : LETTERS[Number(current.answer)]}.`}
                   </p>
                 </div>
@@ -380,8 +409,25 @@ export function StudySession({
               <div className="max-md:sticky max-md:bottom-[calc(3.5rem+env(safe-area-inset-bottom))] max-md:z-10 max-md:-mx-4 max-md:border-t max-md:border-border max-md:bg-card/95 max-md:px-4 max-md:py-3 max-md:backdrop-blur">
               {correct === false ? (
                 <Button className="w-full h-12 sm:h-10 text-base sm:text-sm" disabled={saving} onClick={() => void rate(1)}>
-                  Próximo · volta em {previews ? formatInterval(new Date(), previews[1].due_at) : '1 min'}
+                  {practice
+                    ? 'Próximo · volta no fim do treino'
+                    : `Próximo · volta em ${previews ? formatInterval(new Date(), previews[1].due_at) : '1 min'}`}
                 </Button>
+              ) : practice ? (
+                correct === true ? (
+                  <Button className="w-full h-12 sm:h-10 text-base sm:text-sm" onClick={() => void rate(3)}>
+                    Próximo
+                  </Button>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button variant="outline" className="h-12 sm:h-10" onClick={() => void rate(1)}>
+                      Errei
+                    </Button>
+                    <Button className="h-12 sm:h-10" onClick={() => void rate(3)}>
+                      Acertei
+                    </Button>
+                  </div>
+                )
               ) : (
                 <div className={cn('grid gap-2', correct === true ? 'grid-cols-3' : 'grid-cols-4')}>
                   {correct === true ? null : ratingButton(1)}
@@ -400,8 +446,10 @@ export function StudySession({
 
       <p className="hidden sm:block [@media(pointer:coarse)]:hidden text-center text-[11px] text-muted-foreground">
         Atalhos: {current.kind === 'ce' ? 'C ou E respondem' : current.kind === 'mc' ? 'A–E (ou 1–5) respondem' : 'espaço mostra a resposta'} ·{' '}
-        {current.kind === 'open' ? '1 a 4 avaliam' : '2, 3 e 4 avaliam'} · Enter = Bom / Próximo
-        {examDate ? ` · Intervalos limitados à data da prova (${formatDateBr(examDate)}).` : ''}
+        {practice
+          ? current.kind === 'open' ? '1 = Errei · Enter = Acertei' : 'Enter = Próximo'
+          : `${current.kind === 'open' ? '1 a 4 avaliam' : '2, 3 e 4 avaliam'} · Enter = Bom / Próximo`}
+        {examDate && !practice ? ` · Intervalos limitados à data da prova (${formatDateBr(examDate)}).` : ''}
       </p>
     </div>
   );

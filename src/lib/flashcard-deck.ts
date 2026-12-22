@@ -56,6 +56,11 @@ export function isStudyable(card: Flashcard, dayEnd: string): boolean {
   return !card.suspended && (card.state === 'new' || card.due_at < dayEnd);
 }
 
+/** Cards do treino livre: todos os do assunto que não estão suspensos, mesmo os que só voltam outro dia. */
+export function practiceCards(cards: Flashcard[], filter: DeckFilter | null): Flashcard[] {
+  return cards.filter((c) => matchesFilter(c, filter) && !c.suspended);
+}
+
 export function countCards(cards: DeckCard[], dayStart: string, dayEnd: string): DeckCounts {
   const c: DeckCounts = { total: 0, fresh: 0, due: 0, overdue: 0, learned: 0 };
   for (const card of cards) {
