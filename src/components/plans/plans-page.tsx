@@ -6,8 +6,7 @@ import { isLocalDevMode } from '@/lib/api';
 import { useMentoria } from '@/lib/mentoria-context';
 import type { PlanDetail, PlanOverview } from '@/lib/plan-types';
 import { plansApi } from '@/lib/plans-api';
-import { questionsApi } from '@/lib/questions-api';
-import { optionBlocks } from '@/lib/solve-filter';
+import { useQuestionBlocks } from '@/lib/use-question-blocks';
 import type { FlashcardList } from '@/lib/flashcard-types';
 import { flashcardsApi } from '@/lib/flashcards-api';
 import type { FlashcardFocus } from '@/components/flashcards/flashcards-page';
@@ -55,14 +54,8 @@ export function PlansPage({
   const student = students.find((s) => s.id === activeStudentId);
 
   // Blocos com questões aprovadas no banco (para o aluno, só as do concurso dele).
-  const [questionBlocks, setQuestionBlocks] = useState<ReadonlySet<string>>(new Set());
-  useEffect(() => {
-    if (!onOpenQuestions || isLocalDevMode) return;
-    questionsApi.solveFilters().then(
-      (rows) => setQuestionBlocks(new Set(rows.flatMap((r) => optionBlocks(r).map((b) => b.id)))),
-      () => setQuestionBlocks(new Set()), // o atalho some, o plano continua
-    );
-  }, [onOpenQuestions]);
+  // Busca de novo a cada recarga do plano e na volta à aba: questão importada com a página aberta aparece.
+  const { blocks: questionBlocks, refresh: refreshQuestionBlocks } = useQuestionBlocks(Boolean(onOpenQuestions) && !isLocalDevMode);
 
   const loadOverview = useCallback(async () => {
     const ov = await plansApi.overview(studentId);
@@ -124,9 +117,10 @@ export function PlansPage({
   const reload = useCallback(async () => {
     setError(null);
     // Aluno: o cartão do topo (rank, questões, dias seguidos) acompanha cada registro.
+    refreshQuestionBlocks();
     await Promise.all([loadDetail(selectedId), isMentor ? null : refreshData()]);
     onChanged?.();
-  }, [loadDetail, selectedId, onChanged, isMentor, refreshData]);
+  }, [loadDetail, selectedId, onChanged, isMentor, refreshData, refreshQuestionBlocks]);
 
   const run = async (fn: () => Promise<void>) => {
     setError(null);
