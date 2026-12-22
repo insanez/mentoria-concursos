@@ -1106,6 +1106,103 @@ describe('edital a partir dos planos', () => {
     });
   });
 
+  describe('migração 0036 (bloco 1 de Processo Penal do PCPE vira três)', () => {
+    const sql = readFileSync(new URL('../migrations/0036_pcpe_processo_penal.sql', import.meta.url), 'utf8');
+    const PROC = 'pcpe-agente-2027:processo-penal';
+    const GROUPED = 'Aplicação da lei processual, inquérito e Lei 12.830/2013.';
+    function plansUntil0036(): PlanFile {
+      const file = structuredClone(BUNDLED_PLANS);
+      const p = file.plans.find((x) => x.id === 'pcpe-agente-2027')!;
+      const d = p.disciplines.find((x) => x.id === PROC)!;
+      d.blocks = d.blocks
+        .filter((b) => !/:b0[78]$/.test(b.id))
+        .map((b, i) => ({ ...b, order: i + 1, topic: i === 0 ? GROUPED : b.topic }));
+      for (const w of p.weeks) {
+        const t = w.tasks.find((x) => x.disciplineId === PROC)!;
+        t.blockId = d.blocks[(w.number - 1) % 6].id;
+        t.cycle = Math.floor((w.number - 1) / 6) + 1;
+      }
+      return file;
+    }
+    /** Como o plano do aluno: 4 blocos de 30 por meta e caderno só em Prisões (b04). */
+    async function assignFour() {
+      await importPlanTemplates(db, plansUntil0036());
+      const a = await ok<{ id: string }>(mentor, 'assignPlan', 'aluno-1', 'pcpe-agente-2027');
+      await ok(mentor, 'regeneratePlan', a.id, { from_week: 1, per_block: { [PROC]: 30 }, weekly_target: { [PROC]: 120 } });
+      db.raw
+        .prepare('UPDATE plan_tasks SET links = ? WHERE block_id = (SELECT id FROM plan_blocks WHERE assignment_id = ? AND template_block_id = ?)')
+        .run(CADERNO, a.id, `${PROC}:b04`);
+      return a.id;
+    }
+    const codesOf = (d: PlanDetail, week: number) =>
+      d.tasks
+        .filter((t) => t.discipline_id === PROC && t.week_id === d.weeks.find((w) => w.number === week)!.id)
+        .sort((a, b) => a.position - b.position)
+        .map((t) => d.blocks.find((b) => b.id === t.block_id)!.template_block_id!.slice(-3));
+
+    it('modelo e edital ficam com 8 blocos; reimportar depois não muda nada', async () => {
+      await importPlanTemplates(db, plansUntil0036());
+      db.raw.exec(sql);
+      db.raw.exec(sql);
+      expect(await importPlanTemplates(db)).toMatchObject({ inserted: 0, updated: 0 });
+      const blocks = BUNDLED_PLANS.plans.find((p) => p.id === 'pcpe-agente-2027')!.disciplines.find((d) => d.id === PROC)!.blocks;
+      expect(blocks).toHaveLength(8);
+      const titles = db.raw.prepare('SELECT title FROM topics WHERE subject_id = ? ORDER BY sort_order').all(`edital:${PROC}`).map((r) => r.title);
+      expect(titles).toEqual(blocks.map((b) => b.topic.replace(/\.$/, '')));
+      expect(db.raw.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name LIKE '_m0036%'").get()).toEqual({ n: 0 });
+    });
+
+    it('no plano ativo, a matéria inteira cabe em duas metas, com as mesmas tarefas, questões e cadernos', async () => {
+      const id = await assignFour();
+      const before = await ok<PlanDetail>(mentor, 'getPlan', id);
+      expect(codesOf(before, 1)).toEqual(['b01', 'b02', 'b03', 'b04']);
+      // Sessão em Prisões na meta 1 não impede: a tarefa continua no mesmo bloco.
+      const prisoes = before.tasks.find(
+        (t) => t.week_id === before.weeks.find((w) => w.number === 1)!.id && t.links.length > 0 && t.discipline_id === PROC,
+      )!;
+      db.raw
+        .prepare("INSERT INTO plan_sessions (id, task_id, student_id, session_date, correct, wrong, resolved, created_at) VALUES ('s1', ?, 'aluno-1', '2026-12-22', 10, 2, 12, 'x')")
+        .run(prisoes.id);
+      db.raw.exec(sql);
+      const rows = db.raw.prepare('SELECT * FROM plan_tasks ORDER BY id').all();
+      db.raw.exec(sql);
+      expect(db.raw.prepare('SELECT * FROM plan_tasks ORDER BY id').all()).toEqual(rows);
+
+      const d = await ok<PlanDetail>(mentor, 'getPlan', id);
+      expect(codesOf(d, 1)).toEqual(['b01', 'b07', 'b08', 'b04']);
+      expect(codesOf(d, 2)).toEqual(['b02', 'b03', 'b05', 'b06']);
+      for (const w of d.weeks.filter((x) => x.number > 2)) {
+        expect(codesOf(d, w.number)).toEqual(w.number % 2 ? ['b01', 'b07', 'b08', 'b02'] : ['b03', 'b04', 'b05', 'b06']);
+      }
+      const mine = d.tasks.filter((t) => t.discipline_id === PROC);
+      expect(mine).toHaveLength(48);
+      const code = (blockId: string | null) => d.blocks.find((b) => b.id === blockId)!.template_block_id!.slice(-3);
+      for (const t of mine) {
+        expect(t.question_target).toBe(30);
+        expect(t.cycle).toBe(Math.ceil(d.weeks.find((w) => w.id === t.week_id)!.number / 2));
+        expect(t.links.length).toBe(code(t.block_id) === 'b04' ? 1 : 0);
+      }
+      expect(code(d.tasks.find((t) => t.id === prisoes.id)!.block_id)).toBe('b04');
+      expect(d.sessions).toHaveLength(1);
+      const others = (p: PlanDetail) => p.tasks.filter((t) => t.discipline_id !== PROC);
+      expect(others(d)).toEqual(others(before));
+    });
+
+    it('plano com sessão num bloco que mudaria de assunto fica como está', async () => {
+      const id = await assignFour();
+      const before = await ok<PlanDetail>(mentor, 'getPlan', id);
+      const grouped = before.blocks.find((b) => b.topic === GROUPED)!;
+      const t = before.tasks.find((x) => x.block_id === grouped.id)!;
+      db.raw
+        .prepare("INSERT INTO plan_sessions (id, task_id, student_id, session_date, correct, wrong, resolved, created_at) VALUES ('s1', ?, 'aluno-1', '2026-12-22', 10, 2, 12, 'x')")
+        .run(t.id);
+      db.raw.exec(sql);
+      const d = await ok<PlanDetail>(mentor, 'getPlan', id);
+      expect(d.tasks).toEqual(before.tasks);
+      expect(d.blocks).toEqual(before.blocks);
+    });
+  });
+
   describe('migração 0032 (Código Penitenciário do PPPE em bloco único)', () => {
     const sql = readFileSync(new URL('../migrations/0032_pppe_codigo_penitenciario_unico.sql', import.meta.url), 'utf8');
     const STATE = 'pppe-policial-penal-2027:legislacao-estadual';
