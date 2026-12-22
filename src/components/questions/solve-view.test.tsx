@@ -133,10 +133,12 @@ describe('tela Resolver', () => {
   });
 
   it('reinicia a matéria escolhida só depois de confirmar e busca as questões de novo', async () => {
-    const onFilterChange = await show();
+    const onFilterChange = vi.fn();
+    render(<SolveView filter={{ scope: 'all' }} onFilterChange={onFilterChange} />);
+    await screen.findByText('Enunciado 1');
     press('Reiniciar matéria');
     // Já vem na matéria da questão aberta, com as respondidas dela somadas (1 + 4).
-    expect(screen.getByRole('combobox', { name: 'Matéria para reiniciar' })).toHaveTextContent('Legislação (5 respondidas)');
+    expect(screen.getByRole('combobox', { name: 'O que reiniciar' })).toHaveTextContent('Matéria inteira: Legislação (5 respondidas)');
     press('Cancelar');
     expect(api.resetDiscipline).not.toHaveBeenCalled();
     api.resetDiscipline.mockResolvedValue(5);
@@ -147,6 +149,17 @@ describe('tela Resolver', () => {
     expect(onFilterChange).toHaveBeenLastCalledWith({ scope: 'all', discipline_id: 'd1' });
     expect(api.solveList).toHaveBeenCalledTimes(2);
     expect(api.solveFilters).toHaveBeenCalledTimes(2);
+  });
+
+  it('com um assunto no filtro, reinicia só ele e continua no mesmo filtro', async () => {
+    const onFilterChange = await show();
+    press('Reiniciar assunto');
+    expect(screen.getByRole('combobox', { name: 'O que reiniciar' })).toHaveTextContent('Só este assunto: Estatuto (1 respondida)');
+    api.resetDiscipline.mockResolvedValue(1);
+    press('Reiniciar 1 questão');
+    expect(await screen.findByText(/Estatuto: 1 questão para resolver de novo/)).toBeInTheDocument();
+    expect(api.resetDiscipline).toHaveBeenCalledWith('d1', { law_id: 'lei-1', block_id: null });
+    expect(onFilterChange).toHaveBeenLastCalledWith({ scope: 'all', discipline_id: null, law_id: 'lei-1', block_id: null });
   });
 
   it('sem questão respondida, não mostra o botão de reiniciar', async () => {

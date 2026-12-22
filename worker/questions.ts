@@ -537,15 +537,21 @@ export class QuestionBankService {
    * Reinicia as minhas questões respondidas da matéria: voltam a "Não resolvidas" na tela Resolver. As
    * respostas continuam no banco, então estatísticas, ranking e metas não mudam. Devolve quantas questões.
    */
-  async resetDisciplineAnswers(disciplineId: unknown): Promise<number> {
-    const discipline = text(disciplineId, 'a matéria', 200);
+  /**
+   * Reinicia as minhas respostas da matéria ou só de um assunto dela (`subject` = lei e/ou bloco do filtro).
+   * Devolve quantas questões voltaram a "Não resolvidas".
+   */
+  async resetDisciplineAnswers(disciplineId: unknown, subject: unknown = {}): Promise<number> {
+    const s = record(subject ?? {});
+    const { where, values } = this.filterSql({ discipline_id: disciplineId, law_id: s.law_id, block_id: s.block_id });
+    if (values.length === 0) throw new HttpError(400, 'Escolha a matéria ou o assunto.');
     const mine = `user_id = ? AND reset_at IS NULL AND question_id IN (
-      SELECT q.id FROM questions q JOIN question_laws l ON l.id = q.law_id WHERE l.discipline_id = ?)`;
+      SELECT q.id FROM questions q JOIN question_laws l ON l.id = q.law_id WHERE ${where.join(' AND ')})`;
     const row = await this.db
       .prepare(`SELECT COUNT(DISTINCT question_id) AS n FROM question_answers WHERE ${mine}`)
-      .bind(this.user.id, discipline)
+      .bind(this.user.id, ...values)
       .first<{ n: number }>();
-    await this.db.prepare(`UPDATE question_answers SET reset_at = ? WHERE ${mine}`).bind(nowIso(), this.user.id, discipline).run();
+    await this.db.prepare(`UPDATE question_answers SET reset_at = ? WHERE ${mine}`).bind(nowIso(), this.user.id, ...values).run();
     return Number(row?.n ?? 0);
   }
 
