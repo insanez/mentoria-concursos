@@ -144,6 +144,7 @@ Use o GitHub sempre, por conta própria, sem esperar o Pedro pedir. Ele trabalha
 - Telas em `src/components/questions/`: `question-bank-page.tsx` e `solve-view.tsx` (Resolver; barra de baixo só com Anterior, Aleatório, Desfazer última ação e Próxima, a pedido do Pedro). O menu "Banco de questões" do mentor abre direto na tela Resolver: a tela de leis, geração com IA, revisão e erros reportados foi tirada de vez (pedido do Pedro). Os métodos continuam no Worker, sem tela.
 - A tela Resolver tem endereço próprio (`src/lib/question-url.ts`): `/resolver?lei=&bloco=&materia=&filtro=nao-resolvidas|errei`. `bloco` é o id do bloco do modelo (`template_block_id`). O histórico do navegador fica em `useMentorNavigation` (`App.tsx`).
 - No plano do mentor, bloco com lei ligada e questões aprovadas mostra "Questões" ao lado da tarefa (`onQuestions` em `plan-detail-view.tsx`).
+- A tela do plano sabe quais blocos têm questões pelo `useQuestionBlocks` (`src/lib/use-question-blocks.ts`): busca ao abrir, a cada recarga do plano (registrar sessão, etc.) e na volta à aba, no máximo uma vez por minuto. Assim, questão importada com a página aberta ganha o botão sem o aluno recarregar (caso do aluno do PCPE em 22/12).
 - Não funciona no `npm run dev` (sem Worker).
 
 ## TEC (teste só do mentor)
