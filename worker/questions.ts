@@ -37,6 +37,7 @@ export const QUESTION_RPC_METHODS = [
   'listSolveQuestions',
   'answerQuestion',
   'undoLastAnswer',
+  'resetDisciplineAnswers',
   'reportQuestion',
   'listQuestionReports',
   'resolveQuestionReport',
@@ -48,6 +49,7 @@ export const STUDENT_QUESTION_METHODS: readonly QuestionRpcMethod[] = [
   'listSolveQuestions',
   'answerQuestion',
   'undoLastAnswer',
+  'resetDisciplineAnswers',
   'reportQuestion',
 ];
 
@@ -77,9 +79,9 @@ const LAW_FROM = `question_laws l
 const QUESTION_COLUMNS = 'q.*, l.name AS law_name, l.reference AS law_reference';
 /** Questão sem bloco próprio vale também nos blocos extras da lei (question_law_blocks). */
 const EXTRA_BLOCK = 'SELECT 1 FROM question_law_blocks lb WHERE q.block_id IS NULL AND lb.law_id = l.id AND lb.block_id';
-/** Minha última resposta da questão (parâmetro: id do usuário). */
+/** Minha última resposta da questão, sem as reiniciadas (parâmetro: id do usuário). */
 const LAST_ANSWER = `LEFT JOIN question_answers a ON a.id = (
-  SELECT MAX(x.id) FROM question_answers x WHERE x.question_id = q.id AND x.user_id = ?)`;
+  SELECT MAX(x.id) FROM question_answers x WHERE x.question_id = q.id AND x.user_id = ? AND x.reset_at IS NULL)`;
 
 function text(value: unknown, field: string, max: number): string {
   if (typeof value !== 'string' || !value.trim()) throw new HttpError(400, `Informe ${field}.`);
@@ -515,20 +517,36 @@ export class QuestionBankService {
     return (results ?? []).map((r) => r.block_id);
   }
 
-  /** Apaga a minha última resposta. null = não há o que desfazer. */
+  /** Apaga a minha última resposta (as reiniciadas não voltam). null = não há o que desfazer. */
   async undoLastAnswer(): Promise<UndoResult | null> {
     const last = await this.db
-      .prepare('SELECT id, question_id, correct, session_id FROM question_answers WHERE user_id = ? ORDER BY id DESC LIMIT 1')
+      .prepare('SELECT id, question_id, correct, session_id FROM question_answers WHERE user_id = ? AND reset_at IS NULL ORDER BY id DESC LIMIT 1')
       .bind(this.user.id)
       .first<{ id: number; question_id: number; correct: number; session_id: string | null }>();
     if (!last) return null;
     await this.db.prepare('DELETE FROM question_answers WHERE id = ? AND user_id = ?').bind(last.id, this.user.id).run();
     if (last.session_id) await new PlanService(this.db, this.user).removeBankAnswer(last.session_id, last.correct === 1);
     const previous = await this.db
-      .prepare('SELECT correct FROM question_answers WHERE user_id = ? AND question_id = ? ORDER BY id DESC LIMIT 1')
+      .prepare('SELECT correct FROM question_answers WHERE user_id = ? AND question_id = ? AND reset_at IS NULL ORDER BY id DESC LIMIT 1')
       .bind(this.user.id, last.question_id)
       .first<{ correct: number }>();
     return { question_id: last.question_id, last_correct: previous ? previous.correct : null };
+  }
+
+  /**
+   * Reinicia as minhas questões respondidas da matéria: voltam a "Não resolvidas" na tela Resolver. As
+   * respostas continuam no banco, então estatísticas, ranking e metas não mudam. Devolve quantas questões.
+   */
+  async resetDisciplineAnswers(disciplineId: unknown): Promise<number> {
+    const discipline = text(disciplineId, 'a matéria', 200);
+    const mine = `user_id = ? AND reset_at IS NULL AND question_id IN (
+      SELECT q.id FROM questions q JOIN question_laws l ON l.id = q.law_id WHERE l.discipline_id = ?)`;
+    const row = await this.db
+      .prepare(`SELECT COUNT(DISTINCT question_id) AS n FROM question_answers WHERE ${mine}`)
+      .bind(this.user.id, discipline)
+      .first<{ n: number }>();
+    await this.db.prepare(`UPDATE question_answers SET reset_at = ? WHERE ${mine}`).bind(nowIso(), this.user.id, discipline).run();
+    return Number(row?.n ?? 0);
   }
 
   // --- Erros reportados -----------------------------------------------------

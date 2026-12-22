@@ -6,7 +6,7 @@ import { filterCounts } from '@/lib/solve-filter';
 import { SolveView } from './solve-view';
 
 vi.mock('@/lib/questions-api', () => ({
-  questionsApi: { solveFilters: vi.fn(), solveList: vi.fn(), answer: vi.fn(), undo: vi.fn(), report: vi.fn() },
+  questionsApi: { solveFilters: vi.fn(), solveList: vi.fn(), answer: vi.fn(), undo: vi.fn(), resetDiscipline: vi.fn(), report: vi.fn() },
 }));
 const api = vi.mocked(questionsApi);
 
@@ -130,6 +130,30 @@ describe('tela Resolver', () => {
     press('RESOLVER QUESTÃO');
     await screen.findByText(/Você acertou/);
     expect(api.solveFilters).toHaveBeenCalledTimes(2);
+  });
+
+  it('reinicia a matéria escolhida só depois de confirmar e busca as questões de novo', async () => {
+    const onFilterChange = await show();
+    press('Reiniciar matéria');
+    // Já vem na matéria da questão aberta, com as respondidas dela somadas (1 + 4).
+    expect(screen.getByRole('combobox', { name: 'Matéria para reiniciar' })).toHaveTextContent('Legislação (5 respondidas)');
+    press('Cancelar');
+    expect(api.resetDiscipline).not.toHaveBeenCalled();
+    api.resetDiscipline.mockResolvedValue(5);
+    press('Reiniciar matéria');
+    press('Reiniciar 5 questões');
+    expect(await screen.findByText(/Legislação: 5 questões para resolver de novo/)).toBeInTheDocument();
+    expect(api.resetDiscipline).toHaveBeenCalledWith('d1');
+    expect(onFilterChange).toHaveBeenLastCalledWith({ scope: 'all', discipline_id: 'd1' });
+    expect(api.solveList).toHaveBeenCalledTimes(2);
+    expect(api.solveFilters).toHaveBeenCalledTimes(2);
+  });
+
+  it('sem questão respondida, não mostra o botão de reiniciar', async () => {
+    api.solveFilters.mockResolvedValue([row({ answered: 0 })]);
+    await show();
+    await screen.findByRole('button', { name: 'Não resolvidas 3' });
+    expect(screen.queryByRole('button', { name: 'Reiniciar matéria' })).toBeNull();
   });
 
   it('avisa quando já resolveu tudo do filtro', async () => {
