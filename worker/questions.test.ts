@@ -473,6 +473,52 @@ describe('revisão e resolução', () => {
     expect(sessionBlocks()).toEqual([{ block: BLOCK, resolved: 2 }, { block: second, resolved: 1 }]);
   });
 
+  it('reiniciar a matéria devolve as questões a "Não resolvidas" sem mudar nenhuma estatística', async () => {
+    await ok(mentor, 'importPlanTemplates');
+    await ok(mentor, 'assignPlan', 'aluno-1', 'pmal-soldado-2027');
+    bankBlock();
+    db.raw
+      .prepare("INSERT INTO question_laws (id, name, template_id, discipline_id, created_at, updated_at) VALUES ('port', 'Crase', 'pmal-soldado-2027', 'outra-materia', '', '')")
+      .run();
+    // `a` e `b` entram na sessão do bloco; `loose` (sem bloco no plano) só no total do banco.
+    db.raw
+      .prepare("INSERT INTO question_laws (id, name, template_id, discipline_id, created_at, updated_at) VALUES ('solta', 'Lei solta', 'pmal-soldado-2027', 'pmal-soldado-2027:legislacao-pmal', '', '')")
+      .run();
+    const [a, b, loose, other] = seed([{}, {}, { law: 'solta' }, { law: 'port' }]);
+    await ok(student, 'answerQuestion', a, 'C');
+    await ok(student, 'answerQuestion', a, 'E');
+    await ok(student, 'answerQuestion', b, 'C');
+    await ok(student, 'answerQuestion', loose, 'E');
+    await ok(student, 'answerQuestion', other, 'C');
+    await ok(mentor, 'answerQuestion', a, 'C');
+    const ids = async (cookie: string, scope: string) => (await ok<SolveQuestion[]>(cookie, 'listSolveQuestions', { scope })).map((q) => q.id);
+    const stats = async () => [
+      (await ok<{ planStudy: PlanStudy }>(student, 'fetchAllData')).planStudy,
+      await ok(student, 'getRanking'),
+      db.raw.prepare('SELECT * FROM plan_sessions ORDER BY id').all(),
+    ];
+    const before = await stats();
+    expect(await ids(student, 'unanswered')).toEqual([]);
+
+    // Três questões (a respondida duas vezes conta uma).
+    expect(await ok(student, 'resetDisciplineAnswers', 'pmal-soldado-2027:legislacao-pmal')).toBe(3);
+    expect(await ids(student, 'unanswered')).toEqual([a, b, loose]);
+    expect(await ids(student, 'wrong')).toEqual([]);
+    expect(await stats()).toEqual(before);
+    // Só a matéria escolhida e só as minhas respostas.
+    expect(await ids(mentor, 'unanswered')).toEqual([b, loose, other]);
+    // Desfazer não alcança o que foi reiniciado.
+    expect(await ok<UndoResult>(student, 'undoLastAnswer')).toEqual({ question_id: other, last_correct: null });
+    expect(await ok(student, 'undoLastAnswer')).toBeNull();
+    // Responder de novo soma mais uma no total.
+    await ok(student, 'answerQuestion', a, 'C');
+    expect(await ids(student, 'unanswered')).toEqual([b, loose, other]);
+    expect(db.raw.prepare('SELECT SUM(resolved) AS n FROM plan_sessions').get()).toEqual({ n: 4 });
+
+    expect(await ok(student, 'resetDisciplineAnswers', 'nao-existe')).toBe(0);
+    expect((await rpc(student, 'resetDisciplineAnswers', '')).status).toBe(400);
+  });
+
   it('desfazer não apaga resposta de outra pessoa', async () => {
     const [a] = seed([{}]);
     db.raw.prepare("INSERT INTO question_answers (user_id, question_id, answer, correct, created_at) VALUES ('aluno-1', ?, 'C', 1, '')").run(a);

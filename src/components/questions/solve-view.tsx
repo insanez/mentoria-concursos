@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, Flag, Shuffle, Undo2, X, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Flag, RotateCcw, Shuffle, Undo2, X, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { AnswerResult, QuestionAnswer, QuestionFilter, SolveFilterOption, SolveQuestion, SolveScope } from '@/lib/question-types';
 import { questionsApi } from '@/lib/questions-api';
-import { filterCounts, type FilterChoice } from '@/lib/solve-filter';
+import { answeredDisciplines, filterCounts, type FilterChoice } from '@/lib/solve-filter';
 import { cn } from '@/lib/utils';
 
 const SCOPES: { id: SolveScope; label: string }[] = [
@@ -37,6 +37,9 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  /** Muda para buscar a lista de novo com o mesmo filtro (depois de reiniciar uma matéria). */
+  const [reload, setReload] = useState(0);
   /** Questão para abrir quando a lista do novo filtro chegar (desfazer fora do filtro atual). */
   const goTo = useRef<number | null>(null);
 
@@ -68,7 +71,7 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
     return () => {
       stale = true;
     };
-  }, [law_id, block_id, discipline_id, scope]);
+  }, [law_id, block_id, discipline_id, scope, reload]);
 
   const question = questions?.[index];
   const result = question ? results[question.id] : undefined;
@@ -131,6 +134,13 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
       loadOptions();
     });
 
+  const afterReset = (d: FilterChoice, count: number) => {
+    setReload((n) => n + 1);
+    loadOptions();
+    onFilterChange({ scope: 'all', discipline_id: d.id });
+    setNotice(`${d.name}: ${questionCount(count)} para resolver de novo. Suas estatísticas não mudaram.`);
+  };
+
   const random = () => {
     if (!questions || questions.length < 2) return;
     const jump = 1 + Math.floor(Math.random() * (questions.length - 1));
@@ -142,6 +152,7 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
   const wrong = questions?.filter((q) => q.last_correct === 0).length ?? 0;
 
   const f = filterCounts(options ?? [], filter);
+  const answered = answeredDisciplines(options ?? []);
 
   return (
     <div className="space-y-3">
@@ -202,6 +213,11 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
               <span className="truncate">Bloco: {f.blockName ?? 'bloco do link'}</span>
               <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </button>
+          ) : null}
+          {answered.length > 0 ? (
+            <Button size="sm" variant="ghost" className="text-muted-foreground sm:ml-auto" disabled={busy} onClick={() => setResetting(true)}>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Reiniciar matéria
+            </Button>
           ) : null}
         </div>
       </div>
@@ -311,7 +327,7 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
                 ? 'Não foi possível carregar as questões.'
                 : 'Carregando questões...'
               : scope === 'unanswered' && f.counts.all > 0
-                ? 'Você já resolveu todas as questões deste filtro. Tente "Errei" para revisar os erros.'
+                ? 'Você já resolveu todas as questões deste filtro. Tente "Errei" para revisar os erros ou "Reiniciar matéria" para fazer de novo.'
                 : scope === 'wrong' && f.counts.all > 0
                   ? 'Nenhum erro neste filtro.'
                   : options?.length === 0
@@ -342,6 +358,14 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
         </footer>
       </section>
 
+      {resetting ? (
+        <ResetDialog
+          onClose={() => setResetting(false)}
+          disciplines={answered}
+          initial={discipline_id ?? question?.discipline_id ?? null}
+          onReset={afterReset}
+        />
+      ) : null}
       {question ? (
         <ReportDialog
           key={question.id}
@@ -424,6 +448,74 @@ function ResultBox({ result, reference }: { result: AnswerResult; reference: str
       </p>
       <p className="break-words">{result.explanation}</p>
     </div>
+  );
+}
+
+const questionCount = (n: number) => (n === 1 ? '1 questão' : `${n} questões`);
+
+/** Escolhe a matéria e confirma: as respondidas voltam a "Não resolvidas", sem mexer nas estatísticas. */
+function ResetDialog({
+  onClose,
+  disciplines,
+  initial,
+  onReset,
+}: {
+  onClose: () => void;
+  /** Matérias com questões respondidas (`count` = quantas). */
+  disciplines: FilterChoice[];
+  initial: string | null;
+  onReset: (discipline: FilterChoice, count: number) => void;
+}) {
+  const [id, setId] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const chosen = disciplines.find((d) => d.id === id);
+  const confirm = async () => {
+    if (!chosen) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const count = await questionsApi.resetDiscipline(chosen.id);
+      onClose();
+      onReset(chosen, count);
+    } catch (err) {
+      setError(message(err));
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Reiniciar matéria</DialogTitle>
+          <DialogDescription>
+            As questões que você já respondeu voltam para "Não resolvidas". O total de questões feitas, os acertos, o ranking e as metas
+            continuam iguais. Não dá para desfazer.
+          </DialogDescription>
+        </DialogHeader>
+        <Select value={chosen?.id ?? ''} onValueChange={setId}>
+          <SelectTrigger aria-label="Matéria para reiniciar" className="h-9 w-full text-sm">
+            <SelectValue placeholder="Escolha a matéria" />
+          </SelectTrigger>
+          <SelectContent className="max-w-[calc(100vw-2rem)]">
+            {disciplines.map((d) => (
+              <SelectItem key={d.id} value={d.id}>
+                {d.name} ({d.count} {d.count === 1 ? 'respondida' : 'respondidas'})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {error ? <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{error}</p> : null}
+        <DialogFooter>
+          <Button size="sm" variant="outline" disabled={busy} onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button size="sm" disabled={busy || !chosen} onClick={() => void confirm()}>
+            {chosen ? `Reiniciar ${questionCount(chosen.count)}` : 'Reiniciar'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

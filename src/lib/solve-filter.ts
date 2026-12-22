@@ -12,6 +12,18 @@ export function optionBlocks(row: SolveFilterOption): { id: string; topic: strin
   return row.block_id ? [{ id: row.block_id, topic: row.block_topic }, ...row.extra_blocks] : row.extra_blocks;
 }
 
+/** Matérias com questão que já respondi (`count` = respondidas), para reiniciar. */
+export function answeredDisciplines(rows: SolveFilterOption[]): FilterChoice[] {
+  const map = new Map<string, FilterChoice>();
+  for (const r of rows) {
+    if (!r.discipline_id || r.answered === 0) continue;
+    const c = map.get(r.discipline_id) ?? { id: r.discipline_id, name: r.discipline_name ?? 'Matéria', count: 0 };
+    c.count += r.answered;
+    map.set(r.discipline_id, c);
+  }
+  return [...map.values()];
+}
+
 /** Opções e contagens do filtro, a partir das linhas (lei + bloco) que posso resolver. */
 export function filterCounts(rows: SolveFilterOption[], filter: QuestionFilter) {
   const sum = (list: SolveFilterOption[]) => list.reduce((n, r) => n + r.total, 0);

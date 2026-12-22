@@ -33,6 +33,8 @@ export const questionsApi = {
   answer: (id: number, answer: QuestionAnswer, blockId: string | null = null) =>
     rpcCall<AnswerResult>('answerQuestion', id, answer, blockId),
   undo: () => rpcCall<UndoResult | null>('undoLastAnswer'),
+  /** Reinicia as minhas respondidas da matéria (sem mexer nas estatísticas). Devolve quantas questões. */
+  resetDiscipline: (disciplineId: string) => rpcCall<number>('resetDisciplineAnswers', disciplineId),
   report: (id: number, note: string) => rpcCall<void>('reportQuestion', id, note),
   reports: () => rpcCall<QuestionReport[]>('listQuestionReports'),
   resolveReport: (id: number) => rpcCall<void>('resolveQuestionReport', id),
