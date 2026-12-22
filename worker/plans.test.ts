@@ -1288,6 +1288,138 @@ describe('edital a partir dos planos', () => {
     });
   });
 
+  describe.each([
+    {
+      nome: 'Lei 6.425/1972', STATE: 'pcpe-agente-2027:legislacao-estadual', keep: 'b02', drop: 'b03', at: 1,
+      UNICO: 'Lei 6.425/1972.', parte1: 'Lei 6.425/1972 — primeira metade.', parte2: 'Lei 6.425/1972 — segunda metade.',
+    },
+    {
+      nome: 'Excel 365', STATE: 'pcpe-agente-2027:informatica', keep: 'b03', drop: 'b04', at: 2,
+      UNICO: 'Excel 365: edição, referências, fórmulas, funções, classificação e gráficos.',
+      parte1: 'Excel 365: edição, referências e fórmulas.', parte2: 'Excel 365: funções, classificação e gráficos.',
+    },
+  ])('migração 0037 ($nome do PCPE em bloco único)', ({ STATE, keep, drop, at, UNICO, parte1, parte2 }) => {
+    const sql = readFileSync(new URL('../migrations/0037_pcpe_blocos_unicos.sql', import.meta.url), 'utf8');
+    const OUTRO = JSON.stringify([{ title: 'Segunda', url: 'https://example.com/segunda' }]);
+    function plansUntil0037(): PlanFile {
+      const file = structuredClone(BUNDLED_PLANS);
+      const p = file.plans.find((x) => x.id === 'pcpe-agente-2027')!;
+      const d = p.disciplines.find((x) => x.id === STATE)!;
+      d.blocks = [
+        ...d.blocks.slice(0, at),
+        { ...d.blocks[at], topic: parte1 },
+        { id: `${STATE}:${drop}`, order: at + 2, topic: parte2 },
+        ...d.blocks.slice(at + 1).map((b) => ({ ...b, order: b.order + 1 })),
+      ];
+      for (const w of p.weeks) {
+        const t = w.tasks.find((x) => x.disciplineId === STATE)!;
+        t.blockId = d.blocks[(w.number - 1) % 6].id;
+        t.cycle = Math.floor((w.number - 1) / 6) + 1;
+      }
+      return file;
+    }
+    /** `perWeek` blocos de 30 por meta. */
+    async function assignHalves(perWeek: number) {
+      await importPlanTemplates(db, plansUntil0037());
+      const a = await ok<{ id: string }>(mentor, 'assignPlan', 'aluno-1', 'pcpe-agente-2027');
+      await ok(mentor, 'regeneratePlan', a.id, { from_week: 1, per_block: { [STATE]: 30 }, weekly_target: { [STATE]: 30 * perWeek } });
+      return a.id;
+    }
+    const inWeek = (d: PlanDetail, week: number) =>
+      d.tasks
+        .filter((t) => t.discipline_id === STATE && t.week_id === d.weeks.find((w) => w.number === week)!.id)
+        .sort((a, b) => a.position - b.position);
+    const tasksOf = (d: PlanDetail, week: number) =>
+      inWeek(d, week).map((t) => [d.blocks.find((b) => b.id === t.block_id)!.topic, t.question_target]);
+    const addSession = (id: string, taskId: string) =>
+      db.raw
+        .prepare("INSERT INTO plan_sessions (id, task_id, student_id, session_date, correct, wrong, resolved, created_at) VALUES (?, ?, 'aluno-1', '2026-12-14', 10, 2, 12, 'x')")
+        .run(id, taskId);
+
+    it('modelo, edital e banco ficam com um bloco; reimportar depois não muda nada', async () => {
+      await importPlanTemplates(db, plansUntil0037());
+      db.raw
+        .prepare("INSERT INTO question_laws (id, template_id, discipline_id, block_id, name, created_at, updated_at) VALUES ('lei-x', 'pcpe-agente-2027', ?, ?, 'Lei', 'x', 'x')")
+        .run(STATE, `${STATE}:${keep}`);
+      db.raw.prepare("INSERT INTO question_law_blocks (law_id, block_id) VALUES ('lei-x', ?)").run(`${STATE}:${drop}`);
+      const addLinks = db.raw.prepare("INSERT INTO plan_template_block_links (template_block_id, links, updated_at) VALUES (?, ?, 'x')");
+      addLinks.run(`${STATE}:${keep}`, CADERNO);
+      addLinks.run(`${STATE}:${drop}`, OUTRO);
+      db.raw.exec(sql);
+      db.raw.exec(sql);
+      expect(await importPlanTemplates(db)).toMatchObject({ inserted: 0, updated: 0 });
+      const blocks = BUNDLED_PLANS.plans.find((p) => p.id === 'pcpe-agente-2027')!.disciplines.find((d) => d.id === STATE)!.blocks;
+      expect(blocks.map((b) => b.order)).toEqual([1, 2, 3, 4, 5]);
+      expect(blocks[at].topic).toBe(UNICO);
+      const titles = db.raw.prepare('SELECT title FROM topics WHERE subject_id = ? ORDER BY sort_order').all(`edital:${STATE}`).map((r) => r.title);
+      expect(titles).toEqual(blocks.map((b) => b.topic.replace(/\.$/, '')));
+      const links = db.raw.prepare('SELECT template_block_id AS id, links FROM plan_template_block_links').all();
+      expect(links.map((r) => [r.id, JSON.parse(String(r.links))])).toEqual([
+        [`${STATE}:${keep}`, [...JSON.parse(CADERNO), ...JSON.parse(OUTRO)]],
+      ]);
+      expect(db.raw.prepare('SELECT COUNT(*) AS n FROM question_law_blocks').get()).toEqual({ n: 0 });
+      expect(db.raw.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name LIKE '_m0037%'").get()).toEqual({ n: 0 });
+    });
+
+    it('no plano ativo, a meta com as duas partes fica com um bloco: soma questões, sessões e cadernos', async () => {
+      const id = await assignHalves(6);
+      const before = await ok<PlanDetail>(mentor, 'getPlan', id);
+      const first = inWeek(before, 1)[at];
+      const second = inWeek(before, 1)[at + 1];
+      addSession('s-1', first.id);
+      addSession('s-2', second.id);
+      db.raw.prepare('UPDATE plan_tasks SET links = ? WHERE block_id = ?').run(CADERNO, first.block_id);
+      db.raw.prepare('UPDATE plan_tasks SET links = ? WHERE block_id = ?').run(OUTRO, second.block_id);
+      db.raw.prepare('UPDATE plan_tasks SET released = (id = ?) WHERE id IN (?, ?)').run(second.id, first.id, second.id);
+      db.raw.prepare("UPDATE plan_blocks SET article_range = 'arts. 1 a 100' WHERE id = ?").run(first.block_id);
+      db.raw.exec(sql);
+      const rows = db.raw.prepare('SELECT * FROM plan_tasks ORDER BY id').all();
+      db.raw.exec(sql);
+      expect(db.raw.prepare('SELECT * FROM plan_tasks ORDER BY id').all()).toEqual(rows);
+
+      const d = await ok<PlanDetail>(mentor, 'getPlan', id);
+      for (const w of d.weeks) {
+        const old = tasksOf(before, w.number);
+        expect(tasksOf(d, w.number)).toEqual([...old.slice(0, at), [UNICO, 60], ...old.slice(at + 2)]);
+      }
+      const both = [...JSON.parse(CADERNO), ...JSON.parse(OUTRO)];
+      expect(d.tasks.filter((t) => t.block_id === first.block_id).map((t) => t.links)).toEqual(Array(12).fill(both));
+      expect(d.tasks.find((t) => t.id === first.id)!.released).toBe(true);
+      expect(d.sessions.map((s) => s.task_id)).toEqual([first.id, first.id]);
+      const mine = d.blocks.filter((b) => b.discipline_id === STATE);
+      expect(mine.map((b) => b.position).sort()).toEqual([1, 2, 3, 4, 5]);
+      expect(mine.find((b) => b.topic === UNICO)!.article_range).toBeNull();
+      const others = (p: PlanDetail) =>
+        p.tasks.filter((t) => !['pcpe-agente-2027:legislacao-estadual', 'pcpe-agente-2027:informatica'].includes(t.discipline_id!));
+      expect(others(d)).toEqual(others(before));
+    });
+
+    it('parte sozinha na meta continua e passa para o bloco único', async () => {
+      const id = await assignHalves(1);
+      const before = await ok<PlanDetail>(mentor, 'getPlan', id);
+      db.raw.exec(sql);
+      const d = await ok<PlanDetail>(mentor, 'getPlan', id);
+      for (const w of d.weeks) {
+        const inPair = [at, at + 1].includes((w.number - 1) % 6);
+        expect(tasksOf(d, w.number)).toEqual(inPair ? [[UNICO, 30]] : tasksOf(before, w.number));
+      }
+      expect(d.tasks).toHaveLength(before.tasks.length);
+    });
+
+    it('flashcards das duas partes vão para o baralho do bloco único', () => {
+      const add = db.raw.prepare(
+        "INSERT INTO flashcards (id, student_id, subject, topic, kind, front_html, due_at, created_at, updated_at) VALUES (?, 'aluno-1', 'Legislação Estadual', ?, 'open', 'x', 'x', 'x', 'x')",
+      );
+      add.run('c1', parte1);
+      add.run('c2', `${parte2} (arts. 90 a 200)`);
+      add.run('c3', 'Lei 6.123/1968 — primeira metade.');
+      db.raw.exec(sql);
+      expect(db.raw.prepare('SELECT topic FROM flashcards ORDER BY id').all().map((r) => r.topic)).toEqual([
+        UNICO, UNICO, 'Lei 6.123/1968 — primeira metade.',
+      ]);
+    });
+  });
+
   it('o aluno só vê no edital os assuntos do plano que o mentor liberou com caderno', async () => {
     const d = await assign('pcpe-agente-2027', 'aluno-1', { release: false });
     db.raw
