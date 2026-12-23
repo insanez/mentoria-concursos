@@ -79,6 +79,27 @@ describe('tela Resolver', () => {
     expect(screen.getByText(/Gabarito: Certo/)).toBeInTheDocument();
   });
 
+  it('questão já resolvida: avisa antes e depois de responder que o total de Resolvidas não aumenta', async () => {
+    await show();
+    expect(screen.queryByText(/Você já resolveu esta questão/)).toBeNull();
+    press('Próxima');
+    const before = title();
+    expect(before).toContain('1 Resolvidas, 1 Acertos e 0 Erros');
+    expect(screen.getByText(/Você já resolveu esta questão e acertou/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: /Certo/ }));
+    press('RESOLVER QUESTÃO');
+    await screen.findByText(/Você acertou/);
+    expect(title()).toBe(before);
+    expect(screen.getByText(/Resposta gravada\. Você já tinha resolvido/)).toBeInTheDocument();
+    // Questão nova soma no total e não mostra o aviso.
+    press('Próxima');
+    fireEvent.click(screen.getByRole('radio', { name: /Certo/ }));
+    press('RESOLVER QUESTÃO');
+    await screen.findByText(/Você acertou/);
+    expect(title()).toContain('2 Resolvidas, 2 Acertos');
+    expect(screen.queryByText(/já tinha resolvido/)).toBeNull();
+  });
+
   it('desfaz a última resposta e volta para aquela questão', async () => {
     await show();
     fireEvent.click(screen.getByRole('radio', { name: /Certo/ }));
