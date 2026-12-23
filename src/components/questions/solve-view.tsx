@@ -25,7 +25,16 @@ const ANY = 'todos';
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
 /** Tela Resolver: uma questão por vez, dentro do filtro que também está na URL. */
-export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; onFilterChange: (f: QuestionFilter) => void }) {
+export function SolveView({
+  filter,
+  onFilterChange,
+  ranked = false,
+}: {
+  filter: QuestionFilter;
+  onFilterChange: (f: QuestionFilter) => void;
+  /** Aluno: as respostas dele contam no ranking (as do mentor não). */
+  ranked?: boolean;
+}) {
   /** Leis e blocos que posso resolver, com as contagens das minhas respostas. */
   const [options, setOptions] = useState<SolveFilterOption[] | null>(null);
   const [questions, setQuestions] = useState<SolveQuestion[] | null>(null);
@@ -316,8 +325,8 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
               {repeated ? (
                 <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs">
                   {result
-                    ? 'Resposta gravada. Você já tinha resolvido esta questão, por isso o total de Resolvidas não aumentou.'
-                    : `Você já resolveu esta questão e ${question.last_correct === 1 ? 'acertou' : 'errou'}. Se responder de novo, o total de Resolvidas não aumenta.`}
+                    ? `Resposta gravada${ranked ? ' e contada no ranking' : ''}. Você já tinha resolvido esta questão, por isso o total de Resolvidas não aumentou.`
+                    : `Você já resolveu esta questão e ${question.last_correct === 1 ? 'acertou' : 'errou'}. Se responder de novo, ${ranked ? 'ela conta de novo no ranking, mas ' : ''}o total de Resolvidas não aumenta.`}
                 </p>
               ) : null}
 

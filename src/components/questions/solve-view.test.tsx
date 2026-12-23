@@ -44,8 +44,8 @@ beforeEach(() => {
   }));
 });
 
-async function show(onFilterChange = vi.fn()) {
-  render(<SolveView filter={{ law_id: 'lei-1', scope: 'all' }} onFilterChange={onFilterChange} />);
+async function show(onFilterChange = vi.fn(), ranked = false) {
+  render(<SolveView filter={{ law_id: 'lei-1', scope: 'all' }} onFilterChange={onFilterChange} ranked={ranked} />);
   await screen.findByText('Enunciado 1');
   return onFilterChange;
 }
@@ -98,6 +98,15 @@ describe('tela Resolver', () => {
     await screen.findByText(/Você acertou/);
     expect(title()).toContain('2 Resolvidas, 2 Acertos');
     expect(screen.queryByText(/já tinha resolvido/)).toBeNull();
+  });
+
+  it('questão já resolvida: ao aluno, diz que ela conta de novo no ranking', async () => {
+    await show(vi.fn(), true);
+    press('Próxima');
+    expect(screen.getByText(/ela conta de novo no ranking, mas o total de Resolvidas não aumenta/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: /Certo/ }));
+    press('RESOLVER QUESTÃO');
+    expect(await screen.findByText(/Resposta gravada e contada no ranking/)).toBeInTheDocument();
   });
 
   it('desfaz a última resposta e volta para aquela questão', async () => {
