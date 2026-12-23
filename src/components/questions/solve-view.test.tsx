@@ -44,8 +44,8 @@ beforeEach(() => {
   }));
 });
 
-async function show(onFilterChange = vi.fn()) {
-  render(<SolveView filter={{ law_id: 'lei-1', scope: 'all' }} onFilterChange={onFilterChange} />);
+async function show(onFilterChange = vi.fn(), ranked = false) {
+  render(<SolveView filter={{ law_id: 'lei-1', scope: 'all' }} onFilterChange={onFilterChange} ranked={ranked} />);
   await screen.findByText('Enunciado 1');
   return onFilterChange;
 }
@@ -77,6 +77,36 @@ describe('tela Resolver', () => {
     expect(screen.queryByText(/Gabarito/)).toBeNull();
     press('Anterior');
     expect(screen.getByText(/Gabarito: Certo/)).toBeInTheDocument();
+  });
+
+  it('questão já resolvida: avisa antes e depois de responder que o total de Resolvidas não aumenta', async () => {
+    await show();
+    expect(screen.queryByText(/Você já resolveu esta questão/)).toBeNull();
+    press('Próxima');
+    const before = title();
+    expect(before).toContain('1 Resolvidas, 1 Acertos e 0 Erros');
+    expect(screen.getByText(/Você já resolveu esta questão e acertou/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: /Certo/ }));
+    press('RESOLVER QUESTÃO');
+    await screen.findByText(/Você acertou/);
+    expect(title()).toBe(before);
+    expect(screen.getByText(/Resposta gravada\. Você já tinha resolvido/)).toBeInTheDocument();
+    // Questão nova soma no total e não mostra o aviso.
+    press('Próxima');
+    fireEvent.click(screen.getByRole('radio', { name: /Certo/ }));
+    press('RESOLVER QUESTÃO');
+    await screen.findByText(/Você acertou/);
+    expect(title()).toContain('2 Resolvidas, 2 Acertos');
+    expect(screen.queryByText(/já tinha resolvido/)).toBeNull();
+  });
+
+  it('questão já resolvida: ao aluno, diz que ela conta de novo no ranking', async () => {
+    await show(vi.fn(), true);
+    press('Próxima');
+    expect(screen.getByText(/ela conta de novo no ranking, mas o total de Resolvidas não aumenta/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: /Certo/ }));
+    press('RESOLVER QUESTÃO');
+    expect(await screen.findByText(/Resposta gravada e contada no ranking/)).toBeInTheDocument();
   });
 
   it('desfaz a última resposta e volta para aquela questão', async () => {

@@ -38,7 +38,7 @@ export function StudentQuestionsPage({
         </h1>
         <p className="text-xs text-muted-foreground">Escolha a matéria e o assunto. "Não resolvidas" mostra só o que você ainda não fez.</p>
       </div>
-      <SolveView filter={filter} onFilterChange={onFilterChange} />
+      <SolveView filter={filter} onFilterChange={onFilterChange} ranked />
     </div>
   );
 }
