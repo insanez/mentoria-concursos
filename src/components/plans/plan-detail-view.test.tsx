@@ -255,6 +255,24 @@ describe('aviso de flashcards em bloco já estudado', () => {
     expect(onOpenFlashcards).toHaveBeenCalledWith({ subject: 'Português', topic: detail.blocks[0].topic, study: true });
   });
 
+  it('aluno em dia com os cards: o bloco abre o treino livre em vez da lista', () => {
+    const onOpenFlashcards = vi.fn();
+    const later = { ...card, state: 'review', due_at: '2026-12-15T12:00:00.000Z' };
+    render(
+      <PlanDetailView
+        detail={repeated}
+        isMentor={false}
+        onReload={vi.fn(async () => {})}
+        onError={vi.fn()}
+        flashcards={{ ...flashcards, cards: [later, { ...later, id: 'c2', suspended: true }] } as unknown as FlashcardList}
+        onOpenFlashcards={onOpenFlashcards}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Estude os flashcards antes/ }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Treinar de novo (1)' }));
+    expect(onOpenFlashcards).toHaveBeenCalledWith({ subject: 'Português', topic: detail.blocks[0].topic, practice: true });
+  });
+
   it('mentor: vê o mesmo aviso, sem botão', () => {
     render(<PlanDetailView detail={repeated} isMentor onReload={vi.fn(async () => {})} onError={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /^Português ·/ }));

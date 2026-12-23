@@ -121,21 +121,16 @@
             {
               "id": "pcpe-agente-2027:informatica:b03",
               "order": 3,
-              "topic": "Excel 365: edição, referências e fórmulas."
-            },
-            {
-              "id": "pcpe-agente-2027:informatica:b04",
-              "order": 4,
-              "topic": "Excel 365: funções, classificação e gráficos."
+              "topic": "Excel 365: edição, referências, fórmulas, funções, classificação e gráficos."
             },
             {
               "id": "pcpe-agente-2027:informatica:b05",
-              "order": 5,
+              "order": 4,
               "topic": "PowerPoint 365: apresentações, objetos, slide mestre e animações."
             },
             {
               "id": "pcpe-agente-2027:informatica:b06",
-              "order": 6,
+              "order": 5,
               "topic": "Redes, internet, intranet, nuvem, e-mail, navegadores, busca, redes sociais, fóruns, deep web, dark web, segurança, malware, antivírus, criptografia e backup."
             }
           ]
@@ -264,26 +259,16 @@
             {
               "id": "pcpe-agente-2027:legislacao-estadual:b02",
               "order": 2,
-              "topic": "Lei 6.425/1972 — primeira metade."
-            },
-            {
-              "id": "pcpe-agente-2027:legislacao-estadual:b03",
-              "order": 3,
-              "topic": "Lei 6.425/1972 — segunda metade."
+              "topic": "Lei 6.425/1972."
             },
             {
               "id": "pcpe-agente-2027:legislacao-estadual:b04",
-              "order": 4,
-              "topic": "Lei 6.123/1968 — primeira metade."
-            },
-            {
-              "id": "pcpe-agente-2027:legislacao-estadual:b05",
-              "order": 5,
-              "topic": "Lei 6.123/1968 — segunda metade."
+              "order": 3,
+              "topic": "Lei 6.123/1968."
             },
             {
               "id": "pcpe-agente-2027:legislacao-estadual:b06",
-              "order": 6,
+              "order": 4,
               "topic": "LC 137/2008 e LC 317/2015."
             }
           ]
@@ -296,31 +281,41 @@
             {
               "id": "pcpe-agente-2027:processo-penal:b01",
               "order": 1,
-              "topic": "Aplicação da lei processual, inquérito e Lei 12.830/2013."
+              "topic": "Aplicação da lei processual penal."
+            },
+            {
+              "id": "pcpe-agente-2027:processo-penal:b07",
+              "order": 2,
+              "topic": "Inquérito policial."
+            },
+            {
+              "id": "pcpe-agente-2027:processo-penal:b08",
+              "order": 3,
+              "topic": "Investigação criminal conduzida pelo delegado de polícia (Lei 12.830/2013)."
             },
             {
               "id": "pcpe-agente-2027:processo-penal:b02",
-              "order": 2,
+              "order": 4,
               "topic": "Provas, perícias, corpo de delito, interrogatório e confissão."
             },
             {
               "id": "pcpe-agente-2027:processo-penal:b03",
-              "order": 3,
+              "order": 5,
               "topic": "Ofendido, testemunhas, reconhecimento, acareação, documentos, indícios e busca e apreensão."
             },
             {
               "id": "pcpe-agente-2027:processo-penal:b04",
-              "order": 4,
+              "order": 6,
               "topic": "Prisões e liberdade provisória."
             },
             {
               "id": "pcpe-agente-2027:processo-penal:b05",
-              "order": 5,
+              "order": 7,
               "topic": "Cautelares e prisão temporária."
             },
             {
               "id": "pcpe-agente-2027:processo-penal:b06",
-              "order": 6,
+              "order": 8,
               "topic": "Juizados Especiais Criminais e disposições constitucionais."
             }
           ]
@@ -590,7 +585,7 @@
             {
               "id": "pcpe-agente-2027:m02:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b02",
+              "blockId": "pcpe-agente-2027:processo-penal:b07",
               "cycle": 1,
               "questionTarget": 80,
               "questionLinks": []
@@ -683,7 +678,7 @@
             {
               "id": "pcpe-agente-2027:m03:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b03",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b04",
               "cycle": 1,
               "questionTarget": 90,
               "questionLinks": []
@@ -691,7 +686,7 @@
             {
               "id": "pcpe-agente-2027:m03:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b03",
+              "blockId": "pcpe-agente-2027:processo-penal:b08",
               "cycle": 1,
               "questionTarget": 80,
               "questionLinks": []
@@ -752,7 +747,7 @@
             {
               "id": "pcpe-agente-2027:m04:informatica",
               "disciplineId": "pcpe-agente-2027:informatica",
-              "blockId": "pcpe-agente-2027:informatica:b04",
+              "blockId": "pcpe-agente-2027:informatica:b05",
               "cycle": 1,
               "questionTarget": 120,
               "questionLinks": []
@@ -784,7 +779,7 @@
             {
               "id": "pcpe-agente-2027:m04:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b04",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b06",
               "cycle": 1,
               "questionTarget": 90,
               "questionLinks": []
@@ -792,7 +787,7 @@
             {
               "id": "pcpe-agente-2027:m04:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b04",
+              "blockId": "pcpe-agente-2027:processo-penal:b02",
               "cycle": 1,
               "questionTarget": 80,
               "questionLinks": []
@@ -853,7 +848,7 @@
             {
               "id": "pcpe-agente-2027:m05:informatica",
               "disciplineId": "pcpe-agente-2027:informatica",
-              "blockId": "pcpe-agente-2027:informatica:b05",
+              "blockId": "pcpe-agente-2027:informatica:b06",
               "cycle": 1,
               "questionTarget": 120,
               "questionLinks": []
@@ -885,15 +880,15 @@
             {
               "id": "pcpe-agente-2027:m05:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b05",
-              "cycle": 1,
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b01",
+              "cycle": 2,
               "questionTarget": 90,
               "questionLinks": []
             },
             {
               "id": "pcpe-agente-2027:m05:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b05",
+              "blockId": "pcpe-agente-2027:processo-penal:b03",
               "cycle": 1,
               "questionTarget": 80,
               "questionLinks": []
@@ -954,8 +949,8 @@
             {
               "id": "pcpe-agente-2027:m06:informatica",
               "disciplineId": "pcpe-agente-2027:informatica",
-              "blockId": "pcpe-agente-2027:informatica:b06",
-              "cycle": 1,
+              "blockId": "pcpe-agente-2027:informatica:b01",
+              "cycle": 2,
               "questionTarget": 120,
               "questionLinks": []
             },
@@ -986,15 +981,15 @@
             {
               "id": "pcpe-agente-2027:m06:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b06",
-              "cycle": 1,
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b02",
+              "cycle": 2,
               "questionTarget": 90,
               "questionLinks": []
             },
             {
               "id": "pcpe-agente-2027:m06:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b06",
+              "blockId": "pcpe-agente-2027:processo-penal:b04",
               "cycle": 1,
               "questionTarget": 80,
               "questionLinks": []
@@ -1055,7 +1050,7 @@
             {
               "id": "pcpe-agente-2027:m07:informatica",
               "disciplineId": "pcpe-agente-2027:informatica",
-              "blockId": "pcpe-agente-2027:informatica:b01",
+              "blockId": "pcpe-agente-2027:informatica:b02",
               "cycle": 2,
               "questionTarget": 120,
               "questionLinks": []
@@ -1087,7 +1082,7 @@
             {
               "id": "pcpe-agente-2027:m07:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b01",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b04",
               "cycle": 2,
               "questionTarget": 90,
               "questionLinks": []
@@ -1095,8 +1090,8 @@
             {
               "id": "pcpe-agente-2027:m07:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b01",
-              "cycle": 2,
+              "blockId": "pcpe-agente-2027:processo-penal:b05",
+              "cycle": 1,
               "questionTarget": 80,
               "questionLinks": []
             },
@@ -1156,7 +1151,7 @@
             {
               "id": "pcpe-agente-2027:m08:informatica",
               "disciplineId": "pcpe-agente-2027:informatica",
-              "blockId": "pcpe-agente-2027:informatica:b02",
+              "blockId": "pcpe-agente-2027:informatica:b03",
               "cycle": 2,
               "questionTarget": 120,
               "questionLinks": []
@@ -1188,7 +1183,7 @@
             {
               "id": "pcpe-agente-2027:m08:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b02",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b06",
               "cycle": 2,
               "questionTarget": 90,
               "questionLinks": []
@@ -1196,8 +1191,8 @@
             {
               "id": "pcpe-agente-2027:m08:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b02",
-              "cycle": 2,
+              "blockId": "pcpe-agente-2027:processo-penal:b06",
+              "cycle": 1,
               "questionTarget": 80,
               "questionLinks": []
             },
@@ -1257,7 +1252,7 @@
             {
               "id": "pcpe-agente-2027:m09:informatica",
               "disciplineId": "pcpe-agente-2027:informatica",
-              "blockId": "pcpe-agente-2027:informatica:b03",
+              "blockId": "pcpe-agente-2027:informatica:b05",
               "cycle": 2,
               "questionTarget": 120,
               "questionLinks": []
@@ -1289,15 +1284,15 @@
             {
               "id": "pcpe-agente-2027:m09:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b03",
-              "cycle": 2,
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b01",
+              "cycle": 3,
               "questionTarget": 90,
               "questionLinks": []
             },
             {
               "id": "pcpe-agente-2027:m09:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b03",
+              "blockId": "pcpe-agente-2027:processo-penal:b01",
               "cycle": 2,
               "questionTarget": 80,
               "questionLinks": []
@@ -1358,7 +1353,7 @@
             {
               "id": "pcpe-agente-2027:m10:informatica",
               "disciplineId": "pcpe-agente-2027:informatica",
-              "blockId": "pcpe-agente-2027:informatica:b04",
+              "blockId": "pcpe-agente-2027:informatica:b06",
               "cycle": 2,
               "questionTarget": 120,
               "questionLinks": []
@@ -1390,15 +1385,15 @@
             {
               "id": "pcpe-agente-2027:m10:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b04",
-              "cycle": 2,
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b02",
+              "cycle": 3,
               "questionTarget": 90,
               "questionLinks": []
             },
             {
               "id": "pcpe-agente-2027:m10:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b04",
+              "blockId": "pcpe-agente-2027:processo-penal:b07",
               "cycle": 2,
               "questionTarget": 80,
               "questionLinks": []
@@ -1459,8 +1454,8 @@
             {
               "id": "pcpe-agente-2027:m11:informatica",
               "disciplineId": "pcpe-agente-2027:informatica",
-              "blockId": "pcpe-agente-2027:informatica:b05",
-              "cycle": 2,
+              "blockId": "pcpe-agente-2027:informatica:b01",
+              "cycle": 3,
               "questionTarget": 120,
               "questionLinks": []
             },
@@ -1491,15 +1486,15 @@
             {
               "id": "pcpe-agente-2027:m11:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b05",
-              "cycle": 2,
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b04",
+              "cycle": 3,
               "questionTarget": 90,
               "questionLinks": []
             },
             {
               "id": "pcpe-agente-2027:m11:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b05",
+              "blockId": "pcpe-agente-2027:processo-penal:b08",
               "cycle": 2,
               "questionTarget": 80,
               "questionLinks": []
@@ -1560,8 +1555,8 @@
             {
               "id": "pcpe-agente-2027:m12:informatica",
               "disciplineId": "pcpe-agente-2027:informatica",
-              "blockId": "pcpe-agente-2027:informatica:b06",
-              "cycle": 2,
+              "blockId": "pcpe-agente-2027:informatica:b02",
+              "cycle": 3,
               "questionTarget": 120,
               "questionLinks": []
             },
@@ -1593,14 +1588,14 @@
               "id": "pcpe-agente-2027:m12:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
               "blockId": "pcpe-agente-2027:legislacao-estadual:b06",
-              "cycle": 2,
+              "cycle": 3,
               "questionTarget": 90,
               "questionLinks": []
             },
             {
               "id": "pcpe-agente-2027:m12:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b06",
+              "blockId": "pcpe-agente-2027:processo-penal:b02",
               "cycle": 2,
               "questionTarget": 80,
               "questionLinks": []
@@ -1753,27 +1748,17 @@
             {
               "id": "pppe-policial-penal-2027:legislacao-estadual:b04",
               "order": 3,
-              "topic": "Constituição estadual — primeira metade."
-            },
-            {
-              "id": "pppe-policial-penal-2027:legislacao-estadual:b05",
-              "order": 4,
-              "topic": "Constituição estadual — segunda metade."
+              "topic": "Constituição estadual."
             },
             {
               "id": "pppe-policial-penal-2027:legislacao-estadual:b06",
-              "order": 5,
+              "order": 4,
               "topic": "LC 422/2019, LC 150/2009, LC 487/2022 e EC 53/2020."
             },
             {
               "id": "pppe-policial-penal-2027:legislacao-estadual:b07",
-              "order": 6,
-              "topic": "Lei 6.123/1968 — primeira metade."
-            },
-            {
-              "id": "pppe-policial-penal-2027:legislacao-estadual:b08",
-              "order": 7,
-              "topic": "Lei 6.123/1968 — segunda metade."
+              "order": 5,
+              "topic": "Lei 6.123/1968."
             }
           ]
         },
@@ -2492,7 +2477,7 @@
             {
               "id": "pppe-policial-penal-2027:m04:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b05",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b06",
               "cycle": 1,
               "questionTarget": 130,
               "questionLinks": []
@@ -2609,7 +2594,7 @@
             {
               "id": "pppe-policial-penal-2027:m05:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b06",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b07",
               "cycle": 1,
               "questionTarget": 130,
               "questionLinks": []
@@ -2734,8 +2719,8 @@
             {
               "id": "pppe-policial-penal-2027:m06:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b07",
-              "cycle": 1,
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b01",
+              "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []
             },
@@ -2851,8 +2836,8 @@
             {
               "id": "pppe-policial-penal-2027:m07:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b08",
-              "cycle": 1,
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b03",
+              "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []
             },
@@ -2952,7 +2937,7 @@
             {
               "id": "pppe-policial-penal-2027:m08:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b01",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b04",
               "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []
@@ -3061,7 +3046,7 @@
             {
               "id": "pppe-policial-penal-2027:m09:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b03",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b06",
               "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []
@@ -3178,7 +3163,7 @@
             {
               "id": "pppe-policial-penal-2027:m10:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b04",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b07",
               "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []
@@ -3295,8 +3280,8 @@
             {
               "id": "pppe-policial-penal-2027:m11:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b05",
-              "cycle": 2,
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b01",
+              "cycle": 3,
               "questionTarget": 130,
               "questionLinks": []
             },
@@ -3412,8 +3397,8 @@
             {
               "id": "pppe-policial-penal-2027:m12:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b06",
-              "cycle": 2,
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b03",
+              "cycle": 3,
               "questionTarget": 130,
               "questionLinks": []
             },
@@ -3537,8 +3522,8 @@
             {
               "id": "pppe-policial-penal-2027:m13:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b07",
-              "cycle": 2,
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b04",
+              "cycle": 3,
               "questionTarget": 130,
               "questionLinks": []
             },
@@ -3654,8 +3639,8 @@
             {
               "id": "pppe-policial-penal-2027:m14:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b08",
-              "cycle": 2,
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b06",
+              "cycle": 3,
               "questionTarget": 130,
               "questionLinks": []
             },

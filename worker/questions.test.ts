@@ -260,6 +260,37 @@ describe('respostas do aluno no plano e no total de questões', () => {
     expect(bankSessions()).toEqual([expect.objectContaining({ resolved: 1, correct: 1 })]);
   });
 
+  it('refazer a mesma questão soma de novo no ranking: bloco aberto, bloco cheio, fora do plano e depois de reiniciar', async () => {
+    await ok(mentor, 'importPlanTemplates');
+    await ok(mentor, 'assignPlan', 'aluno-1', 'pmal-soldado-2027');
+    bankBlock();
+    // Cada tarefa do bloco aceita 1 questão: a primeira resposta enche a da meta 1 e as seguintes passam adiante.
+    db.raw.prepare('UPDATE plan_tasks SET question_target = 1').run();
+    db.raw
+      .prepare("INSERT INTO question_laws (id, name, template_id, discipline_id, created_at, updated_at) VALUES ('solta', 'Lei solta', 'pmal-soldado-2027', 'pmal-soldado-2027:legislacao-pmal', '', '')")
+      .run();
+    const [a, loose] = seed([{}, { law: 'solta' }]);
+    type Row = { is_me: boolean; questions: number; points: number };
+    const me = async () => (await ok<{ rows: Row[] }>(student, 'getRanking')).rows.find((r) => r.is_me)!;
+
+    for (let n = 1; n <= 8; n++) {
+      await ok(student, 'answerQuestion', a, n % 3 === 0 ? 'E' : 'C');
+      expect(await me()).toMatchObject({ questions: n, points: n * 5 });
+    }
+    // Passou pelos dois caminhos: sessões do plano e, com o bloco cheio, respostas soltas do banco.
+    const inSession = Number((db.raw.prepare('SELECT COUNT(session_id) AS n FROM question_answers').get() as { n: number }).n);
+    expect(inSession).toBeGreaterThan(0);
+    expect(inSession).toBeLessThan(8);
+
+    await ok(student, 'answerQuestion', loose, 'C');
+    await ok(student, 'answerQuestion', loose, 'C');
+    expect(await me()).toMatchObject({ questions: 10, points: 50 });
+
+    await ok(student, 'resetDisciplineAnswers', 'pmal-soldado-2027:legislacao-pmal');
+    await ok(student, 'answerQuestion', a, 'C');
+    expect(await me()).toMatchObject({ questions: 11, points: 55 });
+  });
+
   it('o mentor resolvendo não lança nada no plano do aluno', async () => {
     await ok(mentor, 'importPlanTemplates');
     await ok(mentor, 'assignPlan', 'aluno-1', 'pmal-soldado-2027');

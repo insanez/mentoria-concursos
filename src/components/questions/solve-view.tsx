@@ -25,13 +25,22 @@ const ANY = 'todos';
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
 /** Tela Resolver: uma questão por vez, dentro do filtro que também está na URL. */
-export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; onFilterChange: (f: QuestionFilter) => void }) {
+export function SolveView({
+  filter,
+  onFilterChange,
+  ranked = false,
+}: {
+  filter: QuestionFilter;
+  onFilterChange: (f: QuestionFilter) => void;
+  /** Aluno: as respostas dele contam no ranking (as do mentor não). */
+  ranked?: boolean;
+}) {
   /** Leis e blocos que posso resolver, com as contagens das minhas respostas. */
   const [options, setOptions] = useState<SolveFilterOption[] | null>(null);
   const [questions, setQuestions] = useState<SolveQuestion[] | null>(null);
   const [index, setIndex] = useState(0);
   /** Respostas dadas nesta visita: ao voltar para a questão, o gabarito continua aberto. */
-  const [results, setResults] = useState<Record<number, AnswerResult>>({});
+  const [results, setResults] = useState<Record<number, AnswerResult & { repeated: boolean }>>({});
   const [choice, setChoice] = useState<QuestionAnswer | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -76,6 +85,8 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
   const question = questions?.[index];
   const result = question ? results[question.id] : undefined;
   const selected = result?.your_answer ?? choice;
+  /** Já tinha resposta antes desta: o placar do topo conta cada questão uma vez, então não sobe. */
+  const repeated = result ? result.repeated : question != null && question.last_correct !== null;
 
   const open = useCallback((i: number) => {
     setIndex(i);
@@ -109,7 +120,7 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
     act(async () => {
       if (!question || !choice) return;
       const r = await questionsApi.answer(question.id, choice, block_id ?? null);
-      setResults((all) => ({ ...all, [question.id]: r }));
+      setResults((all) => ({ ...all, [question.id]: { ...r, repeated: question.last_correct !== null } }));
       setLast(question.id, r.correct ? 1 : 0);
       loadOptions();
     });
@@ -327,6 +338,14 @@ export function SolveView({ filter, onFilterChange }: { filter: QuestionFilter; 
                   );
                 })}
               </div>
+
+              {repeated ? (
+                <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs">
+                  {result
+                    ? `Resposta gravada${ranked ? ' e contada no ranking' : ''}. Você já tinha resolvido esta questão, por isso o total de Resolvidas não aumentou.`
+                    : `Você já resolveu esta questão e ${question.last_correct === 1 ? 'acertou' : 'errou'}. Se responder de novo, ${ranked ? 'ela conta de novo no ranking, mas ' : ''}o total de Resolvidas não aumenta.`}
+                </p>
+              ) : null}
 
               {result ? (
                 <ResultBox result={result} reference={question.law_reference || question.law_name} />
