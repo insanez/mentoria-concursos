@@ -24,6 +24,7 @@ import { BulkActionsDialog } from './bulk-actions-dialog';
 import { MentorInboxCard } from './mentor-inbox-card';
 import { RankSettingsCard } from './rank-settings-card';
 import { ReleaseBacklogCard } from './release-backlog-card';
+import { StudyHoursCard } from './study-hours-card';
 import { WeeklySummaryDialog } from './weekly-summary-dialog';
 
 const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%`);
@@ -127,6 +128,8 @@ export function MentorOverviewPage({
           onOpenSummary={(id) => setSummaryFor(id)}
         />
       ) : null}
+
+      {!isLocalDevMode ? <StudyHoursCard onOpenStudent={(id) => openStudent(id, 'performance')} /> : null}
 
       <ReleaseBacklogCard onOpenStudent={(id) => openStudent(id, 'plans')} onChanged={() => setInboxKey((k) => k + 1)} />
 
