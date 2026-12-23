@@ -250,11 +250,11 @@ describe('sequência de blocos', () => {
     expect(d.disciplines.find((x) => x.discipline_name === arq)).toMatchObject({ weekly_target: 90, per_block: 90 });
   });
 
-  it('PPPE: Ética volta ao bloco 1 na meta 4; Legislação Estadual na meta 8', async () => {
+  it('PPPE: Ética volta ao bloco 1 na meta 4; Legislação Estadual na meta 6', async () => {
     const d = await assign('pppe-policial-penal-2027');
     expect(d.weeks).toHaveLength(14);
     expect(blockAt(d, 'Ética no Serviço Público', 4)).toEqual({ position: 1, cycle: 2 });
-    expect(blockAt(d, 'Legislação Estadual', 8)).toEqual({ position: 1, cycle: 2 });
+    expect(blockAt(d, 'Legislação Estadual', 6)).toEqual({ position: 1, cycle: 2 });
     const last = d.weeks.find((w) => w.number === 14)!;
     expect(d.tasks.filter((t) => t.week_id === last.id && t.kind === 'base')).toHaveLength(11);
   });
@@ -346,7 +346,7 @@ describe('atribuição', () => {
 
   it('reimportar não apaga progresso nem ajustes do mentor', async () => {
     const d = await assign();
-    const block = d.blocks.find((b) => /metade/.test(b.topic))!;
+    const block = d.blocks.find((b) => b.topic === 'Lei 6.123/1968.')!;
     await ok(mentor, 'updatePlanBlock', block.id, { article_range: 'arts. 1 a 60' });
     await ok(student, 'createPlanSession', { task_id: d.tasks[0].id, correct: 5, wrong: 1 });
     await ok(mentor, 'importPlanTemplates');
@@ -681,6 +681,35 @@ describe('concursos dos planos no seletor de convite', () => {
     ]);
   });
 });
+
+/** Modelos como eram antes da 0038: Lei 6.123/1968 e Constituição estadual em metades. */
+function plansUntil0038(): PlanFile {
+  const file = structuredClone(BUNDLED_PLANS);
+  for (const [planId, second] of [
+    ['pcpe-agente-2027', { b04: 'b05' }],
+    ['pppe-policial-penal-2027', { b04: 'b05', b07: 'b08' }],
+  ] as const) {
+    const p = file.plans.find((x) => x.id === planId)!;
+    const d = p.disciplines.find((x) => x.id === `${planId}:legislacao-estadual`)!;
+    d.blocks = d.blocks
+      .flatMap((b) => {
+        const drop = (second as Record<string, string>)[b.id.slice(-3)];
+        if (!drop) return [b];
+        const name = b.topic.replace(/\.$/, '');
+        return [
+          { ...b, topic: `${name} — primeira metade.` },
+          { ...b, id: `${d.id}:${drop}`, topic: `${name} — segunda metade.` },
+        ];
+      })
+      .map((b, i) => ({ ...b, order: i + 1 }));
+    for (const w of p.weeks) {
+      const t = w.tasks.find((x) => x.disciplineId === d.id)!;
+      t.blockId = d.blocks[(w.number - 1) % d.blocks.length].id;
+      t.cycle = Math.floor((w.number - 1) / d.blocks.length) + 1;
+    }
+  }
+  return file;
+}
 
 describe('edital a partir dos planos', () => {
   type Data = { subjects: { id: string; exam_id: string; name: string }[]; topics: { id: string; subject_id: string; title: string }[] };
@@ -1208,7 +1237,7 @@ describe('edital a partir dos planos', () => {
     const STATE = 'pppe-policial-penal-2027:legislacao-estadual';
     const UNICO = 'Código Penitenciário de Pernambuco — Lei 15.755/2016.';
     function plansUntil0032(): PlanFile {
-      const file = structuredClone(BUNDLED_PLANS);
+      const file = plansUntil0038();
       const p = file.plans.find((x) => x.id === 'pppe-policial-penal-2027')!;
       const d = p.disciplines.find((x) => x.id === STATE)!;
       const [first, ...rest] = d.blocks;
@@ -1245,9 +1274,9 @@ describe('edital a partir dos planos', () => {
       db.raw.prepare("INSERT INTO question_law_blocks (law_id, block_id) VALUES ('lei-x', ?)").run(`${STATE}:b02`);
       db.raw.exec(sql);
       db.raw.exec(sql);
-      expect(await importPlanTemplates(db)).toMatchObject({ inserted: 0, updated: 0 });
+      expect(await importPlanTemplates(db, plansUntil0038())).toMatchObject({ inserted: 0, updated: 0 });
       const titles = db.raw.prepare('SELECT title FROM topics WHERE subject_id = ? ORDER BY sort_order').all(`edital:${STATE}`).map((r) => r.title);
-      const blocks = BUNDLED_PLANS.plans.find((p) => p.id === 'pppe-policial-penal-2027')!.disciplines.find((d) => d.id === STATE)!.blocks;
+      const blocks = plansUntil0038().plans.find((p) => p.id === 'pppe-policial-penal-2027')!.disciplines.find((d) => d.id === STATE)!.blocks;
       expect(blocks).toHaveLength(7);
       expect(titles).toEqual(blocks.map((b) => b.topic.replace(/\.$/, '')));
       expect(db.raw.prepare('SELECT COUNT(*) AS n FROM question_law_blocks').get()).toEqual({ n: 0 });
@@ -1302,7 +1331,7 @@ describe('edital a partir dos planos', () => {
     const sql = readFileSync(new URL('../migrations/0037_pcpe_blocos_unicos.sql', import.meta.url), 'utf8');
     const OUTRO = JSON.stringify([{ title: 'Segunda', url: 'https://example.com/segunda' }]);
     function plansUntil0037(): PlanFile {
-      const file = structuredClone(BUNDLED_PLANS);
+      const file = plansUntil0038();
       const p = file.plans.find((x) => x.id === 'pcpe-agente-2027')!;
       const d = p.disciplines.find((x) => x.id === STATE)!;
       d.blocks = [
@@ -1347,8 +1376,8 @@ describe('edital a partir dos planos', () => {
       addLinks.run(`${STATE}:${drop}`, OUTRO);
       db.raw.exec(sql);
       db.raw.exec(sql);
-      expect(await importPlanTemplates(db)).toMatchObject({ inserted: 0, updated: 0 });
-      const blocks = BUNDLED_PLANS.plans.find((p) => p.id === 'pcpe-agente-2027')!.disciplines.find((d) => d.id === STATE)!.blocks;
+      expect(await importPlanTemplates(db, plansUntil0038())).toMatchObject({ inserted: 0, updated: 0 });
+      const blocks = plansUntil0038().plans.find((p) => p.id === 'pcpe-agente-2027')!.disciplines.find((d) => d.id === STATE)!.blocks;
       expect(blocks.map((b) => b.order)).toEqual([1, 2, 3, 4, 5]);
       expect(blocks[at].topic).toBe(UNICO);
       const titles = db.raw.prepare('SELECT title FROM topics WHERE subject_id = ? ORDER BY sort_order').all(`edital:${STATE}`).map((r) => r.title);
@@ -1416,6 +1445,101 @@ describe('edital a partir dos planos', () => {
       db.raw.exec(sql);
       expect(db.raw.prepare('SELECT topic FROM flashcards ORDER BY id').all().map((r) => r.topic)).toEqual([
         UNICO, UNICO, 'Lei 6.123/1968 — primeira metade.',
+      ]);
+    });
+  });
+
+  describe('migração 0038 (o resto dos blocos em metades vira bloco único)', () => {
+    const sql = readFileSync(new URL('../migrations/0038_blocos_em_metades_unicos.sql', import.meta.url), 'utf8');
+    const PCPE = 'pcpe-agente-2027:legislacao-estadual';
+    const PPPE = 'pppe-policial-penal-2027:legislacao-estadual';
+    const LEI = 'Lei 6.123/1968.';
+    const CE = 'Constituição estadual.';
+    const OUTRO = JSON.stringify([{ title: 'Segunda', url: 'https://example.com/segunda' }]);
+    async function assignHalves(state: string, perWeek: number) {
+      await importPlanTemplates(db, plansUntil0038());
+      const a = await ok<{ id: string }>(mentor, 'assignPlan', 'aluno-1', state.split(':')[0]);
+      await ok(mentor, 'regeneratePlan', a.id, { from_week: 1, per_block: { [state]: 30 }, weekly_target: { [state]: 30 * perWeek } });
+      return a.id;
+    }
+    const inWeek = (d: PlanDetail, state: string, week: number) =>
+      d.tasks
+        .filter((t) => t.discipline_id === state && t.week_id === d.weeks.find((w) => w.number === week)!.id)
+        .sort((a, b) => a.position - b.position);
+    const tasksOf = (d: PlanDetail, state: string, week: number) =>
+      inWeek(d, state, week).map((t) => [d.blocks.find((b) => b.id === t.block_id)!.topic, t.question_target]);
+
+    it('nenhum modelo tem bloco em metades', () => {
+      const topics = BUNDLED_PLANS.plans.flatMap((p) => p.disciplines.flatMap((d) => d.blocks.map((b) => b.topic)));
+      expect(topics.filter((t) => /metade/i.test(t))).toEqual([]);
+    });
+
+    it('modelos e edital ficam com blocos únicos; reimportar depois não muda nada', async () => {
+      await importPlanTemplates(db, plansUntil0038());
+      db.raw.exec(sql);
+      db.raw.exec(sql);
+      expect(await importPlanTemplates(db)).toMatchObject({ inserted: 0, updated: 0 });
+      for (const [state, size] of [[PCPE, 4], [PPPE, 5]] as const) {
+        const blocks = BUNDLED_PLANS.plans.flatMap((p) => p.disciplines).find((d) => d.id === state)!.blocks;
+        expect(blocks.map((b) => b.order)).toEqual(Array.from({ length: size }, (_, i) => i + 1));
+        const titles = db.raw.prepare('SELECT title FROM topics WHERE subject_id = ? ORDER BY sort_order').all(`edital:${state}`).map((r) => r.title);
+        expect(titles).toEqual(blocks.map((b) => b.topic.replace(/\.$/, '')));
+      }
+      expect(db.raw.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name LIKE '_m0038%'").get()).toEqual({ n: 0 });
+    });
+
+    it('no plano ativo do PPPE, os dois pares da mesma matéria são juntados com questões, sessões e cadernos', async () => {
+      const id = await assignHalves(PPPE, 7);
+      const before = await ok<PlanDetail>(mentor, 'getPlan', id);
+      const week1 = inWeek(before, PPPE, 1);
+      const addSession = db.raw.prepare(
+        "INSERT INTO plan_sessions (id, task_id, student_id, session_date, correct, wrong, resolved, created_at) VALUES (?, ?, 'aluno-1', '2026-12-14', 10, 2, 12, 'x')",
+      );
+      addSession.run('s-1', week1[3].id);
+      addSession.run('s-2', week1[6].id);
+      const setLinks = db.raw.prepare('UPDATE plan_tasks SET links = ? WHERE block_id = ?');
+      setLinks.run(CADERNO, week1[5].block_id);
+      setLinks.run(OUTRO, week1[6].block_id);
+      db.raw.exec(sql);
+      const rows = db.raw.prepare('SELECT * FROM plan_tasks ORDER BY id').all();
+      db.raw.exec(sql);
+      expect(db.raw.prepare('SELECT * FROM plan_tasks ORDER BY id').all()).toEqual(rows);
+
+      const d = await ok<PlanDetail>(mentor, 'getPlan', id);
+      for (const w of d.weeks) {
+        const old = tasksOf(before, PPPE, w.number);
+        expect(tasksOf(d, PPPE, w.number)).toEqual([old[0], old[1], [CE, 60], old[4], [LEI, 60]]);
+      }
+      expect(d.sessions.map((s) => s.task_id).sort()).toEqual([week1[2].id, week1[5].id].sort());
+      expect(d.tasks.find((t) => t.id === week1[5].id)!.links).toEqual([...JSON.parse(CADERNO), ...JSON.parse(OUTRO)]);
+      expect(d.blocks.filter((b) => b.discipline_id === PPPE).map((b) => b.position).sort()).toEqual([1, 2, 3, 4, 5]);
+      const others = (p: PlanDetail) => p.tasks.filter((t) => t.discipline_id !== PPPE);
+      expect(others(d)).toEqual(others(before));
+    });
+
+    it('no plano ativo do PCPE, metade sozinha na meta passa para o bloco único com as mesmas questões', async () => {
+      const id = await assignHalves(PCPE, 1);
+      const before = await ok<PlanDetail>(mentor, 'getPlan', id);
+      db.raw.exec(sql);
+      const d = await ok<PlanDetail>(mentor, 'getPlan', id);
+      for (const w of d.weeks) {
+        const half = [2, 3].includes((w.number - 1) % 5);
+        expect(tasksOf(d, PCPE, w.number)).toEqual(half ? [[LEI, 30]] : tasksOf(before, PCPE, w.number));
+      }
+      expect(d.blocks.filter((b) => b.discipline_id === PCPE).map((b) => b.position).sort()).toEqual([1, 2, 3, 4]);
+    });
+
+    it('flashcards das metades vão para o baralho do bloco único', () => {
+      const add = db.raw.prepare(
+        "INSERT INTO flashcards (id, student_id, subject, topic, kind, front_html, due_at, created_at, updated_at) VALUES (?, 'aluno-1', 'Legislação Estadual', ?, 'open', 'x', 'x', 'x', 'x')",
+      );
+      add.run('c1', 'Lei 6.123/1968 — primeira metade.');
+      add.run('c2', 'Lei 6.123/1968 — segunda metade. (arts. 90 a 200)');
+      add.run('c3', 'Constituição estadual — segunda metade.');
+      add.run('c4', 'LC 106/2007 — regime disciplinar.');
+      db.raw.exec(sql);
+      expect(db.raw.prepare('SELECT topic FROM flashcards ORDER BY id').all().map((r) => r.topic)).toEqual([
+        LEI, LEI, CE, 'LC 106/2007 — regime disciplinar.',
       ]);
     });
   });

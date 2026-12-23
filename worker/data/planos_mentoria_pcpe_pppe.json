@@ -264,16 +264,11 @@
             {
               "id": "pcpe-agente-2027:legislacao-estadual:b04",
               "order": 3,
-              "topic": "Lei 6.123/1968 — primeira metade."
-            },
-            {
-              "id": "pcpe-agente-2027:legislacao-estadual:b05",
-              "order": 4,
-              "topic": "Lei 6.123/1968 — segunda metade."
+              "topic": "Lei 6.123/1968."
             },
             {
               "id": "pcpe-agente-2027:legislacao-estadual:b06",
-              "order": 5,
+              "order": 4,
               "topic": "LC 137/2008 e LC 317/2015."
             }
           ]
@@ -784,7 +779,7 @@
             {
               "id": "pcpe-agente-2027:m04:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b05",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b06",
               "cycle": 1,
               "questionTarget": 90,
               "questionLinks": []
@@ -885,8 +880,8 @@
             {
               "id": "pcpe-agente-2027:m05:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b06",
-              "cycle": 1,
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b01",
+              "cycle": 2,
               "questionTarget": 90,
               "questionLinks": []
             },
@@ -986,7 +981,7 @@
             {
               "id": "pcpe-agente-2027:m06:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b01",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b02",
               "cycle": 2,
               "questionTarget": 90,
               "questionLinks": []
@@ -1087,7 +1082,7 @@
             {
               "id": "pcpe-agente-2027:m07:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b02",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b04",
               "cycle": 2,
               "questionTarget": 90,
               "questionLinks": []
@@ -1188,7 +1183,7 @@
             {
               "id": "pcpe-agente-2027:m08:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b04",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b06",
               "cycle": 2,
               "questionTarget": 90,
               "questionLinks": []
@@ -1289,8 +1284,8 @@
             {
               "id": "pcpe-agente-2027:m09:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b05",
-              "cycle": 2,
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b01",
+              "cycle": 3,
               "questionTarget": 90,
               "questionLinks": []
             },
@@ -1390,8 +1385,8 @@
             {
               "id": "pcpe-agente-2027:m10:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b06",
-              "cycle": 2,
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b02",
+              "cycle": 3,
               "questionTarget": 90,
               "questionLinks": []
             },
@@ -1491,7 +1486,7 @@
             {
               "id": "pcpe-agente-2027:m11:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b01",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b04",
               "cycle": 3,
               "questionTarget": 90,
               "questionLinks": []
@@ -1592,7 +1587,7 @@
             {
               "id": "pcpe-agente-2027:m12:legislacao-estadual",
               "disciplineId": "pcpe-agente-2027:legislacao-estadual",
-              "blockId": "pcpe-agente-2027:legislacao-estadual:b02",
+              "blockId": "pcpe-agente-2027:legislacao-estadual:b06",
               "cycle": 3,
               "questionTarget": 90,
               "questionLinks": []
@@ -1753,27 +1748,17 @@
             {
               "id": "pppe-policial-penal-2027:legislacao-estadual:b04",
               "order": 3,
-              "topic": "Constituição estadual — primeira metade."
-            },
-            {
-              "id": "pppe-policial-penal-2027:legislacao-estadual:b05",
-              "order": 4,
-              "topic": "Constituição estadual — segunda metade."
+              "topic": "Constituição estadual."
             },
             {
               "id": "pppe-policial-penal-2027:legislacao-estadual:b06",
-              "order": 5,
+              "order": 4,
               "topic": "LC 422/2019, LC 150/2009, LC 487/2022 e EC 53/2020."
             },
             {
               "id": "pppe-policial-penal-2027:legislacao-estadual:b07",
-              "order": 6,
-              "topic": "Lei 6.123/1968 — primeira metade."
-            },
-            {
-              "id": "pppe-policial-penal-2027:legislacao-estadual:b08",
-              "order": 7,
-              "topic": "Lei 6.123/1968 — segunda metade."
+              "order": 5,
+              "topic": "Lei 6.123/1968."
             }
           ]
         },
@@ -2492,7 +2477,7 @@
             {
               "id": "pppe-policial-penal-2027:m04:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b05",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b06",
               "cycle": 1,
               "questionTarget": 130,
               "questionLinks": []
@@ -2609,7 +2594,7 @@
             {
               "id": "pppe-policial-penal-2027:m05:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b06",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b07",
               "cycle": 1,
               "questionTarget": 130,
               "questionLinks": []
@@ -2734,8 +2719,8 @@
             {
               "id": "pppe-policial-penal-2027:m06:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b07",
-              "cycle": 1,
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b01",
+              "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []
             },
@@ -2851,8 +2836,8 @@
             {
               "id": "pppe-policial-penal-2027:m07:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b08",
-              "cycle": 1,
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b03",
+              "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []
             },
@@ -2952,7 +2937,7 @@
             {
               "id": "pppe-policial-penal-2027:m08:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b01",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b04",
               "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []
@@ -3061,7 +3046,7 @@
             {
               "id": "pppe-policial-penal-2027:m09:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b03",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b06",
               "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []
@@ -3178,7 +3163,7 @@
             {
               "id": "pppe-policial-penal-2027:m10:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b04",
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b07",
               "cycle": 2,
               "questionTarget": 130,
               "questionLinks": []
@@ -3295,8 +3280,8 @@
             {
               "id": "pppe-policial-penal-2027:m11:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b05",
-              "cycle": 2,
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b01",
+              "cycle": 3,
               "questionTarget": 130,
               "questionLinks": []
             },
@@ -3412,8 +3397,8 @@
             {
               "id": "pppe-policial-penal-2027:m12:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b06",
-              "cycle": 2,
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b03",
+              "cycle": 3,
               "questionTarget": 130,
               "questionLinks": []
             },
@@ -3537,8 +3522,8 @@
             {
               "id": "pppe-policial-penal-2027:m13:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b07",
-              "cycle": 2,
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b04",
+              "cycle": 3,
               "questionTarget": 130,
               "questionLinks": []
             },
@@ -3654,8 +3639,8 @@
             {
               "id": "pppe-policial-penal-2027:m14:legislacao-estadual",
               "disciplineId": "pppe-policial-penal-2027:legislacao-estadual",
-              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b08",
-              "cycle": 2,
+              "blockId": "pppe-policial-penal-2027:legislacao-estadual:b06",
+              "cycle": 3,
               "questionTarget": 130,
               "questionLinks": []
             },

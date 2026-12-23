@@ -1862,7 +1862,7 @@ function BlocksEditor({
         <CardTitle className="text-sm">Blocos e intervalos de artigos</CardTitle>
         <p className="text-[11px] text-muted-foreground">
           Os assuntos vêm do plano de trabalho e não são um espelho certificado do edital: confira o edital e as
-          retificações. Nos blocos de lei divididos em metades, defina o intervalo de artigos. Vale só para este aluno.
+          retificações. Para usar só parte de uma lei, defina o intervalo de artigos. Vale só para este aluno.
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
