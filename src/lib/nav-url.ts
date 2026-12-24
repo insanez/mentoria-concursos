@@ -5,12 +5,14 @@ import type { MentorTab, StudentTab } from '@/components/shared/app-shell';
 import { SOLVE_PATH } from './question-url';
 
 const MENTOR_PATHS: Record<MentorTab, string> = {
+  today: '/hoje',
+  students: '/alunos',
   plans: '/aluno',
-  overview: '/visao-geral',
   ranking: '/ranking',
   templates: '/modelos',
   questions: SOLVE_PATH,
   edital: '/edital',
+  settings: '/ajustes',
   tec: '/tec',
 };
 
@@ -28,6 +30,7 @@ const SECTION_PATHS: Record<StudentSection, string> = {
   plan: '/aluno',
   flashcards: '/aluno/flashcards',
   performance: '/aluno/desempenho',
+  settings: '/aluno/ajustes',
 };
 
 const clean = (pathname: string) => pathname.replace(/\/+$/, '') || '/';
@@ -42,10 +45,10 @@ export const mentorTabPath = (tab: MentorTab) => MENTOR_PATHS[tab];
 export const studentTabPath = (tab: StudentTab) => STUDENT_PATHS[tab];
 export const studentSectionPath = (section: StudentSection) => SECTION_PATHS[section];
 
-/** Aba do mentor pelo endereço; "/" e endereços desconhecidos abrem "Acompanhar aluno". */
+/** Aba do mentor pelo endereço; "/" e endereços desconhecidos (como o antigo "/visao-geral") abrem "Hoje". */
 export function mentorTabFromPath(pathname: string): MentorTab {
   if (find(SECTION_PATHS, pathname)) return 'plans';
-  return find(MENTOR_PATHS, pathname) ?? 'plans';
+  return find(MENTOR_PATHS, pathname) ?? 'today';
 }
 
 /** Aba da ficha do aluno pelo endereço (padrão: Plano semanal). */

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { Eye, FileText, RefreshCw } from 'lucide-react';
+import { FileText, RefreshCw } from 'lucide-react';
 import { PlansPage } from '@/components/plans/plans-page';
 import { AssignPlanDialog } from '@/components/plans/assign-plan-dialog';
 import { StudentRankCard } from '@/components/student/rank-card';
@@ -9,9 +9,13 @@ import { flashcardsApi } from '@/lib/flashcards-api';
 import { useMentoria } from '@/lib/mentoria-context';
 import { accuracy, computeTaskStats, currentWeek, isTaskComplete, summarizeWeek } from '@/lib/plan-calc';
 import { useActivePlan } from '@/lib/use-active-plan';
-import { NavLink } from '@/components/shared/nav-link';
+import { PlanSettings } from '@/components/plans/plan-settings';
+import { SectionTabs } from '@/components/shared/section-tabs';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { studentSectionPath } from '@/lib/nav-url';
 import { cn } from '@/lib/utils';
+import { StudentGuidanceCard } from './student-guidance-card';
+import { StudentProgressCard } from './student-progress-card';
 import { WeeklySummaryDialog } from './weekly-summary-dialog';
 
 // Flashcards e desempenho só baixam quando a aba é aberta.
@@ -22,24 +26,20 @@ const PerformanceView = lazy(() =>
   import('@/components/shared/performance-view').then((m) => ({ default: m.PerformanceView })),
 );
 
-export type StudentSection = 'plan' | 'flashcards' | 'performance';
+export type StudentSection = 'plan' | 'performance' | 'flashcards' | 'settings';
 
 const SECTIONS: { id: StudentSection; label: string }[] = [
-  { id: 'plan', label: 'Plano semanal' },
-  { id: 'flashcards', label: 'Flashcards' },
+  { id: 'plan', label: 'Plano' },
   { id: 'performance', label: 'Desempenho' },
+  { id: 'flashcards', label: 'Flashcards' },
+  { id: 'settings', label: 'Ajustes' },
 ];
 
 const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%`);
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/);
-  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts[parts.length - 1][0] ?? '') : '')).toUpperCase();
-}
-
 /**
- * Mentor: ficha do aluno escolhido em "Aluno ativo", com plano, flashcards e
- * desempenho dele em abas. Deixa claro que é a visão do mentor.
+ * Mentor: ficha de um aluno, com o plano, o desempenho, os flashcards e os ajustes dele em abas.
+ * A troca de aluno fica logo acima (`StudentSwitcher`).
  */
 export function MentorStudentPage({
   section,
@@ -51,9 +51,12 @@ export function MentorStudentPage({
   /** Abre a tela Resolver no bloco (id do bloco do modelo). */
   onOpenQuestions?: (templateBlockId: string) => void;
 }) {
-  const { activeStudentId, students } = useMentoria();
+  const { activeStudentId, students, settings } = useMentoria();
   const student = students.find((s) => s.id === activeStudentId) ?? null;
-  const { detail, reload } = useActivePlan(activeStudentId, true);
+  const { detail: loaded, loading, reload } = useActivePlan(activeStudentId, true);
+  // Ao trocar de aluno, o plano do anterior não pode aparecer (nem ser ajustado) enquanto o novo carrega.
+  const detail = loaded?.assignment.student_id === activeStudentId ? loaded : null;
+  const waiting = loading && !detail;
   const [planVersion, setPlanVersion] = useState(0);
   const [assignOpen, setAssignOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
@@ -88,93 +91,61 @@ export function MentorStudentPage({
   }, [detail]);
 
   if (!student) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        Cadastre ou selecione um aluno em “Aluno ativo”, no menu, para acompanhar o plano dele.
-      </p>
-    );
+    return <p className="text-sm text-muted-foreground">Nenhum aluno ainda. Convide o primeiro na tela Alunos.</p>;
   }
 
   const lastLabel = kpis?.last
     ? new Date(kpis.last).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
     : null;
+  const planButton = (
+    <Button size="sm" variant="outline" onClick={() => setAssignOpen(true)}>
+      <RefreshCw className="h-3.5 w-3.5" /> {detail ? 'Trocar plano' : 'Atribuir plano'}
+    </Button>
+  );
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 rounded-md border border-primary/30 bg-accent/60 px-3 py-2 text-sm text-accent-foreground">
-        <Eye className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-        <span>
-          <strong>Visão do mentor.</strong> Você está acompanhando {student.full_name}. O aluno não vê esta tela.
-        </span>
-      </div>
-
-      {/* O mesmo cartão de rank que o aluno vê no painel dele. */}
-      <StudentRankCard studentName={student.full_name.split(' ')[0] || student.full_name} />
-
-      <section className="space-y-3 rounded-lg border border-border bg-card p-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <div
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/15 font-bold text-primary"
-            aria-hidden="true"
-          >
-            {initials(student.full_name)}
-          </div>
-          <div className="min-w-48 flex-1">
-            <h1 className="text-lg font-semibold">{student.full_name}</h1>
+      <section className="space-y-3 rounded-lg border border-border bg-card p-3 sm:p-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            {/* O nome já aparece na troca de aluno, logo acima. */}
+            <h1 className="sr-only">{student.full_name}</h1>
             <p className="text-xs text-muted-foreground">
-              {detail ? detail.assignment.name : 'Sem plano semanal'}
+              {detail ? <strong className="text-sm text-foreground">{detail.assignment.name}</strong> : waiting ? 'Carregando...' : 'Sem plano semanal'}
               {kpis?.week ? ` · Meta ${kpis.week.number} de ${kpis.totalWeeks}` : ''}
               {lastLabel ? ` · último registro ${lastLabel}` : detail ? ' · nenhum registro ainda' : ''}
             </p>
           </div>
-          {!isLocalDevMode ? (
-            <Button size="sm" variant="outline" onClick={() => setSummaryOpen(true)}>
-              <FileText className="h-3.5 w-3.5" /> Resumo da semana
-            </Button>
-          ) : null}
-          <Button size="sm" variant="outline" onClick={() => setAssignOpen(true)}>
-            <RefreshCw className="h-3.5 w-3.5" /> {detail ? 'Trocar plano' : 'Atribuir plano'}
-          </Button>
+          <div className="flex shrink-0 flex-wrap justify-end gap-2">
+            {!isLocalDevMode ? (
+              <Button size="sm" variant="outline" onClick={() => setSummaryOpen(true)}>
+                <FileText className="h-3.5 w-3.5" /> Resumo<span className="hidden sm:inline"> da semana</span>
+              </Button>
+            ) : null}
+            {!detail && !waiting ? planButton : null}
+          </div>
         </div>
         {notice ? <p className="text-xs text-emerald-700 dark:text-emerald-400">{notice}</p> : null}
         {kpis?.summary ? (
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          <div className="grid grid-cols-4 gap-2">
             <Kpi
               label={`Meta ${kpis.week?.number ?? ''}`}
               value={pct(kpis.summary.progress)}
               hint={`${kpis.summary.baseDone} de ${kpis.summary.baseTarget} questões`}
             />
-            <Kpi label="Aproveitamento" value={pct(accuracy(kpis.summary.correct, kpis.summary.resolved))} hint="na meta atual" />
+            <Kpi label="Acerto" value={pct(accuracy(kpis.summary.correct, kpis.summary.resolved))} hint="na meta atual" />
+            <Kpi label="Revisões" value={String(kpis.reviews)} hint="pendentes" warn={kpis.reviews >= 5} />
             <Kpi
-              label="Flashcards para hoje"
+              label="Cards hoje"
               value={cardCounts ? String(cardCounts.today) : '—'}
               hint={cardCounts?.overdue ? `${cardCounts.overdue} atrasados` : 'nenhum atrasado'}
               warn={Boolean(cardCounts?.overdue)}
             />
-            <Kpi label="Revisões pendentes" value={String(kpis.reviews)} hint="de todas as metas" warn={kpis.reviews >= 5} />
           </div>
         ) : null}
       </section>
 
-      <div role="tablist" aria-label="Acompanhamento do aluno" className="flex gap-1 overflow-x-auto border-b border-border">
-        {SECTIONS.map((s) => (
-          <NavLink
-            key={s.id}
-            href={studentSectionPath(s.id)}
-            role="tab"
-            aria-selected={section === s.id}
-            onNavigate={() => onSectionChange(s.id)}
-            className={cn(
-              '-mb-px shrink-0 cursor-pointer border-b-2 px-3.5 py-2 text-sm',
-              section === s.id
-                ? 'border-primary font-semibold text-primary'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
-            )}
-          >
-            {s.label}
-          </NavLink>
-        ))}
-      </div>
+      <SectionTabs label="Acompanhamento do aluno" items={SECTIONS} active={section} hrefOf={studentSectionPath} onSelect={onSectionChange} />
 
       {section === 'plan' ? (
         <PlansPage
@@ -188,8 +159,38 @@ export function MentorStudentPage({
       ) : null}
       <Suspense fallback={<p className="text-sm text-muted-foreground">Carregando...</p>}>
         {section === 'flashcards' ? <MentorFlashcardsPage key={activeStudentId} /> : null}
-        {section === 'performance' ? <PerformanceView isMentor /> : null}
+        {section === 'performance' ? (
+          <div className="space-y-4">
+            {/* O mesmo cartão de rank que o aluno vê no painel dele. */}
+            <StudentRankCard studentName={student.full_name.split(' ')[0] || student.full_name} />
+            {detail ? <StudentProgressCard detail={detail} /> : null}
+            <PerformanceView isMentor />
+          </div>
+        ) : null}
       </Suspense>
+      {section === 'settings' ? (
+        <div className="space-y-4">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm">Plano do aluno</CardTitle>
+              <CardDescription>
+                {detail ? detail.assignment.name : waiting ? 'Carregando...' : 'Sem plano semanal.'}
+                {detail ? ' · ao trocar, este plano vai para o histórico.' : ''}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>{waiting ? null : planButton}</CardContent>
+          </Card>
+          <StudentGuidanceCard key={activeStudentId} />
+          {detail ? (
+            <PlanSettings
+              key={detail.assignment.id}
+              detail={detail}
+              onReload={reload}
+              lowAccuracyThreshold={settings.low_accuracy_threshold}
+            />
+          ) : null}
+        </div>
+      ) : null}
 
       <WeeklySummaryDialog
         open={summaryOpen}
@@ -213,10 +214,10 @@ export function MentorStudentPage({
 
 function Kpi({ label, value, hint, warn }: { label: string; value: string; hint: string; warn?: boolean }) {
   return (
-    <div className="rounded-md border border-border px-3 py-2">
-      <p className="text-[11px] text-muted-foreground">{label}</p>
-      <p className="text-xl font-bold tabular-nums">{value}</p>
-      <p className={cn('text-[11px]', warn ? 'text-rose-600 dark:text-rose-400' : 'text-muted-foreground')}>{hint}</p>
+    <div className="min-w-0 rounded-md border border-border px-2 py-1.5 sm:px-3 sm:py-2">
+      <p className="truncate text-[11px] text-muted-foreground">{label}</p>
+      <p className={cn('text-lg font-bold tabular-nums sm:text-xl', warn && 'text-rose-600 dark:text-rose-400')}>{value}</p>
+      <p className={cn('hidden text-[11px] sm:block', warn ? 'text-rose-600 dark:text-rose-400' : 'text-muted-foreground')}>{hint}</p>
     </div>
   );
 }

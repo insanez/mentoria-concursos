@@ -63,7 +63,7 @@ export function TemplatesPage() {
         </h1>
         <p className="text-xs text-muted-foreground">
           Estudo reverso por questões: meta-base de 1.050 questões por semana (1.140 no PCPE, que soma Arquivologia do Escrivão), todas as disciplinas em toda meta. Para dar
-          um plano a um aluno, use “Atribuir plano” na tela Acompanhar aluno.
+          um plano a um aluno, abra a ficha dele em Alunos e use “Atribuir plano”.
         </p>
       </div>
       {isLocalDevMode ? (

@@ -67,7 +67,7 @@ export function AssignPlanDialog({
           </DialogDescription>
         </DialogHeader>
         {templates && templates.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nenhum modelo ainda. Importe em “Modelos de plano”.</p>
+          <p className="text-sm text-muted-foreground">Nenhum modelo ainda. Importe em Conteúdo, “Modelos de plano”.</p>
         ) : (
           <div className="space-y-1">
             <label htmlFor="assign-template" className="text-xs font-medium">

@@ -1,5 +1,5 @@
 // Sininho do mentor: contador de avisos não lidos e lista dos mais recentes.
-// Clicar num aviso abre a ficha do aluno ("Acompanhar aluno") já no bloco ou na meta do aviso.
+// Clicar num aviso abre a ficha do aluno já no bloco ou na meta do aviso.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Bell, CheckCircle2, Clock, TrendingDown, Trophy } from 'lucide-react';

@@ -1,43 +1,32 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   BarChart3,
   BookOpen,
   CalendarRange,
   FileQuestion,
-  FlaskConical,
+  House,
   Layers3,
-  LayoutDashboard,
+  Library,
   LogOut,
   Moon,
   RefreshCw,
+  Settings,
   Sun,
   Trophy,
-  UserPlus,
-  UserRound,
+  Users,
 } from 'lucide-react';
 import { BrandLogo, BrandMark, BrandWordmark } from '@/components/shared/brand';
 import { NavLink } from '@/components/shared/nav-link';
 import { NotificationBell } from '@/components/mentor/notification-bell';
 import { requestPlanFocus } from '@/lib/plan-focus';
-import { StudentManagerDialog } from '@/components/mentor/student-manager-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { RankBadge } from '@/components/shared/rank-badge';
-import { getTodayKey } from '@/lib/domain';
 import { STUDENT_QUESTIONS_ENABLED } from '@/lib/question-types';
 import { useMentoria } from '@/lib/mentoria-context';
-import { computeStudentRank, rankInput, type Rank } from '@/lib/rank';
 import { useTheme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 
-export type MentorTab = 'plans' | 'overview' | 'ranking' | 'templates' | 'questions' | 'edital' | 'tec';
+export type MentorTab = 'today' | 'students' | 'plans' | 'ranking' | 'templates' | 'questions' | 'edital' | 'settings' | 'tec';
 export type StudentTab = 'plan' | 'flashcards' | 'ranking' | 'questions' | 'edital' | 'performance';
 export type NavTab = MentorTab | StudentTab;
 
@@ -47,18 +36,20 @@ interface NavItem {
   /** Nome curto da barra de baixo do celular (6 abas em ~60px cada). */
   short: string;
   icon: React.ComponentType<{ className?: string }>;
+  /** Outras telas que ficam dentro deste item do menu. */
+  also?: NavTab[];
 }
 
 const MENTOR_NAV: NavItem[] = [
-  { id: 'plans', label: 'Acompanhar aluno', short: 'Aluno', icon: UserRound },
-  { id: 'overview', label: 'Visão geral', short: 'Visão geral', icon: LayoutDashboard },
+  { id: 'today', label: 'Hoje', short: 'Hoje', icon: House },
+  { id: 'students', label: 'Alunos', short: 'Alunos', icon: Users, also: ['plans'] },
   { id: 'ranking', label: 'Ranking', short: 'Ranking', icon: Trophy },
-  { id: 'templates', label: 'Modelos de plano', short: 'Modelos', icon: CalendarRange },
-  { id: 'questions', label: 'Banco de questões', short: 'Banco', icon: FileQuestion },
-  { id: 'edital', label: 'Edital', short: 'Edital', icon: BookOpen },
-  // Teste do espelho do TEC (worker/tec-proxy.ts), só do mentor.
-  { id: 'tec', label: 'TEC (teste)', short: 'TEC', icon: FlaskConical },
+  { id: 'templates', label: 'Conteúdo', short: 'Conteúdo', icon: Library, also: ['edital', 'questions'] },
+  { id: 'settings', label: 'Ajustes', short: 'Ajustes', icon: Settings, also: ['tec'] },
 ];
+
+/** Telas do mentor que são de um aluno só: mostram o concurso dele no topo. */
+const STUDENT_SCOPED: NavTab[] = ['plans', 'edital', 'tec'];
 
 const STUDENT_NAV: NavItem[] = [
   { id: 'plan', label: 'Plano semanal', short: 'Plano', icon: CalendarRange },
@@ -87,7 +78,6 @@ export function AppShell({
   const {
     session,
     students,
-    activeStudentId,
     setActiveStudentId,
     activeExam,
     dataLoading,
@@ -95,43 +85,15 @@ export function AppShell({
     signOut,
     error,
     clearError,
-    allLogs,
-    allActivities,
-    allTopics,
-    rankSettings,
-    planStudy,
   } = useMentoria();
-  const studentRanks = React.useMemo(() => {
-    const today = getTodayKey();
-    const map = new Map<string, Rank>();
-    for (const st of students) {
-      const study = rankInput(
-        st.id,
-        {
-          logs: allLogs.filter((l) => l.student_id === st.id),
-          activities: allActivities.filter((a) => a.student_id === st.id),
-          topics: allTopics,
-        },
-        planStudy,
-      );
-      const r = computeStudentRank(
-        study.logs,
-        study.activities,
-        study.topics,
-        today,
-        rankSettings,
-      );
-      map.set(st.id, r.rank);
-    }
-    return map;
-  }, [students, allLogs, allActivities, allTopics, planStudy, rankSettings]);
   const { theme, toggleTheme } = useTheme();
-  const [studentModalOpen, setStudentModalOpen] = useState(false);
 
   if (!session) return null;
 
   const isMentor = session.profile.role === 'mentor';
   const navItems = isMentor ? MENTOR_NAV : STUDENT_NAV;
+  const studentScoped = !isMentor || STUDENT_SCOPED.includes(activeTab);
+  const isActive = (item: NavItem) => activeTab === item.id || Boolean(item.also?.includes(activeTab));
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col md:flex-row">
@@ -141,64 +103,10 @@ export function AppShell({
           <BrandLogo size="sm" subtitle={isMentor ? 'Painel do Mentor' : 'Painel do Aluno'} />
         </div>
 
-        {isMentor ? (
-          <div className="border-b border-border p-2.5 space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-muted-foreground">
-                Aluno ativo
-              </span>
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                className="h-6 w-6"
-                title="Gerenciar ou adicionar aluno"
-                aria-label="Gerenciar alunos"
-                onClick={() => setStudentModalOpen(true)}
-              >
-                <UserPlus className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-            {students.length > 0 ? (
-              <Select
-                value={activeStudentId ?? ''}
-                onValueChange={setActiveStudentId}
-              >
-                <SelectTrigger className="h-8 text-xs">
-                  <SelectValue placeholder="Selecione o aluno" />
-                </SelectTrigger>
-                <SelectContent>
-                  {students.map((st) => (
-                    <SelectItem key={st.id} value={st.id}>
-                      <span className="flex items-center gap-1.5">
-                        {studentRanks.get(st.id) ? (
-                          <RankBadge rank={studentRanks.get(st.id)!} size={24} />
-                        ) : null}
-                        {st.full_name}
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : (
-              <Button
-                type="button"
-                size="xs"
-                variant="outline"
-                className="w-full"
-                onClick={() => setStudentModalOpen(true)}
-              >
-                <UserPlus className="h-3 w-3" />
-                Cadastrar aluno
-              </Button>
-            )}
-          </div>
-        ) : null}
-
         <nav className="flex-1 space-y-1 p-2.5" aria-label="Menu principal">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const active = activeTab === item.id;
+            const active = isActive(item);
             return (
               <NavLink
                 key={item.id}
@@ -262,9 +170,9 @@ export function AppShell({
           <div className="flex items-center gap-2 min-w-0">
             <span className="md:hidden flex items-center gap-1.5 min-w-0">
               <BrandMark className="h-6 w-6" />
-              <BrandWordmark className="hidden sm:block text-sm" />
+              <BrandWordmark className={cn('text-sm', studentScoped && 'hidden sm:block')} />
             </span>
-            {activeExam ? (
+            {!studentScoped ? null : activeExam ? (
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="hidden md:inline text-xs text-muted-foreground">
                   Concurso:
@@ -347,50 +255,6 @@ export function AppShell({
           </div>
         </header>
 
-        {/* Seletor de aluno compacto no mobile */}
-        {isMentor ? (
-          <div className="md:hidden flex items-center gap-2 border-b border-border bg-muted/30 px-3 py-2">
-            <span className="text-[11px] font-medium text-muted-foreground shrink-0">
-              Aluno:
-            </span>
-            {students.length > 0 ? (
-              <Select
-                value={activeStudentId ?? ''}
-                onValueChange={setActiveStudentId}
-              >
-                <SelectTrigger className="h-7 text-xs flex-1">
-                  <SelectValue placeholder="Selecione o aluno" />
-                </SelectTrigger>
-                <SelectContent>
-                  {students.map((st) => (
-                    <SelectItem key={st.id} value={st.id}>
-                      <span className="flex items-center gap-1.5">
-                        {studentRanks.get(st.id) ? (
-                          <RankBadge rank={studentRanks.get(st.id)!} size={24} />
-                        ) : null}
-                        {st.full_name}
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : (
-              <span className="text-xs text-muted-foreground flex-1">
-                Nenhum aluno
-              </span>
-            )}
-            <Button
-              type="button"
-              size="xs"
-              variant="outline"
-              onClick={() => setStudentModalOpen(true)}
-            >
-              <UserPlus className="h-3 w-3" />
-              Alunos
-            </Button>
-          </div>
-        ) : null}
-
         {error ? (
           <div className="mx-3 sm:mx-6 mt-3 flex items-center justify-between gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/60 dark:text-rose-300">
             <span>{error}</span>
@@ -417,7 +281,7 @@ export function AppShell({
       >
         {navItems.map((item) => {
           const Icon = item.icon;
-          const active = activeTab === item.id;
+          const active = isActive(item);
           return (
             <NavLink
               key={item.id}
@@ -440,12 +304,6 @@ export function AppShell({
         })}
       </nav>
 
-      {isMentor ? (
-        <StudentManagerDialog
-          open={studentModalOpen}
-          onOpenChange={setStudentModalOpen}
-        />
-      ) : null}
     </div>
   );
 }

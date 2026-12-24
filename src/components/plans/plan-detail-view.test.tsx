@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { STUDENT_QUESTIONS_ENABLED } from '@/lib/question-types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FlashcardList } from '@/lib/flashcard-types';
@@ -6,6 +6,7 @@ import { revisitedTaskIds } from '@/lib/plan-calc';
 import type { PlanDetail, PlanTask } from '@/lib/plan-types';
 import { plansApi } from '@/lib/plans-api';
 import { PlanDetailView } from './plan-detail-view';
+import { PlanSettings } from './plan-settings';
 import { TEC_TUTORIAL_KEY } from './tec-tutorial';
 
 beforeEach(() => window.localStorage.clear());
@@ -155,14 +156,14 @@ describe('tarefas da meta em linha única', () => {
     expect(within(dialog).queryByRole('button', { name: /^Registrar sessão/ })).toBeNull();
   });
 
-  it('mentor: quadro "Metas do aluno" e linha oculta marcada', () => {
+  it('mentor: ações da meta e linha oculta marcada, sem os ajustes do plano', () => {
     setup(true);
-    expect(screen.getByText('Metas do aluno')).toBeTruthy();
+    expect(screen.getByText(/O aluno vê até a meta 1/)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Revisão ou complemento/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Prazo e redação/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Direito Penal ·/ }));
     expect(within(screen.getByRole('button', { name: /^Direito Penal: / })).getByText('Oculta')).toBeTruthy();
-    expect(screen.getByLabelText('Blocos abertos por vez:')).toBeTruthy();
+    expect(screen.queryByLabelText('Blocos abertos por vez:')).toBeNull(); // fica na aba Ajustes da ficha
   });
 
   it.each([true, false])('bloco com as questões atingidas aparece concluído em todos os lugares, sem confirmação (mentor: %s)', (isMentor) => {
@@ -387,6 +388,22 @@ describe('aviso do sininho abre o que ele descreve (mentor)', () => {
     render(<PlanDetailView {...props} detail={detail} focus={{ studentId: 's1', assignmentId: 'a1', kind: 'task', refId: 'sumiu', nonce: 2 }} />);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByText(/não está mais no plano/)).toBeTruthy();
+  });
+});
+
+describe('ajustes do plano (mentor)', () => {
+  it('muda os blocos abertos e abre os intervalos de artigos', async () => {
+    const setOpen = vi.spyOn(plansApi, 'setOpenBlocks').mockResolvedValue(undefined as never);
+    const onReload = vi.fn(async () => {});
+    render(<PlanSettings detail={detail} onReload={onReload} lowAccuracyThreshold={65} />);
+    fireEvent.change(screen.getByLabelText('Blocos abertos por vez:'), { target: { value: '5' } });
+    expect(setOpen).toHaveBeenCalledWith('a1', 5);
+    await waitFor(() => expect(onReload).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: /Blocos e artigos/ }));
+    expect(screen.getByLabelText('Intervalo de artigos')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Questões por bloco' }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    setOpen.mockRestore();
   });
 });
 
