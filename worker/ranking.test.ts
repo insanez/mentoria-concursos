@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { MockExam } from '../src/lib/mock-exams';
 import type { RankingResult } from '../src/lib/ranking';
 import type { PlanDetail } from '../src/lib/plan-types';
 import { handleApi, type AppEnv } from './app';
@@ -43,6 +44,8 @@ async function ok<T = unknown>(cookie: string, method: string, ...args: unknown[
   if (res.status !== 200) throw new Error(`${method}: ${res.status} ${res.error}`);
   return res.result;
 }
+
+const SIMULADO = { title: 'Simulado 1', kind: 'certo_errado', exam_date: '2026-01-10', correct: 70, wrong: 20, blank: 10, score: 50, max_score: 100 };
 
 const CADERNO = JSON.stringify([{ title: 'Caderno', url: 'https://example.com/caderno' }]);
 
@@ -121,6 +124,26 @@ describe('ranking da mentoria', () => {
     ]);
   });
 
+  it('redação entregue e simulado valem 500 pontos cada; desmarcar ou apagar tira', async () => {
+    const { id: assignmentId } = db.raw.prepare("SELECT id FROM plan_assignments WHERE student_id = 'aluno-1'").get() as { id: string };
+    const weekId = (await ok<PlanDetail>(student, 'getPlan', assignmentId)).weeks[0].id;
+    await ok(student, 'setEssaySubmitted', weekId, true);
+    await ok(student, 'setEssaySubmitted', weekId, true); // marcar de novo não soma outra vez
+    await ok(other, 'saveMockExam', { ...SIMULADO });
+    await ok(other, 'saveMockExam', { ...SIMULADO, title: 'Simulado 2', kind: 'multipla', score: 70 });
+    const r = await ok<RankingResult>(mentor, 'getRanking');
+    expect(r).toMatchObject({ points_per_essay: 500, points_per_mock_exam: 500 });
+    expect(r.rows.map((x) => [x.name, x.questions, x.essays, x.mock_exams, x.points]).slice(0, 2)).toEqual([
+      ['Bruno Soares', 40, 0, 2, 1200],
+      ['ana beatriz lima', 30, 1, 0, 660],
+    ]);
+    await ok(student, 'setEssaySubmitted', weekId, false);
+    const [mock] = await ok<MockExam[]>(other, 'listMockExams');
+    await ok(other, 'deleteMockExam', mock.id);
+    const after = await ok<RankingResult>(student, 'getRanking');
+    expect(after.rows.map((x) => x.points).slice(0, 2)).toEqual([700, 160]);
+  });
+
   it('o aluno vê os colegas só pelo nome curto, sem ids e sem quem foi tirado', async () => {
     await ok(mentor, 'setRankingHidden', 'aluno-3', true);
     const r = await ok<RankingResult>(other, 'getRanking');
@@ -139,5 +162,51 @@ describe('ranking da mentoria', () => {
     const res = await rpc(student, 'setRankingHidden', 'aluno-2', true);
     expect(res.status).toBe(403);
     expect((await rpc(mentor, 'setRankingHidden', 'nao-existe', true)).status).toBe(404);
+  });
+});
+
+describe('simulados', () => {
+  it('aluno cadastra, corrige e apaga os próprios; nota pode ser negativa em Certo/Errado', async () => {
+    await ok(student, 'saveMockExam', { ...SIMULADO, score: -3.5 });
+    const [exam] = await ok<MockExam[]>(student, 'listMockExams');
+    expect(exam).toMatchObject({ title: 'Simulado 1', score: -3.5, max_score: 100, student_id: 'aluno-1', created_by_mentor: false });
+    await ok(student, 'saveMockExam', { ...SIMULADO, id: exam.id, title: 'Corrigido', score: 60 });
+    expect(await ok<MockExam[]>(student, 'listMockExams')).toMatchObject([{ id: exam.id, title: 'Corrigido', score: 60 }]);
+    await ok(student, 'deleteMockExam', exam.id);
+    expect(await ok<MockExam[]>(student, 'listMockExams')).toEqual([]);
+  });
+
+  it('aluno não vê nem muda simulado de outro aluno', async () => {
+    await ok(student, 'saveMockExam', SIMULADO);
+    const [exam] = await ok<MockExam[]>(student, 'listMockExams');
+    expect((await rpc(other, 'listMockExams', 'aluno-1')).status).toBe(403);
+    expect((await rpc(other, 'saveMockExam', { ...SIMULADO, student_id: 'aluno-1' })).status).toBe(403);
+    expect((await rpc(other, 'saveMockExam', { ...SIMULADO, id: exam.id })).status).toBe(404);
+    expect((await rpc(other, 'deleteMockExam', exam.id)).status).toBe(404);
+  });
+
+  it('mentor cadastra pelo aluno, e o aluno vê mas não muda', async () => {
+    await ok(mentor, 'saveMockExam', { ...SIMULADO, student_id: 'aluno-1' });
+    const [exam] = await ok<MockExam[]>(student, 'listMockExams');
+    expect(exam.created_by_mentor).toBe(true);
+    expect((await rpc(student, 'deleteMockExam', exam.id)).status).toBe(403);
+    expect((await rpc(student, 'saveMockExam', { ...SIMULADO, id: exam.id })).status).toBe(403);
+    expect((await rpc(mentor, 'saveMockExam', SIMULADO)).status).toBe(400);
+    await ok(mentor, 'deleteMockExam', exam.id);
+  });
+
+  it('recusa dados inválidos', async () => {
+    for (const bad of [
+      { title: ' ' },
+      { kind: 'outro' },
+      { exam_date: '2999-01-01' },
+      { correct: 0, wrong: 0 },
+      { correct: 1.5 },
+      { score: 101 },
+      { max_score: 0, score: 0 },
+      { kind: 'multipla', score: -1 },
+    ]) {
+      expect((await rpc(student, 'saveMockExam', { ...SIMULADO, ...bad })).status, JSON.stringify(bad)).toBe(400);
+    }
   });
 });

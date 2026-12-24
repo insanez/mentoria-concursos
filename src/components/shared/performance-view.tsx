@@ -1,10 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, RotateCcw, Send } from 'lucide-react';
 import { ManualTaskDialog } from '@/components/plans/plan-dialogs';
+import { MockExamsCard } from '@/components/shared/mock-exams';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { isLocalDevMode } from '@/lib/api';
 import { formatDateBr } from '@/lib/domain';
 import { suggestReviews, type ReviewSuggestion } from '@/lib/mentor-tools';
 import { useMentoria } from '@/lib/mentoria-context';
@@ -193,6 +195,10 @@ export function PerformanceView({ isMentor }: { isMentor: boolean }) {
       {loading ? <p className="text-sm text-muted-foreground">Carregando...</p> : null}
       {!loading && !detail ? (
         <p className="text-sm text-muted-foreground">Ainda não há plano semanal para mostrar desempenho.</p>
+      ) : null}
+
+      {!isLocalDevMode && (!isMentor || activeStudentId) ? (
+        <MockExamsCard key={activeStudentId ?? 'eu'} isMentor={isMentor} studentId={isMentor ? (activeStudentId ?? undefined) : undefined} />
       ) : null}
 
       {data ? (

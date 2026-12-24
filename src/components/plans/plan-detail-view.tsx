@@ -59,6 +59,7 @@ import type { PlanBlock, PlanDetail, PlanSession, PlanTask, PlanWeek } from '@/l
 import type { PlanFocus } from '@/lib/plan-focus';
 import { STUDENT_QUESTIONS_ENABLED } from '@/lib/question-types';
 import { plansApi } from '@/lib/plans-api';
+import { RANKING_POINTS_PER_ESSAY } from '@/lib/ranking';
 import { cn } from '@/lib/utils';
 import { tecEmbedUrl } from '@/lib/tec-score';
 import { ManualTaskDialog, SessionDialog, TaskEditDialog, WeekEditDialog } from './plan-dialogs';
@@ -1341,7 +1342,7 @@ function EssayBox({ week, canWrite, onToggle }: { week: PlanWeek; canWrite: bool
       <div className="flex items-start gap-2 min-w-0">
         <NotebookPen className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
         <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">Redação da semana</p>
+          <p className="text-xs text-muted-foreground">Redação da semana · {RANKING_POINTS_PER_ESSAY} pontos no ranking</p>
           <p className="text-sm font-medium">{week.essay_topic}</p>
         </div>
       </div>
