@@ -1,8 +1,18 @@
-// Ranking da mentoria (geral, por questões, horas e flashcards estudados). O aluno vê os colegas só pelo nome curto,
+// Ranking da mentoria (geral, por questões, horas, flashcards, redações e simulados). O aluno vê os colegas só pelo nome curto,
 // sem ids; quem o mentor tirou do ranking não aparece para os alunos.
 import { getTodayKey } from '../src/lib/domain';
 import { computeStudentRank, normalizeRankSettings, rankInput, type RankSettings } from '../src/lib/rank';
-import { buildRanking, RANKING_POINTS_PER_FLASHCARD, RANKING_POINTS_PER_HOUR, RANKING_POINTS_PER_QUESTION, rankingGroup, rankingShortName, type RankingResult } from '../src/lib/ranking';
+import {
+  buildRanking,
+  RANKING_POINTS_PER_ESSAY,
+  RANKING_POINTS_PER_FLASHCARD,
+  RANKING_POINTS_PER_HOUR,
+  RANKING_POINTS_PER_MOCK_EXAM,
+  RANKING_POINTS_PER_QUESTION,
+  rankingGroup,
+  rankingShortName,
+  type RankingResult,
+} from '../src/lib/ranking';
 import type { AuthUser } from './auth';
 import { nowIso, type Db } from './db';
 import { HttpError } from './http';
@@ -40,7 +50,7 @@ export class RankingService {
   }
 
   async getRanking(): Promise<RankingResult> {
-    const [students, groupRows, hiddenRows, logs, activities, topics, minutesRows, cardRows, settings, study] = await Promise.all([
+    const [students, groupRows, hiddenRows, logs, activities, topics, minutesRows, cardRows, essayRows, mockRows, settings, study] = await Promise.all([
       this.all("SELECT id, full_name FROM users WHERE role = 'student'"),
       this.all(
         `SELECT a.student_id, t.name FROM plan_assignments a JOIN plan_templates t ON t.id = a.template_id
@@ -53,6 +63,12 @@ export class RankingService {
       this.all('SELECT student_id, COALESCE(SUM(duration_minutes), 0) AS minutes FROM plan_sessions GROUP BY student_id'),
       // Cada resposta dada a um flashcard conta como um flashcard estudado (inclui todo o histórico).
       this.all('SELECT student_id, COUNT(*) AS n FROM flashcard_reviews GROUP BY student_id'),
+      // Uma redação por meta do plano, de todos os planos do aluno.
+      this.all(
+        `SELECT a.student_id, COUNT(*) AS n FROM plan_weeks w JOIN plan_assignments a ON a.id = w.assignment_id
+         WHERE w.essay_submitted_at IS NOT NULL AND w.essay_topic IS NOT NULL GROUP BY a.student_id`,
+      ),
+      this.all('SELECT student_id, COUNT(*) AS n FROM mock_exams GROUP BY student_id'),
       this.rankSettings(),
       planStudy(this.db, null),
     ]);
@@ -60,6 +76,8 @@ export class RankingService {
     const hidden = new Set(hiddenRows.map((r) => String(r.student_id)));
     const minutes = new Map(minutesRows.map((r) => [String(r.student_id), Number(r.minutes) || 0]));
     const cards = new Map(cardRows.map((r) => [String(r.student_id), Number(r.n) || 0]));
+    const essays = new Map(essayRows.map((r) => [String(r.student_id), Number(r.n) || 0]));
+    const mockExams = new Map(mockRows.map((r) => [String(r.student_id), Number(r.n) || 0]));
     const today = getTodayKey();
     const topicList = topics.map((t) => ({ id: String(t.id), subject_id: String(t.subject_id) }));
     const entries = students.map((s) => {
@@ -90,15 +108,22 @@ export class RankingService {
         questions: input.logs.reduce((n, l) => n + l.total_questions, 0),
         minutes: minutes.get(id) ?? 0,
         flashcards: cards.get(id) ?? 0,
+        essays: essays.get(id) ?? 0,
+        mock_exams: mockExams.get(id) ?? 0,
         hidden: hidden.has(id),
       };
     });
     const ranked = buildRanking(entries);
+    const pointValues = {
+      points_per_question: RANKING_POINTS_PER_QUESTION,
+      points_per_hour: RANKING_POINTS_PER_HOUR,
+      points_per_flashcard: RANKING_POINTS_PER_FLASHCARD,
+      points_per_essay: RANKING_POINTS_PER_ESSAY,
+      points_per_mock_exam: RANKING_POINTS_PER_MOCK_EXAM,
+    };
     if (this.isMentor) {
       return {
-        points_per_question: RANKING_POINTS_PER_QUESTION,
-        points_per_hour: RANKING_POINTS_PER_HOUR,
-      points_per_flashcard: RANKING_POINTS_PER_FLASHCARD,
+        ...pointValues,
         rows: ranked.map((e) => ({
           student_id: e.student_id,
           name: e.full_name,
@@ -107,6 +132,8 @@ export class RankingService {
           questions: e.questions,
           minutes: e.minutes,
           flashcards: e.flashcards,
+          essays: e.essays,
+          mock_exams: e.mock_exams,
           points: e.points,
           position: e.position,
           hidden: e.hidden,
@@ -114,9 +141,7 @@ export class RankingService {
       };
     }
     return {
-      points_per_question: RANKING_POINTS_PER_QUESTION,
-      points_per_hour: RANKING_POINTS_PER_HOUR,
-      points_per_flashcard: RANKING_POINTS_PER_FLASHCARD,
+      ...pointValues,
       rows: ranked
         .filter((e) => !e.hidden)
         .map((e) => ({
@@ -126,6 +151,8 @@ export class RankingService {
           questions: e.questions,
           minutes: e.minutes,
           flashcards: e.flashcards,
+          essays: e.essays,
+          mock_exams: e.mock_exams,
           points: e.points,
           position: e.position,
           is_me: e.student_id === this.user.id,

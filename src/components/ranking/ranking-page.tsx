@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Clock, EyeOff, Info, Layers, Trophy } from 'lucide-react';
+import { ClipboardCheck, Clock, EyeOff, Info, Layers, NotebookPen, Plus, Trophy } from 'lucide-react';
+import { MockExamDialog } from '@/components/shared/mock-exams';
 import { RankBadge } from '@/components/shared/rank-badge';
+import { Button } from '@/components/ui/button';
+import { mockExamsApi } from '@/lib/mock-exams-api';
 import { rankingApi } from '@/lib/ranking-api';
 import type { RankingResult, RankingRow } from '@/lib/ranking';
 import { cn } from '@/lib/utils';
@@ -17,13 +20,14 @@ function formatHours(total: number): string {
 }
 
 /**
- * Ranking geral da mentoria (questões + horas + flashcards, sem % de acerto).
+ * Ranking geral da mentoria (questões, horas, flashcards, redações e simulados, sem % de acerto).
  * O aluno vê os colegas pelo nome curto; o mentor vê os nomes completos e tira/põe alunos no ranking.
  */
 export function RankingPage({ isMentor }: { isMentor: boolean }) {
   const [data, setData] = useState<RankingResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
+  const [mockOpen, setMockOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -57,14 +61,23 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
   const perHour = data?.points_per_hour ?? 10;
   const perQuestion = data?.points_per_question ?? 5;
   const perFlashcard = data?.points_per_flashcard ?? 3;
+  const perEssay = data?.points_per_essay ?? 500;
+  const perMock = data?.points_per_mock_exam ?? 500;
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="flex items-center gap-2 text-xl font-semibold">
-          <Trophy className="h-5 w-5 text-amber-500" /> Ranking da mentoria
-        </h1>
-        <p className="text-xs text-muted-foreground">Ranking geral, desde o começo da mentoria · questões, horas de estudo e flashcards</p>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h1 className="flex items-center gap-2 text-xl font-semibold">
+            <Trophy className="h-5 w-5 text-amber-500" /> Ranking da mentoria
+          </h1>
+          <p className="text-xs text-muted-foreground">Ranking geral, desde o começo da mentoria · questões, horas, flashcards, redações e simulados</p>
+        </div>
+        {!isMentor ? (
+          <Button size="sm" onClick={() => setMockOpen(true)}>
+            <Plus className="h-4 w-4" /> Cadastrar simulado
+          </Button>
+        ) : null}
       </div>
 
       {error ? (
@@ -100,8 +113,8 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
             <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
               <div
                 className={cn(
-                  'hidden items-center gap-2 border-b border-border px-4 py-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground sm:grid',
-                  isMentor ? 'grid-cols-[3rem_1fr_6rem_6rem_6rem_6rem_7rem]' : 'grid-cols-[3rem_1fr_6rem_6rem_6rem_6rem]',
+                  'hidden items-center gap-2 border-b border-border px-4 py-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground xl:grid',
+                  isMentor ? 'grid-cols-[3rem_1fr_5.5rem_5rem_5.5rem_5.5rem_5.5rem_5.5rem_7rem]' : 'grid-cols-[3rem_1fr_5.5rem_5rem_5.5rem_5.5rem_5.5rem_5.5rem]',
                 )}
               >
                 <span>#</span>
@@ -109,6 +122,8 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
                 <span className="text-right">Questões</span>
                 <span className="text-right">Horas</span>
                 <span className="text-right">Flashcards</span>
+                <span className="text-right">Redações</span>
+                <span className="text-right">Simulados</span>
                 <span className="text-right">Pontos</span>
                 {isMentor ? <span className="text-right">No ranking</span> : null}
               </div>
@@ -117,7 +132,7 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
                   key={r.student_id ?? `${r.position}-${i}`}
                   className={cn(
                     'grid grid-cols-[2.5rem_1fr_auto] items-center gap-2 border-b border-border px-3 py-2.5 last:border-0 sm:px-4',
-                    isMentor ? 'sm:grid-cols-[3rem_1fr_6rem_6rem_6rem_6rem_7rem]' : 'sm:grid-cols-[3rem_1fr_6rem_6rem_6rem_6rem]',
+                    isMentor ? 'xl:grid-cols-[3rem_1fr_5.5rem_5rem_5.5rem_5.5rem_5.5rem_5.5rem_7rem]' : 'xl:grid-cols-[3rem_1fr_5.5rem_5rem_5.5rem_5.5rem_5.5rem_5.5rem]',
                     r.is_me && 'bg-accent/70',
                     r.hidden && 'bg-muted/40 text-muted-foreground',
                   )}
@@ -134,29 +149,43 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
                       </span>
                       <span className="block text-[11px] text-muted-foreground">
                         {r.group ? <GroupTag group={r.group} /> : null}
-                        <span className="sm:hidden">
+                        <span className="xl:hidden">
                           {fmt(r.questions)} questões · <Clock className="inline h-3 w-3" /> {formatHours(r.minutes)} ·{' '}
                           <Layers className="inline h-3 w-3" /> {fmt(r.flashcards)}
+                          {r.essays > 0 ? (
+                            <>
+                              {' '}
+                              · <span className="whitespace-nowrap"><NotebookPen className="inline h-3 w-3" /> {fmt(r.essays)} {r.essays === 1 ? 'redação' : 'redações'}</span>
+                            </>
+                          ) : null}
+                          {r.mock_exams > 0 ? (
+                            <>
+                              {' '}
+                              · <span className="whitespace-nowrap"><ClipboardCheck className="inline h-3 w-3" /> {fmt(r.mock_exams)} {r.mock_exams === 1 ? 'simulado' : 'simulados'}</span>
+                            </>
+                          ) : null}
                         </span>
                       </span>
                     </span>
                   </span>
-                  <span className="hidden text-right text-sm tabular-nums sm:block">{fmt(r.questions)}</span>
-                  <span className="hidden text-right text-sm tabular-nums sm:block">{formatHours(r.minutes)}</span>
-                  <span className="hidden text-right text-sm tabular-nums sm:block">{fmt(r.flashcards)}</span>
+                  <span className="hidden text-right text-sm tabular-nums xl:block">{fmt(r.questions)}</span>
+                  <span className="hidden text-right text-sm tabular-nums xl:block">{formatHours(r.minutes)}</span>
+                  <span className="hidden text-right text-sm tabular-nums xl:block">{fmt(r.flashcards)}</span>
+                  <span className="hidden text-right text-sm tabular-nums xl:block">{fmt(r.essays)}</span>
+                  <span className="hidden text-right text-sm tabular-nums xl:block">{fmt(r.mock_exams)}</span>
                   <span className={cn('flex items-center justify-end gap-2 text-right text-sm font-bold tabular-nums', !r.hidden && 'text-primary')}>
                     <span>
                       {fmt(r.points)}
-                      <span className="text-[10px] font-medium text-muted-foreground sm:hidden"> pts</span>
+                      <span className="text-[10px] font-medium text-muted-foreground xl:hidden"> pts</span>
                     </span>
                     {isMentor ? (
-                      <span className="sm:hidden">
+                      <span className="xl:hidden">
                         <Toggle on={!r.hidden} busy={saving === r.student_id} onClick={() => void toggle(r)} name={r.name} />
                       </span>
                     ) : null}
                   </span>
                   {isMentor ? (
-                    <span className="hidden justify-end sm:flex">
+                    <span className="hidden justify-end xl:flex">
                       <Toggle on={!r.hidden} busy={saving === r.student_id} onClick={() => void toggle(r)} name={r.name} />
                     </span>
                   ) : null}
@@ -179,12 +208,29 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
               <li>
                 <b className="text-foreground">{perFlashcard} pontos</b> por flashcard estudado
               </li>
+              <li>
+                <b className="text-foreground">{perEssay} pontos</b> por redação da meta marcada como entregue
+              </li>
+              <li>
+                <b className="text-foreground">{perMock} pontos</b> por simulado cadastrado, seja qual for a nota
+              </li>
             </ul>
             {isMentor ? (
               <p className="mt-2">Os alunos veem os colegas pelo primeiro nome e a inicial do sobrenome. Quem está fora do ranking não aparece para eles.</p>
             ) : null}
           </div>
         </>
+      ) : null}
+
+      {!isMentor ? (
+        <MockExamDialog
+          open={mockOpen}
+          onOpenChange={setMockOpen}
+          onSave={async (input) => {
+            await mockExamsApi.save(input);
+            await load();
+          }}
+        />
       ) : null}
     </div>
   );
@@ -245,6 +291,16 @@ function Podium({ rows }: { rows: RankingRow[] }) {
               {fmt(r.questions)} questões · {formatHours(r.minutes)}
             </p>
             <p className="text-[11px] text-muted-foreground">{fmt(r.flashcards)} flashcards</p>
+            {r.essays + r.mock_exams > 0 ? (
+              <p className="text-[11px] text-muted-foreground">
+                {[
+                  r.essays > 0 ? `${fmt(r.essays)} ${r.essays === 1 ? 'redação' : 'redações'}` : null,
+                  r.mock_exams > 0 ? `${fmt(r.mock_exams)} ${r.mock_exams === 1 ? 'simulado' : 'simulados'}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+            ) : null}
             <p className="text-sm font-bold tabular-nums text-primary">{fmt(r.points)} pts</p>
             <div
               className={cn(
