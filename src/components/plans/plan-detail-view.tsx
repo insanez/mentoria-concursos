@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Ban,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -37,6 +38,7 @@ import {
   currentWeek,
   disciplineHistory,
   hasQuestionSource,
+  isIgnored,
   isTaskComplete,
   lowAccuracyBlocks,
   queuedInPlan,
@@ -196,6 +198,10 @@ export function PlanDetailView({
   const mix = mixOf(detail);
   const summary = summarizeWeek(week, detail.tasks, stats, mix);
   const queued = isMentor ? queuedInPlan(detail.tasks, stats, detail.assignment.open_blocks ?? 0, mix) : new Set<string>();
+  // Blocos da meta que o mentor ainda não preparou (sem caderno nem questões do banco): dá para ignorar de uma vez.
+  const withoutCaderno = summary.baseTasks.filter((t) => !hasQuestionSource(t) && !isTaskComplete(t, stats.get(t.id)));
+  const countedTasks = detail.tasks.filter((t) => t.week_id === week.id && !isIgnored(t, stats));
+  const allReleased = week.released && countedTasks.every((t) => t.released);
   const pending = week.id === nowWeek?.id ? pendingFromPreviousWeeks(detail, week, stats) : [];
   const missingRanges = detail.blocks.filter(needsArticleRange).length;
 
@@ -452,15 +458,20 @@ export function PlanDetailView({
                     <Button
                       size="xs"
                       variant={summary.baseTasks.every((t) => t.released) && week.released ? 'ghost' : 'default'}
-                      onClick={() => {
-                        const all = week.released && detail.tasks.filter((t) => t.week_id === week.id).every((t) => t.released);
-                        void act(() => plansApi.setWeekReleased(week.id, !all, true));
-                      }}
+                      onClick={() => void act(() => plansApi.setWeekReleased(week.id, !allReleased, true))}
                     >
-                      {week.released && detail.tasks.filter((t) => t.week_id === week.id).every((t) => t.released)
-                        ? 'Recolher meta inteira'
-                        : 'Liberar meta inteira'}
+                      {allReleased ? 'Recolher meta inteira' : 'Liberar meta inteira'}
                     </Button>
+                    {withoutCaderno.length > 0 ? (
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        title="Tira da conta desta meta os blocos sem caderno. Você pode reativar depois."
+                        onClick={() => void act(() => plansApi.setTasksIgnored(withoutCaderno.map((t) => t.id), true))}
+                      >
+                        <Ban className="h-3 w-3" aria-hidden="true" /> Ignorar {withoutCaderno.length} sem caderno
+                      </Button>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
@@ -551,6 +562,7 @@ export function PlanDetailView({
           ) : null}
 
           {isMentor ? (
+            <>
             <MentorTaskGroups
               key={week.id}
               tasks={summary.baseTasks}
@@ -558,6 +570,15 @@ export function PlanDetailView({
               onReorder={(ids) => act(() => plansApi.reorderWeek(week.id, ids))}
               render={(t) => <TaskRow key={t.id} task={t} queued={queued.has(t.id)} {...rowProps(t)} />}
             />
+            {summary.ignoredTasks.length > 0 ? (
+              <IgnoredTasks
+                key={`ignorados-${week.id}`}
+                tasks={summary.ignoredTasks}
+                onRestoreAll={() => act(() => plansApi.setTasksIgnored(summary.ignoredTasks.map((t) => t.id), false))}
+                render={(t) => <TaskRow key={t.id} task={t} {...rowProps(t)} />}
+              />
+            ) : null}
+            </>
           ) : (
             <StudentTaskQueue
               tasks={summary.baseTasks}
@@ -749,6 +770,7 @@ export function PlanDetailView({
         setSessionTask(t);
       },
       onRelease: (released: boolean) => act(() => plansApi.setTaskReleased(t.id, released)),
+      onIgnore: (ignored: boolean) => act(() => plansApi.setTasksIgnored([t.id], ignored)),
     };
   }
 }
@@ -1061,6 +1083,35 @@ function MentorTaskGroups({
   );
 }
 
+/** Mentor: blocos que ele ignorou nesta meta, recolhidos no fim, com como reativar. */
+function IgnoredTasks({
+  tasks,
+  render,
+  onRestoreAll,
+}: {
+  tasks: PlanTask[];
+  render: (t: PlanTask) => React.ReactNode;
+  onRestoreAll: () => Promise<void>;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <CollapsibleSection
+      icon={<Ban className="h-4 w-4 text-muted-foreground" />}
+      title="Ignorados"
+      info={`${tasks.length} ${tasks.length === 1 ? 'bloco' : 'blocos'} · fora da conta desta meta`}
+      open={open}
+      onToggle={() => setOpen((v) => !v)}
+    >
+      <div className="space-y-1.5 p-1.5">
+        {tasks.map(render)}
+        <Button size="xs" variant="outline" onClick={() => void onRestoreAll()}>
+          Reativar todos
+        </Button>
+      </div>
+    </CollapsibleSection>
+  );
+}
+
 /**
  * Mentor: a ordem em que o aluno faz os blocos da meta. Arraste pela alça (ou
  * use as setas) para mudar; "Ordem automática" desfaz.
@@ -1337,6 +1388,8 @@ type TaskRowProps = {
   /** Abre a sessão já registrada para corrigir os números (questões, acertos, tempo). */
   onEditSession: (sessionId: string) => void;
   onRelease: (released: boolean) => void;
+  /** Mentor: ignora o bloco nesta meta (ou reativa). */
+  onIgnore: (ignored: boolean) => void;
   /** Abre as questões do banco para este bloco (só quando há questões aprovadas). */
   onQuestions?: () => void;
 };
@@ -1361,7 +1414,9 @@ function TaskRow(props: TaskRowProps) {
   const status = complete ? 'Concluída' : counted > 0 ? 'Em andamento' : 'Não iniciada';
   // Tarefa-base sem caderno não chega ao aluno (a não ser que ele já tenha lançado sessão nela).
   const noCaderno = isMentor && task.released && task.kind === 'base' && !hasQuestionSource(task) && sessions.length === 0;
-  const hidden = isMentor && (!task.released || noCaderno);
+  const hidden = isMentor && (!task.released || noCaderno || Boolean(task.ignored && !complete));
+  const ignored = isMentor && Boolean(task.ignored) && !complete;
+  const canIgnore = isMentor && task.kind === 'base' && counted === 0;
   // Fecha o pop-up antes de abrir outro diálogo (registrar sessão, editar).
   const closeThen = (fn: () => void) => () => {
     setOpen(false);
@@ -1415,9 +1470,10 @@ function TaskRow(props: TaskRowProps) {
         ) : null}
         {isMentor ? (
           <Badge variant={hidden ? 'muted' : props.queued ? 'outline' : 'success'} className="shrink-0">
-            {hidden ? <EyeOff className="h-3 w-3 mr-0.5" aria-hidden="true" /> : null}
+            {ignored ? <Ban className="h-3 w-3 mr-0.5" aria-hidden="true" /> : null}
+            {hidden && !ignored ? <EyeOff className="h-3 w-3 mr-0.5" aria-hidden="true" /> : null}
             {props.queued && !hidden ? <Lock className="h-3 w-3 mr-0.5" aria-hidden="true" /> : null}
-            {noCaderno ? 'Sem caderno' : hidden ? 'Oculta' : props.queued ? 'Na fila' : 'Visível'}
+            {ignored ? 'Ignorado' : noCaderno ? 'Sem caderno' : hidden ? 'Oculta' : props.queued ? 'Na fila' : 'Visível'}
           </Badge>
         ) : null}
         <Progress
@@ -1442,6 +1498,18 @@ function TaskRow(props: TaskRowProps) {
         >
           <FileQuestion className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">Questões</span>
+        </Button>
+      ) : null}
+      {canIgnore ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          className={cn('shrink-0 text-muted-foreground', !ignored && 'hidden sm:inline-flex')}
+          title={ignored ? 'Voltar a contar este bloco na meta' : 'Ignorar este bloco nesta meta (dá para reativar)'}
+          aria-label={`${ignored ? 'Reativar' : 'Ignorar'}: ${topicText}`}
+          onClick={() => props.onIgnore(!ignored)}
+        >
+          {ignored ? 'Reativar' : <Ban className="h-3.5 w-3.5" aria-hidden="true" />}
         </Button>
       ) : null}
       <Dialog open={open} onOpenChange={setOpen}>
@@ -1478,6 +1546,7 @@ function TaskCard({
   onDeleteSession,
   onEditSession,
   onRelease,
+  onIgnore,
   onQuestions,
 }: TaskRowProps) {
   // O mentor abre o pop-up para acompanhar: as sessões já aparecem abertas.
@@ -1490,6 +1559,7 @@ function TaskCard({
     if (embed) setTecFrame({ src: embed, url: l.url, label: linkLabel(l) });
   };
   const { counted, complete, progress, correct } = taskState(task, stats, sessions);
+  const ignored = Boolean(task.ignored) && !complete;
   const remaining = Math.max(0, task.question_target - counted);
 
   const topicText = task.title && block ? `${task.title} · ${block.topic}` : topic;
@@ -1709,10 +1779,17 @@ function TaskCard({
                 <FileQuestion className="h-3.5 w-3.5" aria-hidden="true" /> Resolver questões
               </Button>
             ) : null}
-            <label className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1.5 text-xs cursor-pointer">
-              <Checkbox checked={task.released} onCheckedChange={(v) => onRelease(v === true)} aria-label="Visível para o aluno" />
-              Visível para o aluno
-            </label>
+            {ignored ? null : (
+              <label className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1.5 text-xs cursor-pointer">
+                <Checkbox checked={task.released} onCheckedChange={(v) => onRelease(v === true)} aria-label="Visível para o aluno" />
+                Visível para o aluno
+              </label>
+            )}
+            {task.kind === 'base' && counted === 0 ? (
+              <Button size="sm" variant="outline" onClick={() => onIgnore(!ignored)}>
+                <Ban className="h-3.5 w-3.5" aria-hidden="true" /> {ignored ? 'Reativar bloco' : 'Ignorar nesta meta'}
+              </Button>
+            ) : null}
             {task.kind !== 'base' && sessions.length === 0 ? (
               <Button size="sm" variant="ghost" onClick={onDelete} aria-label="Apagar atividade">
                 <Trash2 className="h-3.5 w-3.5" /> Apagar
@@ -1727,6 +1804,11 @@ function TaskCard({
               <Plus className="h-3.5 w-3.5" /> Lançar sessão pelo aluno
             </Button>
           </div>
+          {ignored ? (
+            <p className="text-[11px] text-muted-foreground">
+              Bloco ignorado: o aluno não vê, ele não conta nesta meta e não segura a próxima.
+            </p>
+          ) : null}
           <p className="text-[11px] text-muted-foreground">Sessões lançadas aqui ficam marcadas como “lançada pelo mentor”.</p>
         </div>
       ) : null}

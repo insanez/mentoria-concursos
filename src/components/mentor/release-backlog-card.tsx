@@ -17,9 +17,12 @@ const ratio = (done: number, total: number) => (total > 0 ? done / total : 0);
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const fmt = (n: number) => n.toLocaleString('pt-BR');
 
+/** Meta fechada em que só sobraram blocos ignorados: não há o que liberar. */
+const nothingLeft = (w: ReleaseBacklogWeek) => w.ignored > 0 && w.hidden.length === 0 && w.no_caderno.length === 0;
+
 /** Quantas coisas faltam liberar no aluno: metas fechadas + blocos ocultos + blocos sem caderno. */
 const pendingCount = (s: StudentReleaseBacklog) =>
-  s.weeks.reduce((n, w) => n + (w.released ? 0 : 1) + (w.released ? w.hidden.length : 0) + w.no_caderno.length, 0);
+  s.weeks.reduce((n, w) => n + (w.released || nothingLeft(w) ? 0 : 1) + (w.released ? w.hidden.length : 0) + w.no_caderno.length, 0);
 const rank = (s: StudentReleaseBacklog) => (s.open_tasks === 0 ? 0 : pendingCount(s) > 0 ? 1 : 2);
 
 /**
@@ -161,6 +164,7 @@ export function ReleaseBacklogCard({
             onOpenPlan={() => onOpenStudent(s.student_id)}
             onReleaseWeek={(w) => act(w.id, () => plansApi.setWeekReleased(w.id, true, true))}
             onReleaseTask={(t) => act(t.id, () => plansApi.setTaskReleased(t.id, true))}
+            onIgnore={(key, ids) => act(key, async () => void (await plansApi.setTasksIgnored(ids, true)))}
             onReleaseReady={() => void releaseReady(s.assignment_id)}
           />
         ))}
@@ -184,6 +188,7 @@ function StudentRow({
   onOpenPlan,
   onReleaseWeek,
   onReleaseTask,
+  onIgnore,
   onReleaseReady,
 }: {
   s: StudentReleaseBacklog;
@@ -193,6 +198,7 @@ function StudentRow({
   onOpenPlan: () => void;
   onReleaseWeek: (w: ReleaseBacklogWeek) => void;
   onReleaseTask: (t: ReleaseBacklogTask) => void;
+  onIgnore: (key: string, taskIds: string[]) => void;
   onReleaseReady: () => void;
 }) {
   const current = s.weeks.find((w) => w.number === s.current_week);
@@ -262,6 +268,7 @@ function StudentRow({
                 busy={busy}
                 onReleaseWeek={() => onReleaseWeek(w)}
                 onReleaseTask={onReleaseTask}
+                onIgnore={onIgnore}
               />
             ))}
           </div>
@@ -277,16 +284,31 @@ function WeekCard({
   busy,
   onReleaseWeek,
   onReleaseTask,
+  onIgnore,
 }: {
   week: ReleaseBacklogWeek;
   isCurrent: boolean;
   busy: string | null;
   onReleaseWeek: () => void;
   onReleaseTask: (t: ReleaseBacklogTask) => void;
+  onIgnore: (key: string, taskIds: string[]) => void;
 }) {
   const p = w.progress;
+  const withoutCaderno = [...w.no_caderno, ...w.hidden.filter((t) => !t.ready)].map((t) => t.id);
+  const ignoreButton = (t: ReleaseBacklogTask) => (
+    <Button
+      size="sm"
+      variant="ghost"
+      className="h-6 shrink-0 px-1.5 text-[11px] text-muted-foreground"
+      disabled={busy !== null}
+      aria-label={`Ignorar: ${taskLabel(t)}`}
+      onClick={() => onIgnore(`ignore:${t.id}`, [t.id])}
+    >
+      {busy === `ignore:${t.id}` ? '...' : 'Ignorar'}
+    </Button>
+  );
   const share = ratio(p.questions_done, p.questions_target);
-  const canRelease = !w.released || w.hidden.length > 0;
+  const canRelease = (!w.released && !nothingLeft(w)) || w.hidden.length > 0;
   const finished = p.blocks_total > 0 && p.blocks_done === p.blocks_total && canRelease === false && w.no_caderno.length === 0;
   return (
     <div className="flex min-w-0 flex-col rounded-md border border-border bg-card p-2.5 text-xs">
@@ -299,11 +321,12 @@ function WeekCard({
       </div>
 
       <div className="mt-1.5 flex flex-wrap gap-1">
-        {!w.released ? <Badge variant="warning">Meta não liberada</Badge> : null}
+        {!w.released && !nothingLeft(w) ? <Badge variant="warning">Meta não liberada</Badge> : null}
         {w.released && w.hidden.length > 0 ? (
           <Badge variant="warning">{plural(w.hidden.length, 'bloco oculto', 'blocos ocultos')}</Badge>
         ) : null}
         {w.no_caderno.length > 0 ? <Badge variant="danger">{w.no_caderno.length} sem caderno</Badge> : null}
+        {w.ignored > 0 ? <Badge variant="muted">{plural(w.ignored, 'ignorado', 'ignorados')}</Badge> : null}
         {w.released && !canRelease && w.no_caderno.length === 0 ? (
           <Badge variant="success">{finished ? 'Concluída' : 'Tudo liberado'}</Badge>
         ) : null}
@@ -339,8 +362,11 @@ function WeekCard({
         </TaskGroup>
         <TaskGroup title="Sem caderno" count={w.no_caderno.length} tone="text-rose-600">
           {w.no_caderno.map((t) => (
-            <li key={t.id} className="truncate" title={taskLabel(t)}>
-              {taskLabel(t)}
+            <li key={t.id} className="flex min-w-0 items-center justify-between gap-1">
+              <span className="min-w-0 truncate" title={taskLabel(t)}>
+                {taskLabel(t)}
+              </span>
+              {ignoreButton(t)}
             </li>
           ))}
         </TaskGroup>
@@ -350,20 +376,35 @@ function WeekCard({
               <span className="min-w-0 truncate text-muted-foreground" title={taskLabel(t)}>
                 {taskLabel(t)}
               </span>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-6 shrink-0 px-1.5 text-[11px]"
-                disabled={busy !== null}
-                onClick={() => onReleaseTask(t)}
-              >
-                {busy === t.id ? '...' : 'Liberar'}
-              </Button>
+              <span className="flex shrink-0">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-6 shrink-0 px-1.5 text-[11px]"
+                  disabled={busy !== null}
+                  onClick={() => onReleaseTask(t)}
+                >
+                  {busy === t.id ? '...' : 'Liberar'}
+                </Button>
+                {ignoreButton(t)}
+              </span>
             </li>
           ))}
         </TaskGroup>
       </div>
 
+      {withoutCaderno.length > 0 ? (
+        <Button
+          size="sm"
+          variant="outline"
+          className="mt-2 w-full"
+          title="Tira da conta desta meta os blocos sem caderno. Para reativar, abra o plano do aluno."
+          disabled={busy !== null}
+          onClick={() => onIgnore(`ignore:${w.id}`, withoutCaderno)}
+        >
+          {busy === `ignore:${w.id}` ? 'Ignorando...' : `Ignorar ${withoutCaderno.length} sem caderno`}
+        </Button>
+      ) : null}
       {canRelease ? (
         <Button size="sm" className="mt-2 w-full" disabled={busy !== null} onClick={onReleaseWeek}>
           {busy === w.id ? 'Liberando...' : w.released ? 'Liberar o resto da meta' : 'Liberar meta inteira'}

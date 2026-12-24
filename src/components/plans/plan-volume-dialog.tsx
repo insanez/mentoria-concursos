@@ -161,7 +161,7 @@ export function PlanVolumeDialog({
     const removed = new Set(preview.deleteTaskIds);
     const resized = new Map(preview.resizes.map((r) => [r.task_id, r.question_target]));
     const kept = detail.tasks
-      .filter((t) => t.week_id === week.id && t.kind === 'base' && !removed.has(t.id))
+      .filter((t) => t.week_id === week.id && t.kind === 'base' && !t.ignored && !removed.has(t.id))
       .map((t) => (resized.has(t.id) ? { ...t, question_target: resized.get(t.id)! } : t));
     const created = preview.creates
       .filter((c) => c.week_id === week.id)

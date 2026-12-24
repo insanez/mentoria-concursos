@@ -85,6 +85,8 @@ export interface PlanTask {
    * contam na meta de questões do bloco (sessão automática do dia).
    */
   question_bank?: boolean;
+  /** Tarefa-base que o mentor ignorou nesta meta: não chega ao aluno, não conta e não segura a próxima. */
+  ignored?: boolean;
   /** Posição escolhida pelo mentor ao arrastar (null = ordem automática). */
   manual_order?: number | null;
   /** Só para o aluno: bloco na fila (abre quando ele concluir os anteriores). */
@@ -150,6 +152,8 @@ export interface ReleaseBacklogWeek {
   hidden: ReleaseBacklogTask[];
   /** Blocos-base liberados, sem caderno e sem sessão: o aluno não vê. */
   no_caderno: ReleaseBacklogTask[];
+  /** Quantos blocos-base o mentor ignorou nesta meta (ficam fora das outras listas e do progresso). */
+  ignored: number;
   /** Progresso do que o aluno vê nesta meta (blocos-base liberados com caderno). */
   progress: {
     blocks_done: number;

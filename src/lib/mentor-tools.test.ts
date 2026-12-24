@@ -17,6 +17,7 @@ const backlog: ReleaseBacklog = {
         { id: 't2', discipline_name: 'Penal', topic: 'Furto', ready: false },
       ],
       no_caderno: [{ id: 't3', discipline_name: 'Civil', topic: 'Posse' }],
+      ignored: 0,
       progress: { blocks_done: 0, blocks_total: 0, questions_done: 0, questions_target: 0 },
       open: [],
     },

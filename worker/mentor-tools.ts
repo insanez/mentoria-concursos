@@ -315,7 +315,7 @@ export class MentorToolsService {
         `SELECT pb.template_block_id, COUNT(DISTINCT pb.assignment_id) AS n FROM plan_blocks pb
          JOIN plan_assignments a ON a.id = pb.assignment_id AND a.status = 'active' AND a.template_id = ?
          JOIN plan_tasks t ON t.block_id = pb.id AND t.kind = 'base'
-         WHERE COALESCE(t.links, '[]') IN ('[]', '') AND COALESCE(t.question_bank, 0) = 0
+         WHERE COALESCE(t.links, '[]') IN ('[]', '') AND COALESCE(t.question_bank, 0) = 0 AND t.ignored = 0
            AND NOT EXISTS (SELECT 1 FROM plan_sessions s WHERE s.task_id = t.id)
          GROUP BY pb.template_block_id`,
         templateId,

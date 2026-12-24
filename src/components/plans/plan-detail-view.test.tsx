@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FlashcardList } from '@/lib/flashcard-types';
 import { revisitedTaskIds } from '@/lib/plan-calc';
 import type { PlanDetail, PlanTask } from '@/lib/plan-types';
+import { plansApi } from '@/lib/plans-api';
 import { PlanDetailView } from './plan-detail-view';
 import { TEC_TUTORIAL_KEY } from './tec-tutorial';
 
@@ -386,5 +387,35 @@ describe('aviso do sininho abre o que ele descreve (mentor)', () => {
     render(<PlanDetailView {...props} detail={detail} focus={{ studentId: 's1', assignmentId: 'a1', kind: 'task', refId: 'sumiu', nonce: 2 }} />);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByText(/não está mais no plano/)).toBeTruthy();
+  });
+});
+
+describe('ignorar blocos (mentor)', () => {
+  const tasks = [
+    task({ id: 't1', links: [] }),
+    task({ id: 't2', discipline_name: 'Direito Penal', discipline_id: 'd2', block_id: null, title: 'Furto' }),
+    task({ id: 't3', discipline_name: 'Informática', discipline_id: 'd3', block_id: null, title: 'Excel', ignored: true }),
+  ];
+  const d: PlanDetail = { ...detail, sessions: [], tasks };
+
+  it('ignora um bloco, todos os sem caderno e reativa; o ignorado fica fora da conta', async () => {
+    const set = vi.spyOn(plansApi, 'setTasksIgnored').mockResolvedValue(1);
+    setup(true, d);
+    expect(screen.getByText(/0\/2 tarefas concluídas/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Ignorar 1 sem caderno/ }));
+    expect(set).toHaveBeenLastCalledWith(['t1'], true);
+    fireEvent.click(screen.getByRole('button', { name: /Direito Penal.*1 bloco/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ignorar: Furto' }));
+    expect(set).toHaveBeenLastCalledWith(['t2'], true);
+    fireEvent.click(screen.getByRole('button', { name: /Ignorados.*1 bloco/ }));
+    expect(screen.getByText('Ignorado')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reativar: Excel' }));
+    expect(set).toHaveBeenLastCalledWith(['t3'], false);
+    set.mockRestore();
+  });
+
+  it('o aluno não tem os botões', () => {
+    setup(false, { ...d, tasks: tasks.slice(1, 2) });
+    expect(screen.queryByRole('button', { name: /Ignorar/ })).toBeNull();
   });
 });

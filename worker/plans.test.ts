@@ -2245,6 +2245,110 @@ describe('bloco sem caderno e meta seguinte', () => {
   });
 });
 
+describe('ignorar blocos da meta', () => {
+  type Backlog = Array<{
+    current_week: number;
+    open_tasks: number;
+    weeks: Array<{ number: number; released: boolean; ignored: number; hidden: unknown[]; no_caderno: unknown[]; progress: { blocks_total: number } }>;
+  }>;
+  async function setup() {
+    const d = await assign('pcpe-agente-2027', 'aluno-1');
+    await ok(mentor, 'setPlanOpenBlocks', d.assignment.id, 0);
+    const baseOf = (n: number) => {
+      const w = d.weeks.find((x) => x.number === n)!;
+      return d.tasks.filter((t) => t.week_id === w.id && t.kind === 'base');
+    };
+    const finish = async (tasks: PlanTask[]) => {
+      for (const t of tasks) await ok(mentor, 'createPlanSession', { task_id: t.id, correct: t.question_target, wrong: 0 });
+    };
+    const mine = () => ok<PlanDetail>(student, 'getPlan', d.assignment.id);
+    const weeks = async () => (await mine()).weeks.map((w) => w.number);
+    return { d, baseOf, finish, mine, weeks };
+  }
+
+  it('o aluno não vê nem registra, o bloco sai da conta e não segura a próxima meta; reativar desfaz', async () => {
+    const s = await setup();
+    const [a, b, ...rest] = s.baseOf(1);
+    expect(await ok<number>(mentor, 'setTasksIgnored', [a.id, b.id], true)).toBe(2);
+    expect(await ok<number>(mentor, 'setTasksIgnored', [a.id], true)).toBe(0);
+
+    const seen = (await s.mine()).tasks.map((t) => t.id);
+    expect(seen).not.toContain(a.id);
+    expect(seen).toContain(rest[0].id);
+    expect((await rpc(student, 'createPlanSession', { task_id: a.id, correct: 1, wrong: 0 })).status).toBe(403);
+
+    // Para o mentor a meta conta só os outros blocos, e o ignorado não vira pendência.
+    const full = await ok<PlanDetail>(mentor, 'getPlan', s.d.assignment.id);
+    const week1 = full.weeks.find((w) => w.number === 1)!;
+    const sum = summarizeWeek(week1, full.tasks, computeTaskStats(full.tasks, full.sessions));
+    expect(sum.baseTasks).toHaveLength(rest.length);
+    expect(sum.ignoredTasks.map((t) => t.id).sort()).toEqual([a.id, b.id].sort());
+    expect(sum.baseTarget).toBe(rest.reduce((n, t) => n + t.question_target, 0));
+    const [backlog] = await ok<Backlog>(mentor, 'releaseBacklog');
+    expect(backlog.weeks[0]).toMatchObject({ number: 1, ignored: 2, hidden: [], no_caderno: [] });
+    expect(backlog.weeks[0].progress.blocks_total).toBe(rest.length);
+
+    // O mesmo bloco nas outras metas não muda.
+    expect(full.tasks.filter((t) => t.ignored)).toHaveLength(2);
+
+    await s.finish(rest);
+    expect(await s.weeks()).toEqual([1, 2]);
+    const done = db.raw.prepare("SELECT ref_id FROM mentor_notifications WHERE kind = 'week_done'").all();
+    expect(done).toHaveLength(0); // sessões lançadas pelo mentor não avisam
+
+    expect(await ok<number>(mentor, 'setTasksIgnored', [a.id, b.id], false)).toBe(2);
+    expect((await s.mine()).tasks.map((t) => t.id)).toContain(a.id);
+    expect(await s.weeks()).toEqual([1, 2]); // a meta 2 já aberta não some
+  });
+
+  it('meta toda ignorada não segura a seguinte, mesmo fechada', async () => {
+    const s = await setup();
+    await ok(mentor, 'setTasksIgnored', s.baseOf(2).map((t) => t.id), true);
+    await ok(mentor, 'setWeekReleased', s.d.weeks.find((w) => w.number === 2)!.id, false);
+    expect(await s.weeks()).toEqual([1]);
+    await s.finish(s.baseOf(1));
+    const plan = await s.mine();
+    expect(plan.weeks.map((w) => w.number)).toEqual([1, 3]);
+    expect(plan.locked_weeks).toBe(s.d.weeks.length - 3);
+    // Primeira meta toda ignorada: abre a seguinte, mas só ela.
+    const other = await assign('pppe-policial-penal-2027', 'aluno-2');
+    const first = other.weeks.find((w) => w.number === 1)!;
+    await ok(mentor, 'setTasksIgnored', other.tasks.filter((t) => t.week_id === first.id).map((t) => t.id), true);
+    const outro = await loginAs('outro@x.com', '1234');
+    expect((await ok<PlanDetail>(outro, 'getPlan', other.assignment.id)).weeks.map((w) => w.number)).toEqual([1, 2]);
+  });
+
+  it('só o mentor; recusa bloco com questões feitas, revisão e lista inválida', async () => {
+    const s = await setup();
+    const [a, b] = s.baseOf(1);
+    expect((await rpc(student, 'setTasksIgnored', [a.id], true)).status).toBe(403);
+    await ok(student, 'createPlanSession', { task_id: a.id, correct: 1, wrong: 0 });
+    expect((await rpc(mentor, 'setTasksIgnored', [a.id, b.id], true)).status).toBe(409);
+    const review = await ok<PlanTask>(mentor, 'createManualTask', { week_id: a.week_id, kind: 'review', title: 'R', question_target: 5 });
+    expect((await rpc(mentor, 'setTasksIgnored', [review.id], true)).status).toBe(400);
+    expect((await rpc(mentor, 'setTasksIgnored', [], true)).status).toBe(400);
+    expect((await rpc(mentor, 'setTasksIgnored', [b.id], 'sim')).status).toBe(400);
+    expect((await rpc(mentor, 'setTasksIgnored', ['nao-existe'], true)).status).toBe(404);
+  });
+
+  it('reorganizar mantém o bloco ignorado e não o recria na mesma meta', async () => {
+    const LAW = 'pmal-soldado-2027:legislacao-pmal';
+    const d = await assign('pmal-soldado-2027');
+    const meta1 = d.weeks.find((w) => w.number === 1)!;
+    const laws = d.tasks.filter((t) => t.week_id === meta1.id && t.discipline_id === LAW);
+    await ok(mentor, 'setTasksIgnored', [laws[2].id], true);
+    // "Edital inteiro em cada meta": um bloco por lei, em todas as metas.
+    await ok(mentor, 'regeneratePlan', d.assignment.id, { from_week: 1, per_block: { [LAW]: 12 } });
+    const after = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
+    for (const w of after.weeks) {
+      const list = after.tasks.filter((t) => t.week_id === w.id && t.discipline_id === LAW);
+      expect(new Set(list.map((t) => t.block_id)).size).toBe(list.length);
+      expect(list).toHaveLength(laws.length);
+    }
+    expect(after.tasks.filter((t) => t.ignored).map((t) => t.id)).toEqual([laws[2].id]);
+  });
+});
+
 describe('falta liberar (visão do mentor)', () => {
   it('lista meta não liberada, blocos ocultos e sem caderno; só o mentor consulta', async () => {
     const d = await assign('pcpe-agente-2027', 'aluno-1', { release: false });
