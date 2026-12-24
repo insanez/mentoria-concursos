@@ -168,6 +168,31 @@ function plansUntil0023(): PlanFile {
   return file;
 }
 
+/** Os modelos como estavam até a migração 0038: Processo Penal do PCPE com Provas em dois blocos (b02 e b03). */
+const PROC = 'pcpe-agente-2027:processo-penal';
+const PROVAS = [
+  'Provas, perícias, corpo de delito, interrogatório e confissão.',
+  'Ofendido, testemunhas, reconhecimento, acareação, documentos, indícios e busca e apreensão.',
+];
+function plansUntil0039(): PlanFile {
+  const file = structuredClone(BUNDLED_PLANS);
+  const p = file.plans.find((x) => x.id === 'pcpe-agente-2027')!;
+  const d = p.disciplines.find((x) => x.id === PROC)!;
+  const at = d.blocks.findIndex((b) => b.id === `${PROC}:b02`);
+  d.blocks = [
+    ...d.blocks.slice(0, at),
+    { ...d.blocks[at], topic: PROVAS[0] },
+    { id: `${PROC}:b03`, order: 0, topic: PROVAS[1] },
+    ...d.blocks.slice(at + 1),
+  ].map((b, i) => ({ ...b, order: i + 1 }));
+  for (const w of p.weeks) {
+    const t = w.tasks.find((x) => x.disciplineId === PROC)!;
+    t.blockId = d.blocks[(w.number - 1) % 8].id;
+    t.cycle = Math.floor((w.number - 1) / 8) + 1;
+  }
+  return file;
+}
+
 /** Bloco (posição) de uma disciplina numa meta. */
 function blockAt(detail: PlanDetail, discipline: string, week: number) {
   const w = detail.weeks.find((x) => x.number === week)!;
@@ -1137,10 +1162,9 @@ describe('edital a partir dos planos', () => {
 
   describe('migração 0036 (bloco 1 de Processo Penal do PCPE vira três)', () => {
     const sql = readFileSync(new URL('../migrations/0036_pcpe_processo_penal.sql', import.meta.url), 'utf8');
-    const PROC = 'pcpe-agente-2027:processo-penal';
     const GROUPED = 'Aplicação da lei processual, inquérito e Lei 12.830/2013.';
     function plansUntil0036(): PlanFile {
-      const file = structuredClone(BUNDLED_PLANS);
+      const file = plansUntil0039();
       const p = file.plans.find((x) => x.id === 'pcpe-agente-2027')!;
       const d = p.disciplines.find((x) => x.id === PROC)!;
       d.blocks = d.blocks
@@ -1173,8 +1197,8 @@ describe('edital a partir dos planos', () => {
       await importPlanTemplates(db, plansUntil0036());
       db.raw.exec(sql);
       db.raw.exec(sql);
-      expect(await importPlanTemplates(db)).toMatchObject({ inserted: 0, updated: 0 });
-      const blocks = BUNDLED_PLANS.plans.find((p) => p.id === 'pcpe-agente-2027')!.disciplines.find((d) => d.id === PROC)!.blocks;
+      expect(await importPlanTemplates(db, plansUntil0039())).toMatchObject({ inserted: 0, updated: 0 });
+      const blocks = plansUntil0039().plans.find((p) => p.id === 'pcpe-agente-2027')!.disciplines.find((d) => d.id === PROC)!.blocks;
       expect(blocks).toHaveLength(8);
       const titles = db.raw.prepare('SELECT title FROM topics WHERE subject_id = ? ORDER BY sort_order').all(`edital:${PROC}`).map((r) => r.title);
       expect(titles).toEqual(blocks.map((b) => b.topic.replace(/\.$/, '')));
@@ -1229,6 +1253,87 @@ describe('edital a partir dos planos', () => {
       const d = await ok<PlanDetail>(mentor, 'getPlan', id);
       expect(d.tasks).toEqual(before.tasks);
       expect(d.blocks).toEqual(before.blocks);
+    });
+  });
+
+  describe('migração 0039 (Provas de Processo Penal do PCPE em bloco único)', () => {
+    const sql = readFileSync(new URL('../migrations/0039_pcpe_provas_unico.sql', import.meta.url), 'utf8');
+    const OUTRO = JSON.stringify([{ title: 'Segunda', url: 'https://example.com/segunda' }]);
+    const blocks = BUNDLED_PLANS.plans.find((p) => p.id === 'pcpe-agente-2027')!.disciplines.find((d) => d.id === PROC)!.blocks;
+    const UNICO = blocks.find((b) => b.id === `${PROC}:b02`)!.topic;
+
+    it('modelo e edital ficam com 7 blocos, flashcards no mesmo baralho; reimportar depois não muda nada', async () => {
+      await importPlanTemplates(db, plansUntil0039());
+      const add = db.raw.prepare(
+        "INSERT INTO flashcards (id, student_id, subject, topic, kind, front_html, due_at, created_at, updated_at) VALUES (?, 'aluno-1', 'Processo Penal', ?, 'open', 'x', 'x', 'x', 'x')",
+      );
+      [...PROVAS, 'Prisões e liberdade provisória.'].forEach((topic, i) => add.run(`c${i}`, topic));
+      db.raw.exec(sql);
+      db.raw.exec(sql);
+      expect(await importPlanTemplates(db)).toMatchObject({ inserted: 0, updated: 0 });
+      expect(blocks.map((b) => b.order)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+      const titles = db.raw.prepare('SELECT title FROM topics WHERE subject_id = ? ORDER BY sort_order').all(`edital:${PROC}`).map((r) => r.title);
+      expect(titles).toEqual(blocks.map((b) => b.topic.replace(/\.$/, '')));
+      expect(db.raw.prepare('SELECT topic FROM flashcards ORDER BY id').all().map((r) => r.topic)).toEqual([
+        UNICO, UNICO, 'Prisões e liberdade provisória.',
+      ]);
+      expect(db.raw.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name LIKE '_m0039%'").get()).toEqual({ n: 0 });
+    });
+
+    it('no plano ativo, junta na mesma meta (questões, sessões e cadernos) e mantém a parte sozinha', async () => {
+      await importPlanTemplates(db, plansUntil0039());
+      const { id } = await ok<{ id: string }>(mentor, 'assignPlan', 'aluno-1', 'pcpe-agente-2027');
+      // 3 blocos por meta: a meta 2 tem os dois de Provas; a meta 4, só o segundo no fim da volta.
+      await ok(mentor, 'regeneratePlan', id, { from_week: 1, per_block: { [PROC]: 30 }, weekly_target: { [PROC]: 90 } });
+      const before = await ok<PlanDetail>(mentor, 'getPlan', id);
+      const tasksOf = (d: PlanDetail, week: number) =>
+        d.tasks
+          .filter((t) => t.discipline_id === PROC && t.week_id === d.weeks.find((w) => w.number === week)!.id)
+          .sort((a, b) => a.position - b.position);
+      const topicOf = (d: PlanDetail, blockId: string | null) => d.blocks.find((b) => b.id === blockId)!.topic;
+      const [first, second] = tasksOf(before, 2);
+      expect([first, second].map((t) => topicOf(before, t.block_id))).toEqual(PROVAS);
+      db.raw.prepare('UPDATE plan_tasks SET links = ? WHERE block_id = ?').run(CADERNO, first.block_id);
+      db.raw.prepare('UPDATE plan_tasks SET links = ? WHERE block_id = ?').run(OUTRO, second.block_id);
+      db.raw
+        .prepare("INSERT INTO plan_sessions (id, task_id, student_id, session_date, correct, wrong, resolved, created_at) VALUES ('s1', ?, 'aluno-1', '2026-12-22', 10, 2, 12, 'x')")
+        .run(second.id);
+      db.raw.exec(sql);
+      db.raw.exec(sql);
+
+      const d = await ok<PlanDetail>(mentor, 'getPlan', id);
+      const sum = (x: PlanDetail) => x.tasks.reduce((n, t) => n + t.question_target, 0);
+      expect(sum(d)).toBe(sum(before));
+      for (const w of d.weeks) {
+        const old = tasksOf(before, w.number).map((t) => topicOf(before, t.block_id));
+        const both = PROVAS.every((p) => old.includes(p));
+        const now = tasksOf(d, w.number);
+        expect(now).toHaveLength(both ? 2 : 3);
+        for (const t of now) {
+          const provas = topicOf(d, t.block_id) === UNICO;
+          expect(t.question_target).toBe(provas && both ? 60 : 30);
+          if (provas) expect(t.links).toEqual([...JSON.parse(CADERNO), ...JSON.parse(OUTRO)]);
+        }
+      }
+      expect(d.sessions.map((s) => s.task_id)).toEqual([first.id]);
+      expect(d.blocks.filter((b) => b.discipline_id === PROC).map((b) => b.position).sort()).toEqual([1, 2, 3, 4, 5, 6, 7]);
+      const others = (x: PlanDetail) => x.tasks.filter((t) => t.discipline_id !== PROC);
+      expect(others(d)).toEqual(others(before));
+    });
+
+    it('plano do histórico com a matéria em 6 blocos fica com as posições em sequência', async () => {
+      await importPlanTemplates(db, plansUntil0039());
+      const { id } = await ok<{ id: string }>(mentor, 'assignPlan', 'aluno-1', 'pcpe-agente-2027');
+      db.raw.prepare("UPDATE plan_assignments SET status = 'archived' WHERE id = ?").run(id);
+      const move = db.raw.prepare('UPDATE plan_blocks SET position = ? WHERE assignment_id = ? AND template_block_id = ?');
+      ['b01', 'b02', 'b03', 'b04', 'b05', 'b06', 'b07', 'b08'].forEach((code, i) => move.run(i + 1, id, `${PROC}:${code}`));
+      db.raw.exec(sql);
+      const rows = db.raw
+        .prepare('SELECT substr(template_block_id, -3) AS code, position FROM plan_blocks WHERE assignment_id = ? AND discipline_id = ? ORDER BY position')
+        .all(id, PROC);
+      expect(rows.map((r) => [r.code, r.position])).toEqual([
+        ['b01', 1], ['b02', 2], ['b04', 3], ['b05', 4], ['b06', 5], ['b07', 6], ['b08', 7],
+      ]);
     });
   });
 
