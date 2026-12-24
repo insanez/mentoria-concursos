@@ -26,7 +26,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { formatDateBr } from '@/lib/domain';
 import { buildSuggestions, isStudyable, matchesFilter, practiceCards, type DeckFilter } from '@/lib/flashcard-deck';
@@ -40,12 +39,9 @@ import {
   hasQuestionSource,
   isIgnored,
   isTaskComplete,
-  lowAccuracyBlocks,
   queuedInPlan,
   revisitedTaskIds,
   formatMinutes,
-  MIX_MODE_LABELS,
-  MIX_MODES,
   mixOf,
   needsArticleRange,
   ownSessions,
@@ -63,7 +59,6 @@ import { RANKING_POINTS_PER_ESSAY } from '@/lib/ranking';
 import { cn } from '@/lib/utils';
 import { tecEmbedUrl } from '@/lib/tec-score';
 import { ManualTaskDialog, SessionDialog, TaskEditDialog, WeekEditDialog } from './plan-dialogs';
-import { PlanVolumeDialog } from './plan-volume-dialog';
 import { TecTutorialCard, useTecTutorial } from './tec-tutorial';
 import { TecFrameDialog } from './tec-frame-dialog';
 
@@ -76,14 +71,6 @@ const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%
 const shortDate = (d: string) => d.slice(8, 10) + '/' + d.slice(5, 7);
 
 
-const MIX_MODE_HINTS: Record<string, string> = {
-  shuffle: 'Ordem sorteada, nunca passando dos blocos seguidos de cada matéria.',
-  weekly_shuffle: 'Um sorteio diferente a cada meta, com o mesmo limite de blocos seguidos.',
-  rotation: 'As matérias se alternam sempre na mesma ordem (A, B, C, A, B, C…); a matéria com mais blocos sobra no fim.',
-  balanced: 'A matéria com mais blocos restantes vem a seguir, espalhada pela meta.',
-  performance: 'Matérias com pior acerto até a meta anterior aparecem primeiro.',
-};
-
 export function PlanDetailView({
   detail,
   isMentor,
@@ -94,14 +81,11 @@ export function PlanDetailView({
   onFlashcardsChanged,
   questionBlocks,
   onOpenQuestions,
-  lowAccuracyThreshold = 65,
   focus,
   onFocusDone,
 }: {
   detail: PlanDetail;
   isMentor: boolean;
-  /** Alerta de aproveitamento (%) definido pelo mentor, usado nos pontos de atenção. */
-  lowAccuracyThreshold?: number;
   onReload: () => Promise<void>;
   onError: (message: string) => void;
   /** Cards do aluno (só no painel do aluno), para os atalhos de flashcards. */
@@ -127,7 +111,7 @@ export function PlanDetailView({
   const [overviewOpen, setOverviewOpen] = useState(false);
   const [weekId, setWeekId] = useState<string | null>(null);
   const week = detail.weeks.find((w) => w.id === weekId) ?? nowWeek;
-  const [view, setView] = useState<'week' | 'history' | 'blocks'>('week');
+  const [view, setView] = useState<'week' | 'history'>('week');
 
   const [sessionTask, setSessionTask] = useState<PlanTask | null>(null);
   /** Sessão já registrada que está sendo corrigida (abre o mesmo diálogo, preenchido). */
@@ -135,7 +119,6 @@ export function PlanDetailView({
   const [editTask, setEditTask] = useState<PlanTask | null>(null);
   const [manualOpen, setManualOpen] = useState(false);
   const [weekEditOpen, setWeekEditOpen] = useState(false);
-  const [volumeOpen, setVolumeOpen] = useState(false);
 
   const canWrite = isMentor || detail.assignment.status === 'active';
   const topicOf = (t: PlanTask) => taskTopic(t, blocksById);
@@ -201,10 +184,32 @@ export function PlanDetailView({
   const queued = isMentor ? queuedInPlan(detail.tasks, stats, detail.assignment.open_blocks ?? 0, mix) : new Set<string>();
   // Blocos da meta que o mentor ainda não preparou (sem caderno nem questões do banco): dá para ignorar de uma vez.
   const withoutCaderno = summary.baseTasks.filter((t) => !hasQuestionSource(t) && !isTaskComplete(t, stats.get(t.id)));
+  const seenUpTo = isMentor ? unlockedWeekNumber(detail.weeks, detail.tasks, detail.sessions) : 0;
   const countedTasks = detail.tasks.filter((t) => t.week_id === week.id && !isIgnored(t, stats));
   const allReleased = week.released && countedTasks.every((t) => t.released);
   const pending = week.id === nowWeek?.id ? pendingFromPreviousWeeks(detail, week, stats) : [];
-  const missingRanges = detail.blocks.filter(needsArticleRange).length;
+
+  const pendingCard =
+    pending.length > 0 ? (
+      <Card className="border-amber-300 dark:border-amber-900">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm flex items-center gap-1.5">
+            <AlertTriangle className="h-4 w-4 text-amber-600" />
+            Pendências de metas anteriores ({pending.length})
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {pending.map((t) => (
+            <TaskRow
+              key={t.id}
+              task={t}
+              weekNumber={detail.weeks.find((w) => w.id === t.week_id)?.number}
+              {...rowProps(t)}
+            />
+          ))}
+        </CardContent>
+      </Card>
+    ) : null;
 
   return (
     <div className="space-y-4">
@@ -254,14 +259,9 @@ export function PlanDetailView({
       ) : null}
 
       <div className="flex flex-wrap items-center gap-1.5">
-        {(['week', 'history', ...(isMentor && view === 'blocks' ? ['blocks'] : [])] as const).map((v) => (
-          <Button key={v} size="sm" variant={view === v ? 'default' : 'outline'} onClick={() => setView(v as typeof view)}>
-            {v === 'week' ? 'Metas semanais' : v === 'history' ? 'Histórico e cobertura' : 'Blocos e artigos'}
-            {v === 'blocks' && missingRanges > 0 ? (
-              <Badge variant="warning" className="ml-1">
-                {missingRanges}
-              </Badge>
-            ) : null}
+        {(['week', 'history'] as const).map((v) => (
+          <Button key={v} size="sm" variant={view === v ? 'default' : 'outline'} onClick={() => setView(v)}>
+            {v === 'week' ? 'Metas semanais' : 'Histórico e cobertura'}
           </Button>
         ))}
       </div>
@@ -290,137 +290,6 @@ export function PlanDetailView({
               }}
             />
           ) : null}
-          {isMentor ? <AttentionCard detail={detail} stats={stats} threshold={lowAccuracyThreshold} /> : null}
-          {isMentor ? (
-          <Card className="border-primary/30">
-            <CardHeader className="pb-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle className="text-sm text-primary">Metas do aluno</CardTitle>
-                <span className="text-[11px] text-muted-foreground">
-                  {unlockedWeekNumber(detail.weeks, detail.tasks, detail.sessions) > 0
-                    ? `O aluno vê até a meta ${unlockedWeekNumber(detail.weeks, detail.tasks, detail.sessions)}.`
-                    : 'O aluno ainda não vê nenhuma meta.'}
-                </span>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-3">
-          <div className="flex gap-1 overflow-x-auto pb-1" role="tablist" aria-label="Metas">
-            {[...detail.weeks]
-              .sort((a, b) => a.number - b.number)
-              .map((w) => {
-                const s = summarizeWeek(w, detail.tasks, stats);
-                return (
-                  <button
-                    key={w.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={w.id === week.id}
-                    onClick={() => setWeekId(w.id)}
-                    title={`${formatDateBr(w.start_date)} a ${formatDateBr(w.end_date)}`}
-                    className={cn(
-                      'shrink-0 rounded-md border px-2.5 py-1.5 text-xs font-medium cursor-pointer',
-                      w.id === week.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:bg-accent',
-                      w.id === nowWeek?.id && w.id !== week.id && 'ring-2 ring-primary/40',
-                    )}
-                  >
-                    M{w.number}
-                    {s.allBaseComplete ? ' ✓' : ''}
-                  </button>
-                );
-              })}
-            {detail.locked_weeks > 0 ? (
-              <span
-                className="shrink-0 flex items-center gap-1 rounded-md border border-dashed border-border px-2.5 py-1.5 text-xs text-muted-foreground"
-                title="As próximas metas são liberadas quando a meta atual for concluída"
-              >
-                <Lock className="h-3 w-3" /> +{detail.locked_weeks}
-              </span>
-            ) : null}
-          </div>
-              <div className="flex flex-wrap gap-1.5">
-                <Button size="sm" onClick={() => setManualOpen(true)}>
-                  <Plus className="h-3.5 w-3.5" /> Revisão ou complemento
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => setWeekEditOpen(true)}>
-                  <Pencil className="h-3.5 w-3.5" /> Prazo e redação
-                </Button>
-                {detail.assignment.status === 'active' ? (
-                  <Button size="sm" variant="outline" onClick={() => setVolumeOpen(true)}>
-                    Questões por bloco
-                  </Button>
-                ) : null}
-                <Button size="sm" variant="outline" onClick={() => setView('blocks')}>
-                  Blocos e artigos
-                  {missingRanges > 0 ? (
-                    <Badge variant="warning" className="ml-1">
-                      {missingRanges}
-                    </Badge>
-                  ) : null}
-                </Button>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <label htmlFor="open-blocks" className="font-medium">
-                  Blocos abertos por vez:
-                </label>
-                <select
-                  id="open-blocks"
-                  className="h-8 rounded-md border border-input bg-background px-2 text-xs"
-                  value={String(detail.assignment.open_blocks ?? 0)}
-                  disabled={detail.assignment.status !== 'active'}
-                  onChange={(e) => void act(() => plansApi.setOpenBlocks(detail.assignment.id, Number(e.target.value)))}
-                >
-                  {[2, 3, 4, 5].map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                  <option value="0">Sem limite</option>
-                </select>
-                <span className="text-muted-foreground">
-                  {detail.assignment.open_blocks > 0
-                    ? `Fila móvel: o aluno vê ${detail.assignment.open_blocks} blocos da meta; concluiu um, o próximo abre.`
-                    : 'O aluno vê todos os blocos liberados da meta.'}
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <label htmlFor="mix-mode" className="font-medium">
-                  Mistura das matérias:
-                </label>
-                <select
-                  id="mix-mode"
-                  className="h-8 rounded-md border border-input bg-background px-2 text-xs"
-                  value={mix.mode}
-                  disabled={detail.assignment.status !== 'active'}
-                  onChange={(e) => void act(() => plansApi.setMix(detail.assignment.id, e.target.value))}
-                >
-                  {MIX_MODES.map((m) => (
-                    <option key={m} value={m}>
-                      {MIX_MODE_LABELS[m]}
-                    </option>
-                  ))}
-                </select>
-                {mix.mode === 'shuffle' || mix.mode === 'weekly_shuffle' ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="h-8 text-xs"
-                    disabled={detail.assignment.status !== 'active'}
-                    onClick={() => void act(() => plansApi.setMix(detail.assignment.id, mix.mode!, true))}
-                  >
-                    Embaralhar de novo
-                  </Button>
-                ) : null}
-                <span className="text-muted-foreground">{MIX_MODE_HINTS[mix.mode ?? 'balanced']}</span>
-              </div>
-              <p className="text-[11px] text-muted-foreground">
-                Ele só vê metas e blocos que você marcou como liberados, e a próxima meta só aparece depois que ele conclui
-                a anterior. Os blocos seguidos de cada matéria ficam em “Questões por bloco”, e a ordem que você arrastar
-                vale por cima da mistura.
-              </p>
-            </CardContent>
-          </Card>
-          ) : null}
           {!isMentor && detail.locked_weeks > 0 ? (
             <p className="text-[11px] text-muted-foreground -mt-2">
               A próxima meta é liberada quando você concluir todas as tarefas desta (registrar uma sessão em cada uma).
@@ -448,6 +317,9 @@ export function PlanDetailView({
                 </div>
                 {isMentor ? (
                   <div className="flex flex-wrap items-center gap-1.5">
+                    <Button size="xs" variant="outline" onClick={() => setWeekEditOpen(true)}>
+                      <Pencil className="h-3 w-3" /> Prazo e redação
+                    </Button>
                     <label className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs cursor-pointer">
                       <Checkbox
                         checked={week.released}
@@ -493,6 +365,11 @@ export function PlanDetailView({
                   {summary.manualDone > 0 ? ` Revisões e complementos: ${summary.manualDone} questões (à parte).` : ''}
                   {summary.resolved > 0 ? ` Aproveitamento da semana: ${pct(accuracy(summary.correct, summary.resolved))}.` : ''}
                 </p>
+                {isMentor ? (
+                  <p className="text-[11px] text-muted-foreground">
+                    {seenUpTo > 0 ? `O aluno vê até a meta ${seenUpTo}.` : 'O aluno ainda não vê nenhuma meta.'}
+                  </p>
+                ) : null}
               </div>
 
               {summary.allBaseComplete ? (
@@ -541,26 +418,8 @@ export function PlanDetailView({
             }
           />
 
-          {pending.length > 0 ? (
-            <Card className="border-amber-300 dark:border-amber-900">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm flex items-center gap-1.5">
-                  <AlertTriangle className="h-4 w-4 text-amber-600" />
-                  Pendências de metas anteriores ({pending.length})
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {pending.map((t) => (
-                  <TaskRow
-                    key={t.id}
-                    task={t}
-                    weekNumber={detail.weeks.find((w) => w.id === t.week_id)?.number}
-                    {...rowProps(t)}
-                  />
-                ))}
-              </CardContent>
-            </Card>
-          ) : null}
+          {/* Mentor: os blocos da meta vêm antes das pendências. */}
+          {!isMentor ? pendingCard : null}
 
           {isMentor ? (
             <>
@@ -569,6 +428,7 @@ export function PlanDetailView({
               tasks={summary.baseTasks}
               isDone={(t) => isTaskComplete(t, stats.get(t.id))}
               onReorder={(ids) => act(() => plansApi.reorderWeek(week.id, ids))}
+              onAddManual={() => setManualOpen(true)}
               render={(t) => <TaskRow key={t.id} task={t} queued={queued.has(t.id)} {...rowProps(t)} />}
             />
             {summary.ignoredTasks.length > 0 ? (
@@ -579,6 +439,7 @@ export function PlanDetailView({
                 render={(t) => <TaskRow key={t.id} task={t} {...rowProps(t)} />}
               />
             ) : null}
+            {pendingCard}
             </>
           ) : (
             <StudentTaskQueue
@@ -602,9 +463,6 @@ export function PlanDetailView({
       ) : null}
 
       {view === 'history' ? <HistoryView detail={detail} stats={stats} /> : null}
-      {view === 'blocks' && isMentor ? (
-        <BlocksEditor blocks={detail.blocks} onSave={(id, patch) => act(() => plansApi.updateBlock(id, patch))} />
-      ) : null}
 
       <SessionDialog
         open={sessionTask !== null}
@@ -699,23 +557,6 @@ export function PlanDetailView({
           await onReload();
         }}
       />
-      {isMentor ? (
-        <PlanVolumeDialog
-          open={volumeOpen}
-          onOpenChange={setVolumeOpen}
-          detail={detail}
-          lowAccuracyThreshold={lowAccuracyThreshold}
-          onSave={async (fromWeek, perBlock, runBlocks, weeklyTarget) => {
-            await plansApi.regenerate(detail.assignment.id, {
-              from_week: fromWeek,
-              per_block: perBlock,
-              run_blocks: runBlocks,
-              weekly_target: weeklyTarget,
-            });
-            await onReload();
-          }}
-        />
-      ) : null}
       <WeekEditDialog
         open={weekEditOpen}
         onOpenChange={setWeekEditOpen}
@@ -898,39 +739,6 @@ function WeeksOverview({
 }
 
 /** Só para o mentor: o que pede ação agora (assuntos com aproveitamento baixo). */
-function AttentionCard({
-  detail,
-  stats,
-  threshold,
-}: {
-  detail: PlanDetail;
-  stats: Map<string, TaskStats>;
-  threshold: number;
-}) {
-  const items = useMemo(() => {
-    const out: string[] = [];
-    for (const b of lowAccuracyBlocks(disciplineHistory(detail, stats), threshold).slice(0, 4)) {
-      out.push(
-        `${b.discipline}, bloco ${b.block.position}: aproveitamento de ${Math.round((b.correct / b.resolved) * 100)}%, abaixo do alerta de ${threshold}%.`,
-      );
-    }
-    return out;
-  }, [detail, stats, threshold]);
-  if (items.length === 0) return null;
-  return (
-    <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 dark:border-amber-900/60 dark:bg-amber-950/40">
-      <p className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-amber-800 dark:text-amber-300">
-        <AlertTriangle className="h-4 w-4" /> Pontos de atenção
-      </p>
-      <ul className="space-y-0.5 text-xs text-amber-900 dark:text-amber-200">
-        {items.map((i) => (
-          <li key={i}>{i}</li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 /** Aluno: blocos liberados agora em cima; os da fila e os concluídos ficam recolhidos. */
 function StudentTaskQueue({
   tasks,
@@ -1012,11 +820,14 @@ function MentorTaskGroups({
   isDone,
   render,
   onReorder,
+  onAddManual,
 }: {
   tasks: PlanTask[];
   isDone: (t: PlanTask) => boolean;
   render: (t: PlanTask) => React.ReactNode;
   onReorder: (taskIds: string[]) => Promise<void>;
+  /** Abre o diálogo de revisão ou questões complementares da meta. */
+  onAddManual: () => void;
 }) {
   const [mode, setMode] = useState<'groups' | 'order'>('groups');
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -1038,7 +849,10 @@ function MentorTaskGroups({
             ({doneCount}/{tasks.length} concluídas, {groups.length} {groups.length === 1 ? 'matéria' : 'matérias'})
           </span>
         </h3>
-        <div className="flex gap-1" role="group" aria-label="Como mostrar as tarefas">
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Como mostrar as tarefas">
+          <Button size="xs" variant="outline" onClick={onAddManual}>
+            <Plus className="h-3 w-3" /> Revisão ou complemento
+          </Button>
           <Button size="xs" variant={mode === 'groups' ? 'default' : 'outline'} onClick={() => setMode('groups')}>
             Por matéria
           </Button>
@@ -1920,77 +1734,6 @@ function HistoryView({ detail, stats }: { detail: PlanDetail; stats: Map<string,
           ))}
         </CardContent>
       </Card>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-
-function BlocksEditor({
-  blocks,
-  onSave,
-}: {
-  blocks: PlanBlock[];
-  onSave: (id: string, patch: { topic: string; article_range: string | null }) => Promise<void>;
-}) {
-  const groups = useMemo(() => {
-    const map = new Map<string, PlanBlock[]>();
-    for (const b of blocks) map.set(b.discipline_name, [...(map.get(b.discipline_name) ?? []), b]);
-    return [...map.entries()];
-  }, [blocks]);
-
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm">Blocos e intervalos de artigos</CardTitle>
-        <p className="text-[11px] text-muted-foreground">
-          Os assuntos vêm do plano de trabalho e não são um espelho certificado do edital: confira o edital e as
-          retificações. Para usar só parte de uma lei, defina o intervalo de artigos. Vale só para este aluno.
-        </p>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {groups.map(([name, list]) => (
-          <div key={name} className="space-y-1.5">
-            <h4 className="text-xs font-semibold">{name}</h4>
-            {list.map((b) => (
-              <BlockRow key={b.id} block={b} onSave={onSave} />
-            ))}
-          </div>
-        ))}
-      </CardContent>
-    </Card>
-  );
-}
-
-function BlockRow({
-  block,
-  onSave,
-}: {
-  block: PlanBlock;
-  onSave: (id: string, patch: { topic: string; article_range: string | null }) => Promise<void>;
-}) {
-  const [topic, setTopic] = useState(block.topic);
-  const [range, setRange] = useState(block.article_range ?? '');
-  const dirty = topic !== block.topic || range !== (block.article_range ?? '');
-  return (
-    <div className="grid grid-cols-[1.5rem_1fr_10rem_auto] items-center gap-1.5">
-      <span className="text-xs text-muted-foreground">{block.position}</span>
-      <Input className="h-8 text-xs" value={topic} onChange={(e) => setTopic(e.target.value)} aria-label="Assunto" />
-      <Input
-        className={cn('h-8 text-xs', needsArticleRange(block) && !range && 'border-amber-400')}
-        value={range}
-        placeholder={/metade/i.test(block.topic) ? 'Ex.: arts. 1 a 60' : 'Artigos (opcional)'}
-        onChange={(e) => setRange(e.target.value)}
-        aria-label="Intervalo de artigos"
-      />
-      <Button
-        size="xs"
-        variant={dirty ? 'default' : 'ghost'}
-        disabled={!dirty || !topic.trim()}
-        onClick={() => void onSave(block.id, { topic: topic.trim(), article_range: range.trim() || null })}
-      >
-        Salvar
-      </Button>
     </div>
   );
 }

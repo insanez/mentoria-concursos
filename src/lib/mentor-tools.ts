@@ -115,7 +115,7 @@ export interface StudentSignal {
   last_activity: string | null;
   /** Dias desde o último registro (ou desde que recebeu o plano, se nunca registrou). */
   idle_days: number;
-  /** Limite de acerto do aluno (%), o mesmo da Visão geral. */
+  /** Limite de acerto do aluno (%), o mesmo da aba Ajustes da ficha. */
   threshold: number;
   /** Matérias abaixo do limite nos últimos 14 dias. */
   low: LowDiscipline[];

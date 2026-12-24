@@ -1,17 +1,18 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { ChevronDown, ListChecks, Zap } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { ChevronDown, FileText, Inbox, RotateCcw, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { formatDateBr } from '@/lib/domain';
-import { readyToRelease } from '@/lib/mentor-tools';
+import { currentWeekProgress, itemText, plural } from '@/lib/inbox-text';
+import { readyToRelease, type InboxItem } from '@/lib/mentor-tools';
 import { mentorToolsApi, type ReleaseReadyResult } from '@/lib/mentor-tools-api';
 import type { ReleaseBacklogTask, ReleaseBacklogWeek, StudentReleaseBacklog } from '@/lib/plan-types';
 import { plansApi } from '@/lib/plans-api';
+import { useMentorQueue } from '@/lib/use-mentor-queue';
 import { cn } from '@/lib/utils';
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const taskLabel = (t: ReleaseBacklogTask) => [t.discipline_name, t.topic].filter(Boolean).join(' · ') || 'Bloco';
 const ratio = (done: number, total: number) => (total > 0 ? done / total : 0);
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -20,52 +21,36 @@ const fmt = (n: number) => n.toLocaleString('pt-BR');
 /** Meta fechada em que só sobraram blocos ignorados: não há o que liberar. */
 const nothingLeft = (w: ReleaseBacklogWeek) => w.ignored > 0 && w.hidden.length === 0 && w.no_caderno.length === 0;
 
-/** Quantas coisas faltam liberar no aluno: metas fechadas + blocos ocultos + blocos sem caderno. */
-const pendingCount = (s: StudentReleaseBacklog) =>
-  s.weeks.reduce((n, w) => n + (w.released || nothingLeft(w) ? 0 : 1) + (w.released ? w.hidden.length : 0) + w.no_caderno.length, 0);
-const rank = (s: StudentReleaseBacklog) => (s.open_tasks === 0 ? 0 : pendingCount(s) > 0 ? 1 : 2);
-
 /**
- * "Progresso e liberações": uma linha por aluno com plano ativo (meta atual e situação);
- * ao abrir, a meta atual e as duas próximas lado a lado, com o progresso do que ele vê e o
- * que ainda falta liberar (meta fechada, blocos ocultos, blocos sem caderno).
+ * Tela "Hoje": uma linha por aluno com plano ativo. Primeiro quem precisa do mentor, do mais urgente para
+ * o menos; quem está em dia fica recolhido. Ao abrir a linha, a meta atual e as duas próximas lado a lado,
+ * com o que ainda falta liberar (meta fechada, blocos ocultos, blocos sem caderno).
  */
-export function ReleaseBacklogCard({
-  onOpenStudent,
-  onChanged,
+export function TodayCard({
+  onOpenPlan,
+  onOpenPerformance,
+  onOpenSummary,
 }: {
-  onOpenStudent: (studentId: string) => void;
-  /** Avisa a tela quando algo foi liberado (a fila "Precisa de você" recarrega). */
-  onChanged?: () => void;
+  onOpenPlan: (studentId: string) => void;
+  onOpenPerformance: (studentId: string) => void;
+  onOpenSummary: (studentId: string) => void;
 }) {
-  const [data, setData] = useState<StudentReleaseBacklog[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { data, error: loadError, reload } = useMentorQueue();
+  const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
+  const [okOpen, setOkOpen] = useState(false);
   const [confirmAll, setConfirmAll] = useState(false);
   const [result, setResult] = useState<ReleaseReadyResult | null>(null);
 
-  const load = useCallback(async () => {
-    try {
-      setData(await plansApi.releaseBacklog());
-      setError(null);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Não foi possível carregar.');
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
   const act = async (key: string, fn: () => Promise<void>) => {
     setBusy(key);
+    setActionError(null);
     try {
       await fn();
-      await load();
-      onChanged?.();
+      await reload();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Não foi possível liberar.');
+      setActionError(e instanceof Error ? e.message : 'Não foi possível salvar.');
     } finally {
       setBusy(null);
     }
@@ -88,177 +73,223 @@ export function ReleaseBacklogCard({
       return next;
     });
 
-  if (!data && !error) return null;
-  const students = [...(data ?? [])].sort(
-    (a, b) => rank(a) - rank(b) || a.student_name.localeCompare(b.student_name, 'pt-BR'),
+  const error = actionError ?? loadError;
+  if (!data) {
+    return error ? (
+      <p className="text-xs text-rose-600">{error}</p>
+    ) : (
+      <p className="text-sm text-muted-foreground">Carregando...</p>
+    );
+  }
+
+  const byPlan = new Map(data.backlog.map((s) => [s.assignment_id, s]));
+  // A fila já vem do mais urgente para o menos.
+  const needy = data.inbox.students.flatMap((i) => {
+    const s = byPlan.get(i.assignment_id);
+    return s ? [{ s, items: i.items }] : [];
+  });
+  const needyIds = new Set(needy.map((n) => n.s.assignment_id));
+  const ok = data.backlog
+    .filter((s) => !needyIds.has(s.assignment_id))
+    .sort((a, b) => a.student_name.localeCompare(b.student_name, 'pt-BR'));
+  const readyOf = (s: StudentReleaseBacklog) => readyToRelease(s).taskIds.length;
+  const readyCount = data.backlog.reduce((n, s) => n + readyOf(s), 0);
+  const readyStudents = data.backlog.filter((s) => readyOf(s) > 0).length;
+
+  const row = (s: StudentReleaseBacklog, items: InboxItem[]) => (
+    <StudentRow
+      key={s.assignment_id}
+      s={s}
+      items={items}
+      expanded={open.has(s.assignment_id)}
+      onToggle={() => toggle(s.assignment_id)}
+      busy={busy}
+      onOpenPlan={() => onOpenPlan(s.student_id)}
+      onOpenPerformance={() => onOpenPerformance(s.student_id)}
+      onOpenSummary={() => onOpenSummary(s.student_id)}
+      onReleaseWeek={(w) => act(w.id, () => plansApi.setWeekReleased(w.id, true, true))}
+      onReleaseTask={(t) => act(t.id, () => plansApi.setTaskReleased(t.id, true))}
+      onIgnore={(key, ids) => act(key, async () => void (await plansApi.setTasksIgnored(ids, true)))}
+      onReleaseReady={() => void releaseReady(s.assignment_id)}
+    />
   );
-  const stuck = students.filter((s) => rank(s) === 0).length;
-  const pending = students.filter((s) => rank(s) === 1).length;
-  const ok = students.length - stuck - pending;
-  const readyCount = students.reduce((n, s) => n + readyToRelease(s).taskIds.length, 0);
-  const readyStudents = students.filter((s) => readyToRelease(s).taskIds.length > 0).length;
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <CardTitle className="text-sm flex items-center gap-1.5">
-              <ListChecks className="h-4 w-4" />
-              Progresso e liberações
-            </CardTitle>
-            <CardDescription>Clique no aluno para ver a meta atual e as duas próximas.</CardDescription>
-          </div>
-          {students.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5">
-              {stuck > 0 ? <Badge variant="danger">{stuck} sem tarefa aberta</Badge> : null}
-              {pending > 0 ? <Badge variant="warning">{pending} com pendências</Badge> : null}
-              {ok > 0 ? <Badge variant="success">{ok} em dia</Badge> : null}
-            </div>
-          ) : null}
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        {readyCount > 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs">
-            <span>
-              <strong>{plural(readyCount, 'bloco pronto', 'blocos prontos')}</strong> para liberar (já com caderno) em{' '}
-              {plural(readyStudents, 'aluno', 'alunos')}.
-            </span>
-            {confirmAll ? (
-              <span className="flex items-center gap-1.5">
-                <span className="text-muted-foreground">Liberar tudo agora?</span>
-                <Button size="sm" disabled={busy !== null} onClick={() => void releaseReady()}>
-                  Confirmar
-                </Button>
-                <Button size="sm" variant="ghost" onClick={() => setConfirmAll(false)}>
-                  Cancelar
-                </Button>
-              </span>
-            ) : (
-              <Button size="sm" disabled={busy !== null} onClick={() => setConfirmAll(true)}>
-                <Zap className="h-3.5 w-3.5" />
-                {busy === 'ready:all' ? 'Liberando...' : 'Liberar o que está pronto'}
+    <>
+      {readyCount > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-xs">
+          <span>
+            <strong className="block text-sm">{plural(readyCount, 'bloco pronto', 'blocos prontos')} para liberar</strong>
+            <span className="text-muted-foreground">em {plural(readyStudents, 'aluno', 'alunos')}, já com caderno</span>
+          </span>
+          {confirmAll ? (
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span className="text-muted-foreground">Liberar tudo agora?</span>
+              <Button size="sm" disabled={busy !== null} onClick={() => void releaseReady()}>
+                Confirmar
               </Button>
-            )}
-          </div>
-        ) : null}
-        {result ? <ReleaseResult result={result} onClose={() => setResult(null)} /> : null}
-        {error ? <p className="text-xs text-rose-600">{error}</p> : null}
-        {data && students.length === 0 ? <p className="text-xs text-muted-foreground">Nenhum aluno com plano ativo.</p> : null}
-        {students.length > 0 ? (
-          <div className="hidden lg:grid grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_10rem_1.5rem] gap-3 px-3 text-[11px] uppercase tracking-wide text-muted-foreground">
-            <span>Aluno</span>
-            <span>Meta atual</span>
-            <span>Situação</span>
-            <span />
-          </div>
-        ) : null}
-        {students.map((s) => (
-          <StudentRow
-            key={s.assignment_id}
-            s={s}
-            expanded={open.has(s.assignment_id)}
-            onToggle={() => toggle(s.assignment_id)}
-            busy={busy}
-            onOpenPlan={() => onOpenStudent(s.student_id)}
-            onReleaseWeek={(w) => act(w.id, () => plansApi.setWeekReleased(w.id, true, true))}
-            onReleaseTask={(t) => act(t.id, () => plansApi.setTaskReleased(t.id, true))}
-            onIgnore={(key, ids) => act(key, async () => void (await plansApi.setTasksIgnored(ids, true)))}
-            onReleaseReady={() => void releaseReady(s.assignment_id)}
-          />
-        ))}
-      </CardContent>
-    </Card>
-  );
-}
+              <Button size="sm" variant="ghost" onClick={() => setConfirmAll(false)}>
+                Cancelar
+              </Button>
+            </span>
+          ) : (
+            <Button size="sm" disabled={busy !== null} onClick={() => setConfirmAll(true)}>
+              <Zap className="h-3.5 w-3.5" />
+              {busy === 'ready:all' ? 'Liberando...' : 'Liberar tudo'}
+            </Button>
+          )}
+        </div>
+      ) : null}
+      {result ? <ReleaseResult result={result} onClose={() => setResult(null)} /> : null}
+      {error ? <p className="text-xs text-rose-600">{error}</p> : null}
 
-function StatusBadge({ s }: { s: StudentReleaseBacklog }) {
-  if (s.open_tasks === 0) return <Badge variant="danger">Sem tarefa aberta</Badge>;
-  const n = pendingCount(s);
-  if (n > 0) return <Badge variant="warning">{plural(n, 'pendência', 'pendências')}</Badge>;
-  return <Badge variant="success">Tudo liberado</Badge>;
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm flex items-center gap-1.5">
+            <Inbox className="h-4 w-4" /> Precisa de você ({needy.length})
+          </CardTitle>
+          <CardDescription>Do mais urgente para o menos. Toque no aluno para ver e liberar as metas dele.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {data.backlog.length === 0 ? (
+            <p className="text-xs text-muted-foreground">Nenhum aluno com plano ativo.</p>
+          ) : needy.length === 0 ? (
+            <p className="text-xs text-muted-foreground">Nada pendente. Todos os alunos com plano estão em dia.</p>
+          ) : null}
+          {needy.map(({ s, items }) => row(s, items))}
+        </CardContent>
+      </Card>
+
+      {ok.length > 0 ? (
+        <Card>
+          <button
+            type="button"
+            aria-expanded={okOpen}
+            onClick={() => setOkOpen((v) => !v)}
+            className="flex w-full cursor-pointer items-center justify-between gap-2 px-4 py-3 text-left text-sm font-semibold"
+          >
+            Em dia ({ok.length})
+            <span className="flex items-center gap-1 text-xs font-normal text-muted-foreground">
+              {okOpen ? 'Ocultar' : 'Mostrar'}
+              <ChevronDown className={cn('h-4 w-4 transition-transform', okOpen && 'rotate-180')} />
+            </span>
+          </button>
+          {okOpen ? <CardContent className="space-y-2">{ok.map((s) => row(s, []))}</CardContent> : null}
+        </Card>
+      ) : null}
+    </>
+  );
 }
 
 function StudentRow({
   s,
+  items,
   expanded,
   onToggle,
   busy,
   onOpenPlan,
+  onOpenPerformance,
+  onOpenSummary,
   onReleaseWeek,
   onReleaseTask,
   onIgnore,
   onReleaseReady,
 }: {
   s: StudentReleaseBacklog;
+  items: InboxItem[];
   expanded: boolean;
   onToggle: () => void;
   busy: string | null;
   onOpenPlan: () => void;
+  onOpenPerformance: () => void;
+  onOpenSummary: () => void;
   onReleaseWeek: (w: ReleaseBacklogWeek) => void;
   onReleaseTask: (t: ReleaseBacklogTask) => void;
   onIgnore: (key: string, taskIds: string[]) => void;
   onReleaseReady: () => void;
 }) {
-  const current = s.weeks.find((w) => w.number === s.current_week);
   const ready = readyToRelease(s).taskIds.length;
-  const p = current?.progress;
-  const share = p ? ratio(p.questions_done, p.questions_target) : 0;
+  const p = currentWeekProgress(s);
+  const kinds = new Set(items.map((i) => i.kind));
+  const badges = items.filter((i) => i.kind !== 'ready'); // o botão "Liberar" já diz quantos estão prontos
+  const weak = kinds.has('low_accuracy') || kinds.has('reviews');
   return (
     <div className={cn('min-w-0 rounded-md border border-border', expanded && 'bg-muted/30')}>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={expanded}
-        className="grid w-full grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2fr)_10rem_1.5rem] items-center gap-x-3 gap-y-1.5 px-3 py-2 text-left hover:bg-accent/50 rounded-md"
-      >
-        <span className="min-w-0">
-          <span className="block text-sm font-medium truncate">{s.student_name}</span>
-          <span className="block text-[11px] text-muted-foreground truncate">{s.plan_name}</span>
+      <div className="flex flex-wrap items-start justify-end gap-2 px-3 py-2">
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={expanded}
+          aria-label={`${s.student_name}: ver as metas`}
+          className="flex min-w-32 flex-1 cursor-pointer items-start gap-1.5 text-left"
+        >
+          <ChevronDown className={cn('mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform', !expanded && '-rotate-90')} />
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-medium">{s.student_name}</span>
+            <span className="block truncate text-[11px] text-muted-foreground">{s.plan_name}</span>
+          </span>
+        </button>
+        <span className="flex shrink-0 flex-wrap justify-end gap-1.5">
+          {ready > 0 ? (
+            <Button size="xs" disabled={busy !== null} onClick={onReleaseReady}>
+              <Zap className="h-3 w-3" />
+              {busy === `ready:${s.assignment_id}` ? 'Liberando...' : `Liberar ${plural(ready, 'bloco', 'blocos')}`}
+            </Button>
+          ) : null}
+          <Button size="xs" variant="outline" onClick={onOpenPlan} aria-label={`Abrir ficha de ${s.student_name}`}>
+            Abrir ficha
+          </Button>
         </span>
-        <span className="col-span-2 lg:col-span-1 order-last lg:order-none min-w-0 text-xs">
-          {current && p && p.blocks_total > 0 ? (
-            <span className="flex items-center gap-2">
-              <span className="shrink-0 font-medium">Meta {current.number}</span>
-              <Progress value={share * 100} className="h-1.5 flex-1" aria-label={`Progresso da meta ${current.number}`} />
-              <span className="shrink-0 text-muted-foreground">
-                <strong className="text-foreground">{pct(share)}</strong> · {p.blocks_done}/{p.blocks_total} blocos
-              </span>
-            </span>
-          ) : (
-            <span className="text-muted-foreground">
-              {s.current_week ? `Meta ${s.current_week}: nada visível ainda` : 'Nenhuma meta liberada'}
-            </span>
-          )}
-        </span>
-        <span className="flex items-center gap-2 justify-self-end lg:justify-self-start">
-          <StatusBadge s={s} />
-          <ChevronDown className={cn('h-4 w-4 text-muted-foreground transition-transform lg:hidden', expanded && 'rotate-180')} />
-        </span>
-        <ChevronDown className={cn('hidden lg:block h-4 w-4 text-muted-foreground transition-transform', expanded && 'rotate-180')} />
-      </button>
-
-      {expanded ? (
-        <div className="border-t border-border p-3 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>
-              {s.open_tasks === 0
-                ? 'O aluno não tem nenhum bloco aberto para fazer agora.'
-                : `${plural(s.open_tasks, 'bloco aberto', 'blocos abertos')} para o aluno agora.`}
-            </span>
-            <span className="flex flex-wrap gap-1.5">
-              {ready > 0 ? (
-                <Button size="sm" disabled={busy !== null} onClick={onReleaseReady}>
-                  <Zap className="h-3.5 w-3.5" />
-                  {busy === `ready:${s.assignment_id}` ? 'Liberando...' : `Liberar ${plural(ready, 'bloco pronto', 'blocos prontos')}`}
-                </Button>
-              ) : null}
-              <Button size="sm" variant="outline" onClick={onOpenPlan}>
-                Abrir plano do aluno
-              </Button>
+      </div>
+      <div className="space-y-1.5 px-3 pb-2 text-xs">
+        {p ? (
+          <div className="flex items-center gap-2">
+            <span className="shrink-0 font-medium">Meta {p.number}</span>
+            <Progress value={p.share * 100} className="h-1.5 flex-1" aria-label={`Progresso da meta ${p.number}`} />
+            <span className="shrink-0 text-muted-foreground">
+              <strong className="text-foreground">{pct(p.share)}</strong> · {p.blocksDone}/{p.blocksTotal} blocos
             </span>
           </div>
+        ) : (
+          <p className="text-muted-foreground">
+            {s.current_week ? `Meta ${s.current_week}: nada visível ainda` : 'Nenhuma meta liberada'}
+          </p>
+        )}
+        {badges.length > 0 ? (
+          <div className="flex flex-wrap gap-1">
+            {badges.map((i) => {
+              const { text, tone } = itemText(i);
+              return (
+                <Badge key={i.kind} variant={tone}>
+                  {text}
+                </Badge>
+              );
+            })}
+          </div>
+        ) : null}
+        {weak || kinds.has('idle') ? (
+          <div className="flex flex-wrap gap-1.5">
+            {weak ? (
+              <Button size="xs" variant="outline" onClick={onOpenPerformance}>
+                <RotateCcw className="h-3 w-3" /> Revisões
+              </Button>
+            ) : null}
+            {kinds.has('idle') ? (
+              <Button size="xs" variant="outline" onClick={onOpenSummary}>
+                <FileText className="h-3 w-3" /> Resumo
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+
+      {expanded ? (
+        <div className="space-y-3 border-t border-border p-3">
+          <p className="text-xs text-muted-foreground">
+            {s.open_tasks === 0
+              ? 'O aluno não tem nenhum bloco aberto para fazer agora.'
+              : `${plural(s.open_tasks, 'bloco aberto', 'blocos abertos')} para o aluno agora.`}
+          </p>
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
             {s.weeks.map((w) => (
               <WeekCard

@@ -221,7 +221,6 @@ export function PlansPage({
           questionBlocks={questionBlocks}
           onOpenQuestions={onOpenQuestions}
           onFlashcardsChanged={() => void loadFlashcards()}
-          lowAccuracyThreshold={settings.low_accuracy_threshold}
           focus={planFocus}
           onFocusDone={clearPlanFocus}
         />
@@ -229,7 +228,7 @@ export function PlansPage({
         <p className="text-sm text-muted-foreground">
           {isMentor
             ? student
-              ? `${student.full_name} ainda não tem plano semanal. Use “Atribuir plano” no topo.`
+              ? `${student.full_name} ainda não tem plano semanal. Use “Atribuir plano” acima.`
               : ''
             : 'Seu mentor ainda não atribuiu um plano semanal.'}
         </p>
