@@ -10,6 +10,7 @@ import { useQuestionBlocks } from '@/lib/use-question-blocks';
 import type { FlashcardList } from '@/lib/flashcard-types';
 import { flashcardsApi } from '@/lib/flashcards-api';
 import type { FlashcardFocus } from '@/components/flashcards/flashcards-page';
+import { MockExamTutorial } from '@/components/shared/mock-exam-tutorial';
 import { StudentRankCard } from '@/components/student/rank-card';
 import { GeneralGuidelinesButton } from './general-guidelines';
 import { PlanDetailView } from './plan-detail-view';
@@ -19,12 +20,15 @@ export function PlansPage({
   isMentor,
   onOpenFlashcards,
   onOpenQuestions,
+  onOpenRanking,
   onChanged,
 }: {
   isMentor: boolean;
   onOpenFlashcards?: (focus: FlashcardFocus) => void;
   /** Mentor: abre a tela Resolver no bloco (id do bloco do modelo). */
   onOpenQuestions?: (templateBlockId: string) => void;
+  /** Aluno: abre a aba Ranking (tutorial do simulado). */
+  onOpenRanking?: () => void;
   /** Mentor: avisa a ficha do aluno quando o plano muda (sessões, correções, liberações). */
   onChanged?: () => void;
 }) {
@@ -149,6 +153,7 @@ export function PlansPage({
   return (
     <div className="space-y-4">
       {!isMentor ? <StudentRankCard /> : null}
+      {!isMentor && onOpenRanking ? <MockExamTutorial onOpenRanking={onOpenRanking} /> : null}
       {!isMentor ? (
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>

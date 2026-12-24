@@ -196,7 +196,11 @@ function AuthenticatedRouter() {
       ) : (
         <>
           {studentTab === 'plan' ? (
-            <PlansPage isMentor={false} onOpenFlashcards={openFlashcards} onOpenQuestions={openStudentQuestions}
+            <PlansPage
+              isMentor={false}
+              onOpenFlashcards={openFlashcards}
+              onOpenQuestions={openStudentQuestions}
+              onOpenRanking={() => setStudentTab('ranking')}
             />
           ) : null}
           {studentTab === 'flashcards' ? (
