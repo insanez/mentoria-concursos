@@ -55,7 +55,7 @@ const MENTOR_PAGE = 30;
 const MENTOR_FILTERS: MentorCardFilter[] = ['all', 'ce', 'mc', 'open', 'most_wrong', 'no_comment'];
 
 /** Acertou? Mesma regra de `isHit` (src/lib/flashcard-stats.ts). */
-const HIT = 'CASE WHEN correct IS NULL THEN rating > 1 ELSE correct = 1 END';
+export const HIT = 'CASE WHEN correct IS NULL THEN rating > 1 ELSE correct = 1 END';
 /** Comentário sem texto: vazio ou só com blocos e quebras de linha do editor. */
 const NO_COMMENT = `TRIM(${['<p>', '</p>', '<div>', '</div>', '<br>', '&nbsp;'].reduce((sql, tag) => `REPLACE(${sql}, '${tag}', '')`, 'f.comment_html')}) = ''`;
 

@@ -183,6 +183,7 @@ function AuthenticatedRouter() {
       onTabChange={handleTabChange}
       tabHref={tabHref}
       onOpenStudentPerformance={() => setStudentSection('performance')}
+      onOpenStudentFlashcards={() => setStudentSection('flashcards')}
     >
       {isMentor ? (
         <>
