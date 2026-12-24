@@ -17,6 +17,7 @@ export function notificationHeadline(n: MentorNotification): string {
   const who = firstName(n.student_name);
   if (n.kind === 'student_idle') return `${who} está há ${n.title}`;
   if (n.kind === 'low_accuracy') return `${who} está com acerto baixo em ${n.title}`;
+  if (n.kind === 'flashcards') return `${who} estudou ${n.title}`;
   if (n.kind === 'week_done') return `${who} concluiu a ${n.title}`;
   return `${who} ${ACTION[n.task_kind ?? 'base'] ?? ACTION.base} ${n.title}`;
 }
@@ -24,7 +25,8 @@ export function notificationHeadline(n: MentorNotification): string {
 /** "40 questões, 78%" (aproveitamento ponderado, arredondado). */
 export function notificationNumbers(n: MentorNotification): string {
   if (n.kind === 'student_idle') return 'Mande uma mensagem';
-  const q = `${n.resolved.toLocaleString('pt-BR')} ${n.resolved === 1 ? 'questão' : 'questões'}`;
+  const [one, many] = n.kind === 'flashcards' ? ['resposta', 'respostas'] : ['questão', 'questões'];
+  const q = `${n.resolved.toLocaleString('pt-BR')} ${n.resolved === 1 ? one : many}`;
   if (n.resolved <= 0) return q;
   return `${q}, ${Math.round((n.correct / n.resolved) * 100)}%`;
 }

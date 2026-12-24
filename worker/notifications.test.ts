@@ -136,4 +136,76 @@ describe('sininho do mentor', () => {
     expect(after.unread).toBe(0);
     expect(after.items.every((n) => n.read_at)).toBe(true);
   });
+
+  describe('flashcards estudados', () => {
+    const at = (minutesAgo: number) => new Date(Date.now() - minutesAgo * 60_000).toISOString();
+    let n = 0;
+    function card(subject: string) {
+      const id = `card-${++n}`;
+      db.raw
+        .prepare("INSERT INTO flashcards (id, student_id, subject, kind, front_html, answer, due_at, created_at, updated_at) VALUES (?, 'aluno-1', ?, 'ce', 'x', 'C', ?, ?, ?)")
+        .run(id, subject, at(0), at(0), at(0));
+      return id;
+    }
+    function review(cardId: string, minutesAgo: number, hit = true) {
+      db.raw
+        .prepare("INSERT INTO flashcard_reviews (id, card_id, student_id, rating, correct, prev_state, interval_days, reviewed_at) VALUES (?, ?, 'aluno-1', ?, ?, 'new', 1, ?)")
+        .run(`r-${++n}`, cardId, hit ? 3 : 1, hit ? 1 : 0, at(minutesAgo));
+    }
+    const notes = async () =>
+      (await ok<MentorNotificationList>(mentor, 'listNotifications')).items.filter((i) => i.kind === 'flashcards');
+
+    it('junta o estudo num aviso só, com cards, matérias e acerto', async () => {
+      const d = await assign();
+      const [a, b, c] = [card('Direito Penal'), card('Direito Penal'), card('Português')];
+      review(a, 40, false);
+      review(b, 38);
+      review(c, 30);
+      review(a, 28);
+      const list = await notes();
+      expect(list).toHaveLength(1);
+      expect(list[0]).toMatchObject({
+        title: '3 flashcards',
+        detail: 'Direito Penal (2), Português (1)',
+        resolved: 4,
+        correct: 3,
+        student_name: 'Ana',
+        assignment_id: d.assignment.id,
+        read_at: null,
+      });
+      expect(await notes()).toHaveLength(1);
+    });
+
+    it('espera o aluno parar de estudar e separa estudos com pausa longa', async () => {
+      const a = card('Português');
+      review(a, 120);
+      review(a, 5);
+      const first = await notes();
+      expect(first.map((i) => i.resolved)).toEqual([1]);
+      expect(first[0]).toMatchObject({ title: '1 flashcard', detail: 'Português', assignment_id: null });
+      db.raw.prepare('UPDATE flashcard_reviews SET reviewed_at = ? WHERE reviewed_at > ?').run(at(16), at(10));
+      expect(await notes()).toHaveLength(2);
+    });
+
+    it('não avisa estudo antigo nem repete depois que um card é apagado', async () => {
+      const [a, b] = [card('Português'), card('Português')];
+      review(a, 60 * 24 * 5);
+      expect(await notes()).toHaveLength(0);
+      review(a, 60);
+      review(b, 58);
+      expect(await notes()).toHaveLength(1);
+      await ok(student, 'deleteFlashcard', b);
+      expect(await notes()).toHaveLength(1);
+    });
+
+    it('resposta dada pelo app, no dia a dia, entra no aviso depois da pausa', async () => {
+      const created = await ok<{ id: string }>(student, 'createFlashcard', {
+        subject: 'Informática', topic: null, kind: 'ce', front_html: 'x', answer: 'C',
+      });
+      await ok(student, 'reviewFlashcard', created.id, { rating: 3, correct: true });
+      expect(await notes()).toHaveLength(0);
+      db.raw.prepare('UPDATE flashcard_reviews SET reviewed_at = ?').run(at(20));
+      expect(await notes()).toHaveLength(1);
+    });
+  });
 });
