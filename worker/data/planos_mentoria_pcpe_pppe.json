@@ -296,26 +296,21 @@
             {
               "id": "pcpe-agente-2027:processo-penal:b02",
               "order": 4,
-              "topic": "Provas, perícias, corpo de delito, interrogatório e confissão."
-            },
-            {
-              "id": "pcpe-agente-2027:processo-penal:b03",
-              "order": 5,
-              "topic": "Ofendido, testemunhas, reconhecimento, acareação, documentos, indícios e busca e apreensão."
+              "topic": "Provas: perícias, corpo de delito, interrogatório, confissão, ofendido, testemunhas, reconhecimento, acareação, documentos, indícios e busca e apreensão."
             },
             {
               "id": "pcpe-agente-2027:processo-penal:b04",
-              "order": 6,
+              "order": 5,
               "topic": "Prisões e liberdade provisória."
             },
             {
               "id": "pcpe-agente-2027:processo-penal:b05",
-              "order": 7,
+              "order": 6,
               "topic": "Cautelares e prisão temporária."
             },
             {
               "id": "pcpe-agente-2027:processo-penal:b06",
-              "order": 8,
+              "order": 7,
               "topic": "Juizados Especiais Criminais e disposições constitucionais."
             }
           ]
@@ -888,7 +883,7 @@
             {
               "id": "pcpe-agente-2027:m05:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b03",
+              "blockId": "pcpe-agente-2027:processo-penal:b04",
               "cycle": 1,
               "questionTarget": 80,
               "questionLinks": []
@@ -989,7 +984,7 @@
             {
               "id": "pcpe-agente-2027:m06:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b04",
+              "blockId": "pcpe-agente-2027:processo-penal:b05",
               "cycle": 1,
               "questionTarget": 80,
               "questionLinks": []
@@ -1090,7 +1085,7 @@
             {
               "id": "pcpe-agente-2027:m07:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b05",
+              "blockId": "pcpe-agente-2027:processo-penal:b06",
               "cycle": 1,
               "questionTarget": 80,
               "questionLinks": []
@@ -1191,8 +1186,8 @@
             {
               "id": "pcpe-agente-2027:m08:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b06",
-              "cycle": 1,
+              "blockId": "pcpe-agente-2027:processo-penal:b01",
+              "cycle": 2,
               "questionTarget": 80,
               "questionLinks": []
             },
@@ -1292,7 +1287,7 @@
             {
               "id": "pcpe-agente-2027:m09:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b01",
+              "blockId": "pcpe-agente-2027:processo-penal:b07",
               "cycle": 2,
               "questionTarget": 80,
               "questionLinks": []
@@ -1393,7 +1388,7 @@
             {
               "id": "pcpe-agente-2027:m10:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b07",
+              "blockId": "pcpe-agente-2027:processo-penal:b08",
               "cycle": 2,
               "questionTarget": 80,
               "questionLinks": []
@@ -1494,7 +1489,7 @@
             {
               "id": "pcpe-agente-2027:m11:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b08",
+              "blockId": "pcpe-agente-2027:processo-penal:b02",
               "cycle": 2,
               "questionTarget": 80,
               "questionLinks": []
@@ -1595,7 +1590,7 @@
             {
               "id": "pcpe-agente-2027:m12:processo-penal",
               "disciplineId": "pcpe-agente-2027:processo-penal",
-              "blockId": "pcpe-agente-2027:processo-penal:b02",
+              "blockId": "pcpe-agente-2027:processo-penal:b04",
               "cycle": 2,
               "questionTarget": 80,
               "questionLinks": []
