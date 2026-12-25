@@ -548,6 +548,31 @@ describe('revisão e resolução', () => {
 
     expect(await ok(student, 'resetDisciplineAnswers', 'nao-existe')).toBe(0);
     expect((await rpc(student, 'resetDisciplineAnswers', '')).status).toBe(400);
+    expect((await rpc(student, 'resetDisciplineAnswers', null, {})).status).toBe(400);
+  });
+
+  it('reiniciar só um assunto (lei) deixa os outros assuntos da matéria como estão', async () => {
+    await ok(mentor, 'importPlanTemplates');
+    await ok(mentor, 'assignPlan', 'aluno-1', 'pmal-soldado-2027');
+    bankBlock();
+    db.raw
+      .prepare("INSERT INTO question_laws (id, name, template_id, discipline_id, created_at, updated_at) VALUES ('solta', 'Lei solta', 'pmal-soldado-2027', 'pmal-soldado-2027:legislacao-pmal', '', '')")
+      .run();
+    const [a, b, loose] = seed([{}, {}, { law: 'solta' }]);
+    for (const id of [a, b, loose]) await ok(student, 'answerQuestion', id, 'C');
+    const ids = async (scope: string) => (await ok<SolveQuestion[]>(student, 'listSolveQuestions', { scope })).map((q) => q.id);
+    const total = () => db.raw.prepare('SELECT COUNT(*) AS n FROM question_answers').get();
+    const before = total();
+
+    expect(await ok(student, 'resetDisciplineAnswers', null, { law_id: 'solta' })).toBe(1);
+    expect(await ids('unanswered')).toEqual([loose]);
+    expect(total()).toEqual(before);
+    // De novo no mesmo assunto: nada mais a reiniciar.
+    expect(await ok(student, 'resetDisciplineAnswers', 'pmal-soldado-2027:legislacao-pmal', { law_id: 'solta' })).toBe(0);
+    // Matéria certa, assunto de outra matéria: nada.
+    expect(await ok(student, 'resetDisciplineAnswers', 'outra-materia', { law_id: LAW })).toBe(0);
+    expect(await ok(student, 'resetDisciplineAnswers', null, { law_id: LAW })).toBe(2);
+    expect(await ids('unanswered')).toEqual([a, b, loose]);
   });
 
   it('desfazer não apaga resposta de outra pessoa', async () => {
