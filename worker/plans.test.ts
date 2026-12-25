@@ -178,9 +178,31 @@ const PCPE_GROUPS: Record<string, { topic: string; laws: string[] }> = {
   [`${PCPE_PENAL}:b08`]: { topic: 'Crimes ambientais, Desarmamento e Estatuto da Juventude.', laws: ['b08', 'b16', 'b17'] },
   [`${PCPE_STATE}:b06`]: { topic: 'LC 137/2008 e LC 317/2015.', laws: ['b06', 'b07'] },
 };
+/** Os modelos como estavam até a migração 0043: Português do PCPE em 6 blocos, um por meta. */
+const PCPE_PT = 'pcpe-agente-2027:portugues';
+const OLD_PCPE_PT = [
+  'Interpretação, compreensão, gêneros, tipologia e ortografia.',
+  'Classes de palavras, tempos verbais e coesão textual.',
+  'Sintaxe, coordenação e subordinação.',
+  'Pontuação e concordância.',
+  'Regência, crase e colocação pronominal.',
+  'Semântica, reescrita e correspondência oficial.',
+];
+function plansUntil0044(): PlanFile {
+  const file = structuredClone(BUNDLED_PLANS);
+  const p = file.plans.find((x) => x.id === 'pcpe-agente-2027')!;
+  p.disciplines.find((d) => d.id === PCPE_PT)!.blocks = OLD_PCPE_PT.map((topic, i) => ({ id: `${PCPE_PT}:b0${i + 1}`, order: i + 1, topic }));
+  for (const w of p.weeks) {
+    const t = w.tasks.find((x) => x.disciplineId === PCPE_PT)!;
+    t.blockId = `${PCPE_PT}:b0${((w.number - 1) % 6) + 1}`;
+    t.cycle = Math.floor((w.number - 1) / 6) + 1;
+  }
+  return file;
+}
+
 /** Os modelos como estavam até a migração 0042. */
 function plansUntil0043(): PlanFile {
-  const file = structuredClone(BUNDLED_PLANS);
+  const file = plansUntil0044();
   const p = file.plans.find((x) => x.id === 'pcpe-agente-2027')!;
   const added = new Set(Object.entries(PCPE_GROUPS).flatMap(([id, g]) => g.laws.slice(1).map((c) => id.replace(/b\d+$/, c))));
   for (const d of p.disciplines.filter((x) => x.id === PCPE_PENAL || x.id === PCPE_STATE)) {
@@ -1364,6 +1386,81 @@ describe('edital a partir dos planos', () => {
     });
   });
 
+  describe('migração 0044 (Português do PCPE em bloco único)', () => {
+    const sql = readFileSync(new URL('../migrations/0044_pcpe_portugues_unico.sql', import.meta.url), 'utf8');
+    const B01 = `${PCPE_PT}:b01`;
+    const [UNICO] = BUNDLED_PLANS.plans.find((p) => p.id === 'pcpe-agente-2027')!.disciplines.find((d) => d.id === PCPE_PT)!.blocks;
+    const portuguese = (d: PlanDetail) => {
+      const week = (t: PlanTask) => d.weeks.find((w) => w.id === t.week_id)!.number;
+      return d.tasks.filter((t) => t.discipline_id === PCPE_PT).sort((a, b) => week(a) - week(b) || a.position - b.position);
+    };
+
+    it('modelo e edital ficam com um bloco só; reimportar depois não muda nada', async () => {
+      await importPlanTemplates(db, plansUntil0044());
+      const topics = count('topics');
+      db.raw.exec(sql);
+      db.raw.exec(sql);
+      expect(await importPlanTemplates(db)).toMatchObject({ inserted: 0, updated: 0 });
+      expect(UNICO.topic).toMatch(/^Bloco único com todo o conteúdo do edital: /);
+      expect(db.raw.prepare('SELECT id, title FROM topics WHERE subject_id = ?').all(`edital:${PCPE_PT}`).map((r) => ({ ...r }))).toEqual([
+        { id: `edital:${B01}`, title: UNICO.topic.replace(/\.$/, '') },
+      ]);
+      expect(count('topics')).toBe(topics - 5);
+      expect(count('plan_template_block_links')).toBe(0);
+      expect(db.raw.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE name LIKE '_m0044%'").get()).toEqual({ n: 0 });
+    });
+
+    it('no plano ativo, o caderno vai para todas as metas sem mexer em tarefas, questões e sessões', async () => {
+      await importPlanTemplates(db, plansUntil0044());
+      const { id } = await ok<{ id: string }>(mentor, 'assignPlan', 'aluno-1', 'pcpe-agente-2027');
+      // Como o plano do aluno: 2 blocos de 30 por meta.
+      await ok(mentor, 'regeneratePlan', id, { from_week: 1, per_block: { [PCPE_PT]: 30 }, weekly_target: { [PCPE_PT]: 60 } });
+      const start = await ok<PlanDetail>(mentor, 'getPlan', id);
+      const [, second, third] = portuguese(start);
+      for (const t of [second, third]) db.raw.prepare('UPDATE plan_tasks SET links = ? WHERE block_id = ?').run(CADERNO, t.block_id);
+      await ok(mentor, 'createPlanSession', { task_id: second.id, correct: 20, wrong: 10 });
+      const card = db.raw.prepare(
+        "INSERT INTO flashcards (id, student_id, subject, topic, kind, front_html, due_at, created_at, updated_at) VALUES (?, ?, 'Português', ?, 'open', 'x', 'x', 'x', 'x')",
+      );
+      card.run('c1', 'aluno-1', OLD_PCPE_PT[1]);
+      card.run('c2', 'aluno-1', 'conjunção');
+      card.run('c3', 'aluno-2', OLD_PCPE_PT[1]); // sem plano da PCPE
+      const before = await ok<PlanDetail>(mentor, 'getPlan', id);
+      db.raw.exec(sql);
+      db.raw.exec(sql);
+
+      const d = await ok<PlanDetail>(mentor, 'getPlan', id);
+      const same = (t: PlanTask) => [t.id, t.week_id, t.question_target, t.released, t.position];
+      expect(portuguese(d).map(same)).toEqual(portuguese(before).map(same));
+      expect(portuguese(d)).toHaveLength(24);
+      expect(d.blocks.filter((b) => b.discipline_id === PCPE_PT)).toMatchObject([{ template_block_id: B01, position: 1, topic: UNICO.topic }]);
+      for (const t of portuguese(d)) expect(t.links).toEqual(JSON.parse(CADERNO));
+      expect(portuguese(d).map((t) => t.cycle)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
+      expect(d.sessions).toEqual(before.sessions);
+      const others = (x: PlanDetail) => x.tasks.filter((t) => t.discipline_id !== PCPE_PT);
+      expect(others(d)).toEqual(others(before));
+      expect(db.raw.prepare('SELECT topic FROM flashcards ORDER BY id').all().map((r) => r.topic)).toEqual([UNICO.topic, 'conjunção', OLD_PCPE_PT[1]]);
+
+      // O próximo aluno já recebe o caderno, em todas as metas.
+      const next = await ok<{ id: string }>(mentor, 'assignPlan', 'aluno-2', 'pcpe-agente-2027');
+      const fresh = portuguese(await ok<PlanDetail>(mentor, 'getPlan', next.id));
+      expect(fresh).toHaveLength(12);
+      for (const t of fresh) expect(t.links).toEqual(JSON.parse(CADERNO));
+    });
+
+    it('reorganizar depois repete o bloco único com o caderno', async () => {
+      await importPlanTemplates(db, plansUntil0044());
+      const { id } = await ok<{ id: string }>(mentor, 'assignPlan', 'aluno-1', 'pcpe-agente-2027');
+      db.raw.exec(sql);
+      const [first] = portuguese(await ok<PlanDetail>(mentor, 'getPlan', id));
+      await ok(mentor, 'updatePlanTask', first.id, { links: JSON.parse(CADERNO) });
+      await ok(mentor, 'regeneratePlan', id, { from_week: 1, per_block: { [PCPE_PT]: 50 } });
+      const tasks = portuguese(await ok<PlanDetail>(mentor, 'getPlan', id));
+      expect(tasks).toHaveLength(36);
+      for (const t of tasks) expect([t.question_target, t.links]).toEqual([50, JSON.parse(CADERNO)]);
+    });
+  });
+
   describe('migração 0043 (um bloco por lei no PCPE)', () => {
     const sql = readFileSync(new URL('../migrations/0043_pcpe_leis.sql', import.meta.url), 'utf8');
     const PENAL = PCPE_PENAL;
@@ -1398,7 +1495,7 @@ describe('edital a partir dos planos', () => {
       await importPlanTemplates(db, plansUntil0043());
       db.raw.exec(sql);
       db.raw.exec(sql);
-      expect(await importPlanTemplates(db)).toMatchObject({ inserted: 0, updated: 0 });
+      expect(await importPlanTemplates(db, plansUntil0044())).toMatchObject({ inserted: 0, updated: 0 });
       expect(blocksOf(PENAL)).toHaveLength(17);
       expect(blocksOf(STATE)).toHaveLength(5);
       for (const id of [PENAL, STATE]) {
@@ -1473,7 +1570,7 @@ describe('edital a partir dos planos', () => {
       expect(lawsOf(d, 2, PENAL)).toHaveLength(8);
       expect(lawsOf(d, 4, PENAL)).toHaveLength(13);
       expect(d.sessions.map((s) => s.task_id)).toEqual([taskOf('b05').id]);
-      expect(await importPlanTemplates(db)).toMatchObject({ inserted: 0, updated: 0 });
+      expect(await importPlanTemplates(db, plansUntil0044())).toMatchObject({ inserted: 0, updated: 0 });
     });
 
     it('plano do histórico não muda', async () => {
@@ -1998,42 +2095,42 @@ describe('reorganizar por questões por bloco', () => {
 
   it('30 questões por bloco: mais blocos por semana, mesmo volume semanal e mais voltas', async () => {
     const d = await assign('pcpe-agente-2027');
-    const port = d.disciplines.find((x) => x.discipline_name === 'Português')!;
-    expect(port).toMatchObject({ weekly_target: 150, per_block: 150 });
+    const cont = d.disciplines.find((x) => x.discipline_name === 'Contabilidade')!;
+    expect(cont).toMatchObject({ weekly_target: 150, per_block: 150 });
 
     const res = await ok<{ finalCycle: Record<string, number> }>(mentor, 'regeneratePlan', d.assignment.id, {
       from_week: 1,
-      per_block: { [port.discipline_id]: 30 },
+      per_block: { [cont.discipline_id]: 30 },
     });
     const after = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
-    expect(baseOf(after, 1, 'Português')).toEqual([1, 2, 3, 4, 5].map((b) => ({ block: b, cycle: 1, target: 30 })));
-    expect(baseOf(after, 2, 'Português')).toEqual([
+    expect(baseOf(after, 1, 'Contabilidade')).toEqual([1, 2, 3, 4, 5].map((b) => ({ block: b, cycle: 1, target: 30 })));
+    expect(baseOf(after, 2, 'Contabilidade')).toEqual([
       { block: 6, cycle: 1, target: 30 },
       ...[1, 2, 3, 4].map((b) => ({ block: b, cycle: 2, target: 30 })),
     ]);
-    // 12 semanas × 5 blocos = 60 blocos = 10 voltas nos 6 blocos de Português.
-    expect(res.finalCycle[port.discipline_id]).toBe(10);
+    // 12 semanas × 5 blocos = 60 blocos = 10 voltas nos 6 blocos de Contabilidade.
+    expect(res.finalCycle[cont.discipline_id]).toBe(10);
     // As outras matérias mantêm o padrão: 1 bloco por semana.
     expect(baseOf(after, 5, 'Estatística')).toEqual([{ block: 1, cycle: 2, target: 120 }]);
     for (const w of after.weeks) {
       const sum = after.tasks.filter((t) => t.week_id === w.id && t.kind === 'base').reduce((s, t) => s + t.question_target, 0);
       expect(sum).toBe(1140);
     }
-    expect(after.disciplines.find((x) => x.discipline_id === port.discipline_id)!.per_block).toBe(30);
+    expect(after.disciplines.find((x) => x.discipline_id === cont.discipline_id)!.per_block).toBe(30);
   });
 
   it('questões por semana podem mudar junto com o bloco', async () => {
     const d = await assign('pcpe-agente-2027');
-    const port = d.disciplines.find((x) => x.discipline_name === 'Português')!;
+    const cont = d.disciplines.find((x) => x.discipline_name === 'Contabilidade')!;
     await ok(mentor, 'regeneratePlan', d.assignment.id, {
       from_week: 1,
-      per_block: { [port.discipline_id]: 30 },
-      weekly_target: { [port.discipline_id]: 90 },
+      per_block: { [cont.discipline_id]: 30 },
+      weekly_target: { [cont.discipline_id]: 90 },
     });
     const after = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
-    expect(baseOf(after, 1, 'Português')).toEqual([1, 2, 3].map((b) => ({ block: b, cycle: 1, target: 30 })));
-    expect(after.disciplines.find((x) => x.discipline_id === port.discipline_id)).toMatchObject({ weekly_target: 90, per_block: 30 });
-    expect((await rpc(mentor, 'regeneratePlan', d.assignment.id, { from_week: 1, weekly_target: { [port.discipline_id]: 0 } })).status).toBe(400);
+    expect(baseOf(after, 1, 'Contabilidade')).toEqual([1, 2, 3].map((b) => ({ block: b, cycle: 1, target: 30 })));
+    expect(after.disciplines.find((x) => x.discipline_id === cont.discipline_id)).toMatchObject({ weekly_target: 90, per_block: 30 });
+    expect((await rpc(mentor, 'regeneratePlan', d.assignment.id, { from_week: 1, weekly_target: { [cont.discipline_id]: 0 } })).status).toBe(400);
   });
 
   it('volume que não divide exato fica com um bloco menor no fim da semana', async () => {
@@ -2051,16 +2148,16 @@ describe('reorganizar por questões por bloco', () => {
 
   it('mantém o que o aluno já fez e continua a sequência de onde parou', async () => {
     const d = await assign('pcpe-agente-2027');
-    const port = d.disciplines.find((x) => x.discipline_name === 'Português')!;
+    const cont = d.disciplines.find((x) => x.discipline_name === 'Contabilidade')!;
     const w1 = d.weeks.find((w) => w.number === 1)!;
-    const done = d.tasks.find((t) => t.week_id === w1.id && t.discipline_name === 'Português')!;
+    const done = d.tasks.find((t) => t.week_id === w1.id && t.discipline_name === 'Contabilidade')!;
     await ok(student, 'createPlanSession', { task_id: done.id, correct: 100, wrong: 50 });
 
-    await ok(mentor, 'regeneratePlan', d.assignment.id, { from_week: 1, per_block: { [port.discipline_id]: 75 } });
+    await ok(mentor, 'regeneratePlan', d.assignment.id, { from_week: 1, per_block: { [cont.discipline_id]: 75 } });
     const after = await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id);
     expect(after.tasks.some((t) => t.id === done.id)).toBe(true);
-    expect(baseOf(after, 1, 'Português')).toEqual([{ block: 1, cycle: 1, target: 150 }]);
-    expect(baseOf(after, 2, 'Português')).toEqual([
+    expect(baseOf(after, 1, 'Contabilidade')).toEqual([{ block: 1, cycle: 1, target: 150 }]);
+    expect(baseOf(after, 2, 'Contabilidade')).toEqual([
       { block: 2, cycle: 1, target: 75 },
       { block: 3, cycle: 1, target: 75 },
     ]);
@@ -2280,8 +2377,12 @@ describe('liberação de metas e ordem intercalada', () => {
       if (others) expect(run).toBeLessThanOrEqual(75);
     }
     // Dentro de cada matéria, os blocos seguem em ordem.
-    const port = order.filter((t) => t.discipline_name === 'Português').map((t) => after.blocks.find((b) => b.id === t.block_id)!.position);
-    expect(port).toEqual([1, 2, 3, 4, 5]);
+    const arq = order.filter((t) => t.discipline_name === 'Arquivologia (Escrivão)').map((t) => after.blocks.find((b) => b.id === t.block_id)!.position);
+    expect(arq).toEqual([1, 2, 3]);
+    // Português é um bloco único, repetido.
+    const port = order.filter((t) => t.discipline_name === 'Português');
+    expect(port).toHaveLength(5);
+    expect(new Set(port.map((t) => t.block_id)).size).toBe(1);
   });
 });
 
