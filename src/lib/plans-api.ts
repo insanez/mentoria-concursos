@@ -40,6 +40,8 @@ export const plansApi = {
   setWeekReleased: (weekId: string, released: boolean, withTasks = false) =>
     rpcCall<void>('setWeekReleased', weekId, released, withTasks),
   setTaskReleased: (taskId: string, released: boolean) => rpcCall<void>('setTaskReleased', taskId, released),
+  /** Ignora (ou reativa) blocos-base: saem da conta da meta e o aluno não os vê. */
+  setTasksIgnored: (taskIds: string[], ignored: boolean) => rpcCall<number>('setTasksIgnored', taskIds, ignored),
   reorderWeek: (weekId: string, taskIds: string[]) => rpcCall<void>('reorderWeekTasks', weekId, taskIds),
   setOpenBlocks: (assignmentId: string, openBlocks: number) => rpcCall<void>('setPlanOpenBlocks', assignmentId, openBlocks),
   /** Modo de mistura das matérias; reshuffle = sortear de novo. */

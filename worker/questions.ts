@@ -141,7 +141,7 @@ export class QuestionBankService {
     const marked = `SELECT pb.template_block_id FROM plan_tasks t
         JOIN plan_blocks pb ON pb.id = t.block_id
         JOIN plan_assignments a ON a.id = t.assignment_id
-        WHERE a.student_id = ? AND a.status = 'active' AND t.question_bank = 1 AND t.released = 1`;
+        WHERE a.student_id = ? AND a.status = 'active' AND t.question_bank = 1 AND t.released = 1 AND t.ignored = 0`;
     return {
       sql: `(COALESCE(q.block_id, l.block_id) IN (${marked}) OR EXISTS (${EXTRA_BLOCK} IN (${marked})))`,
       values: [this.user.id, this.user.id],

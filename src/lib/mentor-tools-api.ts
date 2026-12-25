@@ -1,6 +1,6 @@
 // Ferramentas do mentor (liberar pronto, cadernos do modelo, fila, resumo semanal). Passam pelo /api/rpc.
 import { rpcCall } from './api';
-import type { MentorInbox, WeeklySummaryData } from './mentor-tools';
+import type { MentorInbox, StudyHoursData, WeeklySummaryData } from './mentor-tools';
 import type { ResourceLink } from '@/types/database';
 
 export interface ReleaseReadyResult {
@@ -35,6 +35,7 @@ export const mentorToolsApi = {
   pullTemplateCadernos: (templateId: string) => rpcCall<{ filled: number }>('pullTemplateCadernos', templateId),
   weeklySummary: (studentId: string, start: string, end: string) =>
     rpcCall<WeeklySummaryData>('weeklySummary', studentId, start, end),
+  studyHours: (start: string, end: string) => rpcCall<StudyHoursData>('studyHours', start, end),
   weeklySummaryComment: (studentId: string, start: string, end: string) =>
     rpcCall<{ comment: string }>('weeklySummaryComment', studentId, start, end),
 };

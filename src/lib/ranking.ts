@@ -1,4 +1,5 @@
-// Ranking da mentoria: um ranking geral (desde o começo), com questões, horas de estudo e flashcards.
+// Ranking da mentoria: um ranking geral (desde o começo), com questões, horas de estudo,
+// flashcards, redações entregues e simulados.
 // A % de acerto fica de fora de propósito, para não desanimar os alunos.
 import type { Rank } from './rank';
 
@@ -9,12 +10,19 @@ export const RANKING_POINTS_PER_HOUR = 10;
 /** Pontos por flashcard estudado (cada resposta numa sessão de estudo dos flashcards). */
 export const RANKING_POINTS_PER_FLASHCARD = 3;
 
-/** 5 pontos por questão + 10 pontos por hora (proporcional aos minutos) + 3 por flashcard estudado. */
-export function rankingPoints(questions: number, minutes: number, flashcards = 0): number {
+/** Pontos por redação entregue (marcada como entregue na meta do plano). */
+export const RANKING_POINTS_PER_ESSAY = 500;
+/** Pontos por simulado cadastrado, qualquer que seja a nota. */
+export const RANKING_POINTS_PER_MOCK_EXAM = 500;
+
+/** Questões + horas (proporcional aos minutos) + flashcards estudados + redações entregues + simulados. */
+export function rankingPoints(questions: number, minutes: number, flashcards = 0, essays = 0, mockExams = 0): number {
   return (
     Math.max(0, questions) * RANKING_POINTS_PER_QUESTION +
     Math.round((Math.max(0, minutes) * RANKING_POINTS_PER_HOUR) / 60) +
-    Math.max(0, flashcards) * RANKING_POINTS_PER_FLASHCARD
+    Math.max(0, flashcards) * RANKING_POINTS_PER_FLASHCARD +
+    Math.max(0, essays) * RANKING_POINTS_PER_ESSAY +
+    Math.max(0, mockExams) * RANKING_POINTS_PER_MOCK_EXAM
   );
 }
 
@@ -45,6 +53,10 @@ export interface RankingRow {
   minutes: number;
   /** Flashcards estudados (respostas registradas). */
   flashcards: number;
+  /** Redações entregues. */
+  essays: number;
+  /** Simulados cadastrados. */
+  mock_exams: number;
   points: number;
   /** Posição (1 = primeiro); null para quem está fora do ranking. */
   position: number | null;
@@ -58,6 +70,8 @@ export interface RankingResult {
   points_per_question: number;
   points_per_hour: number;
   points_per_flashcard: number;
+  points_per_essay: number;
+  points_per_mock_exam: number;
 }
 
 export interface RankingEntry {
@@ -68,6 +82,10 @@ export interface RankingEntry {
   questions: number;
   minutes: number;
   flashcards: number;
+  /** Redações entregues. */
+  essays: number;
+  /** Simulados cadastrados. */
+  mock_exams: number;
   hidden: boolean;
 }
 
@@ -76,7 +94,7 @@ export interface RankingEntry {
  * Quem está fora do ranking vai para o fim, sem posição.
  */
 export function buildRanking(entries: RankingEntry[]): (RankingEntry & { points: number; position: number | null })[] {
-  const scored = entries.map((e) => ({ ...e, points: rankingPoints(e.questions, e.minutes, e.flashcards) }));
+  const scored = entries.map((e) => ({ ...e, points: rankingPoints(e.questions, e.minutes, e.flashcards, e.essays, e.mock_exams) }));
   const cmp = (a: (typeof scored)[number], b: (typeof scored)[number]) =>
     b.points - a.points || b.questions - a.questions || b.minutes - a.minutes || b.flashcards - a.flashcards || a.full_name.localeCompare(b.full_name, 'pt-BR');
   const shown = scored.filter((e) => !e.hidden).sort(cmp).map((e, i) => ({ ...e, position: i + 1 as number | null }));

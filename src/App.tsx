@@ -1,7 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import type { FlashcardFocus } from '@/components/flashcards/flashcards-page';
-import { MentorOverviewPage } from '@/components/mentor/mentor-overview-page';
 import { MentorStudentPage, type StudentSection } from '@/components/mentor/mentor-student-page';
+import { RankSettingsCard } from '@/components/mentor/rank-settings-card';
+import { StudentsPage } from '@/components/mentor/students-page';
+import { TodayPage } from '@/components/mentor/today-page';
 import { TecTestPage } from '@/components/mentor/tec-test-page';
 import { TemplatesPage } from '@/components/plans/templates-page';
 import {
@@ -10,6 +12,8 @@ import {
   type NavTab,
   type StudentTab,
 } from '@/components/shared/app-shell';
+import { SectionTabs } from '@/components/shared/section-tabs';
+import { StudentSwitcher } from '@/components/shared/student-switcher';
 import { InviteAcceptScreen } from '@/components/shared/invite-accept-screen';
 import { LoginScreen } from '@/components/shared/login-screen';
 import { PlansPage } from '@/components/plans/plans-page';
@@ -102,8 +106,20 @@ function useUrl() {
   return { url, navigate };
 }
 
+/** Telas do item "Conteúdo" do menu do mentor. */
+const CONTENT_TABS: { id: MentorTab; label: string }[] = [
+  { id: 'templates', label: 'Modelos de plano' },
+  { id: 'edital', label: 'Edital' },
+  { id: 'questions', label: 'Banco de questões' },
+];
+/** Telas do item "Ajustes" do menu do mentor. */
+const SETTINGS_TABS: { id: MentorTab; label: string }[] = [
+  { id: 'settings', label: 'Critérios dos ranks' },
+  { id: 'tec', label: 'TEC (teste)' },
+];
+
 function AuthenticatedRouter() {
-  const { session, authLoading } = useMentoria();
+  const { session, authLoading, setActiveStudentId } = useMentoria();
   const { url, navigate } = useUrl();
   const solve = parseSolveUrl(url);
   const mentorTab: MentorTab = solve ? 'questions' : mentorTabFromPath(url.pathname);
@@ -112,6 +128,10 @@ function AuthenticatedRouter() {
   const setMentorTab = (tab: MentorTab) => navigate(mentorTabPath(tab));
   const setStudentSection = (section: StudentSection) => navigate(studentSectionPath(section));
   const setStudentTab = useCallback((tab: StudentTab) => navigate(studentTabPath(tab)), [navigate]);
+  const openStudent = (id: string, section: StudentSection = 'plan') => {
+    setActiveStudentId(id);
+    setStudentSection(section);
+  };
   const openSolve = (filter: QuestionFilter) => navigate(solveUrl(filter));
   const changeSolve = (filter: QuestionFilter) => navigate(solveUrl(filter), true);
   const [flashFocus, setFlashFocus] = useState<FlashcardFocus | null>(null);
@@ -155,27 +175,36 @@ function AuthenticatedRouter() {
     }
   };
 
+  const groupTabs = [CONTENT_TABS, SETTINGS_TABS].find((g) => g.some((t) => t.id === mentorTab));
+
   return (
     <AppShell
       activeTab={activeTab}
       onTabChange={handleTabChange}
       tabHref={tabHref}
       onOpenStudentPerformance={() => setStudentSection('performance')}
+      onOpenStudentFlashcards={() => setStudentSection('flashcards')}
     >
       {isMentor ? (
         <>
-          {mentorTab === 'overview' ? (
-            <MentorOverviewPage
-              onNavigateTab={(t) => {
-                if (t === 'edital') {
-                  setMentorTab('edital');
-                } else {
-                  // A ficha do aluno já abre "Acompanhar aluno" na aba certa.
-                  setStudentSection(t === 'performance' ? 'performance' : 'plan');
-                }
-              }}
-            />
+          {groupTabs ? (
+            <div className="mb-4">
+              <SectionTabs
+                label={groupTabs === CONTENT_TABS ? 'Conteúdo' : 'Ajustes'}
+                items={groupTabs}
+                active={mentorTab}
+                hrefOf={mentorTabPath}
+                onSelect={handleTabChange}
+              />
+            </div>
           ) : null}
+          {mentorTab === 'plans' ? (
+            <StudentSwitcher back={{ href: mentorTabPath('students'), onNavigate: () => setMentorTab('students') }} />
+          ) : null}
+          {mentorTab === 'edital' || mentorTab === 'tec' ? <StudentSwitcher /> : null}
+          {mentorTab === 'today' ? <TodayPage onOpenStudent={openStudent} /> : null}
+          {mentorTab === 'students' ? <StudentsPage onOpenStudent={(id) => openStudent(id)} /> : null}
+          {mentorTab === 'settings' ? <RankSettingsCard /> : null}
           {mentorTab === 'ranking' ? <RankingPage isMentor /> : null}
           {mentorTab === 'edital' ? <EditalView isMentor /> : null}
           {mentorTab === 'tec' ? <TecTestPage /> : null}
@@ -196,7 +225,11 @@ function AuthenticatedRouter() {
       ) : (
         <>
           {studentTab === 'plan' ? (
-            <PlansPage isMentor={false} onOpenFlashcards={openFlashcards} onOpenQuestions={openStudentQuestions}
+            <PlansPage
+              isMentor={false}
+              onOpenFlashcards={openFlashcards}
+              onOpenQuestions={openStudentQuestions}
+              onOpenRanking={() => setStudentTab('ranking')}
             />
           ) : null}
           {studentTab === 'flashcards' ? (

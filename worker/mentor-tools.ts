@@ -12,6 +12,7 @@ import {
   type InboxStudent,
   type MentorInbox,
   type StudentSignal,
+  type StudyHoursData,
   type WeeklySummaryData,
 } from '../src/lib/mentor-tools';
 import {
@@ -40,6 +41,7 @@ export const MENTOR_TOOLS_RPC_METHODS = [
   'pullTemplateCadernos',
   'weeklySummary',
   'weeklySummaryComment',
+  'studyHours',
 ] as const;
 export type MentorToolsRpcMethod = (typeof MENTOR_TOOLS_RPC_METHODS)[number];
 
@@ -313,7 +315,7 @@ export class MentorToolsService {
         `SELECT pb.template_block_id, COUNT(DISTINCT pb.assignment_id) AS n FROM plan_blocks pb
          JOIN plan_assignments a ON a.id = pb.assignment_id AND a.status = 'active' AND a.template_id = ?
          JOIN plan_tasks t ON t.block_id = pb.id AND t.kind = 'base'
-         WHERE COALESCE(t.links, '[]') IN ('[]', '') AND COALESCE(t.question_bank, 0) = 0
+         WHERE COALESCE(t.links, '[]') IN ('[]', '') AND COALESCE(t.question_bank, 0) = 0 AND t.ignored = 0
            AND NOT EXISTS (SELECT 1 FROM plan_sessions s WHERE s.task_id = t.id)
          GROUP BY pb.template_block_id`,
         templateId,
@@ -524,6 +526,59 @@ export class MentorToolsService {
       disciplines,
       blocks_done: blocksDone,
       week,
+    };
+  }
+
+  // ---- Horas estudadas por dia ------------------------------------------
+
+  /**
+   * Tempo informado nas sessões, por aluno e dia, em todos os planos dele. Entram os alunos com plano
+   * ativo e os que têm registro no período. Dia com estudo e sem nenhum tempo informado (sessão sem
+   * tempo, registro avulso, banco de questões ou flashcard) volta com `minutes` 0.
+   */
+  async studyHours(start: unknown, end: unknown): Promise<StudyHoursData> {
+    this.requireMentor();
+    if (typeof start !== 'string' || typeof end !== 'string' || !DATE.test(start) || !DATE.test(end) || end < start) {
+      throw new HttpError(400, 'Período inválido.');
+    }
+    if (daysBetween(start, end) > 31) throw new HttpError(400, 'Use um período de até 31 dias.');
+    const [students, days] = await Promise.all([
+      this.all(
+        `SELECT u.id, u.full_name,
+           EXISTS (SELECT 1 FROM plan_assignments a WHERE a.student_id = u.id AND a.status = 'active') AS active
+         FROM users u WHERE u.role = 'student'`,
+      ),
+      // Horário de Maceió (UTC-3, sem horário de verão) nas datas gravadas em UTC.
+      this.all(
+        `SELECT student_id, d, SUM(minutes) AS minutes FROM (
+           SELECT student_id, session_date AS d, COALESCE(duration_minutes, 0) AS minutes FROM plan_sessions
+           UNION ALL SELECT student_id, logged_date, 0 FROM study_logs
+           UNION ALL SELECT user_id, date(created_at, '-3 hours'), 0 FROM question_answers
+           UNION ALL SELECT student_id, date(reviewed_at, '-3 hours'), 0 FROM flashcard_reviews
+         ) WHERE d BETWEEN ? AND ? GROUP BY student_id, d ORDER BY d`,
+        start,
+        end,
+      ),
+    ]);
+    return {
+      start,
+      end,
+      students: students
+        .map((s) => {
+          const own = days
+            .filter((r) => r.student_id === s.id)
+            .map((r) => ({ date: String(r.d), minutes: Number(r.minutes) }));
+          return {
+            student_id: String(s.id),
+            student_name: String(s.full_name),
+            active: Boolean(s.active),
+            minutes: own.reduce((n, d) => n + d.minutes, 0),
+            days: own,
+          };
+        })
+        .filter((s) => s.active || s.days.length > 0)
+        .map(({ active: _active, ...s }) => s)
+        .sort((a, b) => a.student_name.localeCompare(b.student_name, 'pt-BR')),
     };
   }
 

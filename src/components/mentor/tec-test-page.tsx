@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useMentoria } from '@/lib/mentoria-context';
-import { computeTaskStats } from '@/lib/plan-calc';
+import { computeTaskStats, isIgnored } from '@/lib/plan-calc';
 import type { PlanDetail, PlanTask } from '@/lib/plan-types';
 import { plansApi } from '@/lib/plans-api';
 import { tecEmbedUrl, tecLink } from '@/lib/tec-score';
@@ -29,6 +29,7 @@ function tecTasks(detail: PlanDetail): TecTaskRow[] {
   const blocks = new Map(detail.blocks.map((b) => [b.id, b]));
   const rows: TecTaskRow[] = [];
   for (const task of detail.tasks) {
+    if (isIgnored(task, stats)) continue;
     const block = task.block_id ? blocks.get(task.block_id) : undefined;
     const links = task.links.filter((link) => tecLink(link.url));
     for (const [index, link] of links.entries()) {

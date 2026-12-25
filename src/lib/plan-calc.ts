@@ -89,12 +89,28 @@ export function isTaskComplete(_task: PlanTask, stats: TaskStats | undefined): b
   return (stats?.done ?? 0) > 0;
 }
 
+/**
+ * Bloco-base que o mentor ignorou nesta meta (pedido do Pedro): não conta na meta, no progresso, nas
+ * pendências nem na fila, e não segura a próxima meta. Bloco com questões feitas conta normalmente.
+ */
+export const isIgnored = (t: PlanTask, stats: Map<string, TaskStats>): boolean =>
+  t.kind === 'base' && Boolean(t.ignored) && !isTaskComplete(t, stats.get(t.id));
+
+/** Meta em que o mentor ignorou todos os blocos: não há o que fazer nela, então não segura a seguinte. */
+export function isWeekIgnored(weekId: string, tasks: PlanTask[], stats: Map<string, TaskStats>): boolean {
+  const base = tasks.filter((t) => t.week_id === weekId && t.kind === 'base');
+  return base.length > 0 && base.every((t) => isIgnored(t, stats));
+}
+
 /** Atividade que conta como volume próprio (revisão/complemento que não substitui nada). */
 export const isStandaloneManual = (t: PlanTask) => t.kind !== 'base' && !t.replaces_task_id;
 
 export interface WeekSummary {
   week: PlanWeek;
+  /** Tarefas-base que contam (sem as ignoradas). */
   baseTasks: PlanTask[];
+  /** Tarefas-base que o mentor ignorou nesta meta. */
+  ignoredTasks: PlanTask[];
   manualTasks: PlanTask[];
   baseTarget: number;
   /** Soma de min(realizadas, meta) das tarefas-base. */
@@ -123,7 +139,12 @@ export function summarizeWeek(
   const weekTasks = tasks
     .filter((t) => t.week_id === week.id)
     .sort((a, b) => a.position - b.position);
-  const baseTasks = interleaveTasks(weekTasks.filter((t) => t.kind === 'base'), INTERLEAVE_CHUNK, mix);
+  const ignoredTasks = weekTasks.filter((t) => isIgnored(t, stats));
+  const baseTasks = interleaveTasks(
+    weekTasks.filter((t) => t.kind === 'base' && !isIgnored(t, stats)),
+    INTERLEAVE_CHUNK,
+    mix,
+  );
   const manualTasks = weekTasks.filter((t) => t.kind !== 'base');
 
   let baseTarget = 0;
@@ -162,6 +183,7 @@ export function summarizeWeek(
   return {
     week,
     baseTasks,
+    ignoredTasks,
     manualTasks,
     baseTarget,
     baseDone,
@@ -198,7 +220,7 @@ export function pendingFromPreviousWeeks(
     detail.weeks.filter((w) => w.number < week.number).map((w) => w.id),
   );
   return detail.tasks.filter(
-    (t) => t.kind === 'base' && earlier.has(t.week_id) && !isTaskComplete(t, stats.get(t.id)),
+    (t) => t.kind === 'base' && earlier.has(t.week_id) && !t.ignored && !isTaskComplete(t, stats.get(t.id)),
   );
 }
 
@@ -262,7 +284,7 @@ export function disciplineHistory(
   for (const d of disciplines.values()) for (const bp of d.blocks) blockPerf.set(bp.block.id, bp);
 
   for (const t of detail.tasks) {
-    if (t.kind !== 'base' || !t.block_id) continue;
+    if (t.kind !== 'base' || !t.block_id || isIgnored(t, stats)) continue;
     const block = blocksById.get(t.block_id);
     if (!block) continue;
     const d = disciplines.get(block.discipline_id)!;
@@ -361,6 +383,7 @@ export function planTotals(detail: PlanDetail, stats: Map<string, TaskStats>): P
       if (isStandaloneManual(t)) totals.manualDone += st.done;
       continue;
     }
+    if (isIgnored(t, stats)) continue;
     const counted = Math.min(st.done, t.question_target);
     totals.baseTasks += 1;
     totals.totalTarget += t.question_target;
@@ -438,11 +461,13 @@ export interface RegenerationResult {
 }
 
 /**
- * Blocos agrupados que foram divididos em uma lei por bloco (PPPE, Legislação Especial; migrations 0026 e 0027):
+ * Blocos agrupados que foram divididos em uma lei por bloco (PPPE, migrations 0026 e 0027; PCPE, 0043):
  * a reorganização não os programa de novo e, se a última tarefa mantida for um deles, continua depois da
  * última lei do grupo. Chave e valor são ids de bloco do modelo (`template_block_id`).
  */
 const PPPE_LAW = 'pppe-policial-penal-2027:legislacao-especial';
+const PCPE_PENAL = 'pcpe-agente-2027:penal';
+const PCPE_STATE = 'pcpe-agente-2027:legislacao-estadual';
 export const GROUPED_BLOCK_LAST_LAW: Record<string, string> = {
   [`${PPPE_LAW}:b01`]: `${PPPE_LAW}:b09`,
   [`${PPPE_LAW}:b01:agrupado`]: `${PPPE_LAW}:b09`,
@@ -451,6 +476,11 @@ export const GROUPED_BLOCK_LAST_LAW: Record<string, string> = {
   [`${PPPE_LAW}:b04:agrupado`]: `${PPPE_LAW}:b15`,
   [`${PPPE_LAW}:b05:agrupado`]: `${PPPE_LAW}:b18`,
   [`${PPPE_LAW}:b06:agrupado`]: `${PPPE_LAW}:b20`,
+  [`${PCPE_PENAL}:b05:agrupado`]: `${PCPE_PENAL}:b11`,
+  [`${PCPE_PENAL}:b06:agrupado`]: `${PCPE_PENAL}:b13`,
+  [`${PCPE_PENAL}:b07:agrupado`]: `${PCPE_PENAL}:b15`,
+  [`${PCPE_PENAL}:b08:agrupado`]: `${PCPE_PENAL}:b17`,
+  [`${PCPE_STATE}:b06:agrupado`]: `${PCPE_STATE}:b07`,
 };
 
 /**
@@ -460,7 +490,8 @@ export const GROUPED_BLOCK_LAST_LAW: Record<string, string> = {
  * com sessões, concluídas ou usadas por atividades manuais nunca são apagadas.
  * Cada meta fica com no máximo ceil(semana / bloco) blocos da matéria: os que o
  * aluno já começou contam, e os não concluídos passam ao tamanho novo do bloco.
- * Se ele já concluiu blocos menores, a meta pode ficar com menos questões.
+ * Se ele já concluiu blocos menores, a meta pode ficar com menos questões. Bloco que o mentor ignorou
+ * continua ignorado e ocupa o lugar dele na meta, para não voltar como bloco novo.
  */
 export function planRegeneration(
   detail: PlanDetail,
@@ -491,7 +522,7 @@ export function planRegeneration(
   for (const t of detail.tasks) {
     if (t.kind !== 'base') continue;
     const removable =
-      fromWeekIds.has(t.week_id) && !withSessions.has(t.id) && !referenced.has(t.id);
+      fromWeekIds.has(t.week_id) && !t.ignored && !withSessions.has(t.id) && !referenced.has(t.id);
     if (removable) {
       deleteTaskIds.push(t.id);
       if (t.block_id && (hasQuestionSource(t) || t.instructions) && !reusable.has(t.block_id)) {
@@ -849,11 +880,11 @@ function applyManualOrder(tasks: PlanTask[]): PlanTask[] {
 export const RELEASE_REQUIRES_COMPLETION = true;
 
 /**
- * O aluno vê a tarefa liberada e, se for tarefa-base, com caderno (ou em que já lançou sessão).
+ * O aluno vê a tarefa liberada e, se for tarefa-base, com caderno e não ignorada (ou em que já lançou sessão).
  * `worked` = ids das tarefas com sessão.
  */
 export const studentSeesTask = (t: PlanTask, worked: Set<string>) =>
-  t.released && (t.kind !== 'base' || hasQuestionSource(t) || worked.has(t.id));
+  t.released && (t.kind !== 'base' || worked.has(t.id) || (!t.ignored && hasQuestionSource(t)));
 
 /** A tarefa tem de onde tirar as questões: caderno (link) ou o banco de questões do sistema. */
 export const hasQuestionSource = (t: Pick<PlanTask, 'links' | 'question_bank'>) =>
@@ -872,13 +903,16 @@ export function studentVisibleWeeks(
   const visible: PlanWeek[] = [];
   let previousDone = true;
   for (const w of sorted) {
+    const ignored = isWeekIgnored(w.id, tasks, stats);
     if (!w.released) {
+      // Meta toda ignorada não precisa ser liberada para a seguinte abrir.
+      if (ignored) continue;
       if (RELEASE_REQUIRES_COMPLETION) break;
       continue;
     }
     if (RELEASE_REQUIRES_COMPLETION && !previousDone && !w.opened_at) break;
     visible.push(w);
-    previousDone = summarizeWeek(w, seenTasks, stats).allBaseComplete;
+    previousDone = (ignored && previousDone) || summarizeWeek(w, seenTasks, stats).allBaseComplete;
   }
   return visible;
 }
@@ -899,7 +933,7 @@ export function queuedTaskIds(
   if (!openBlocks || openBlocks <= 0) return queued;
   // Mesma ordem intercalada que o aluno vê na meta.
   const base = interleaveTasks(
-    weekTasks.filter((t) => t.kind === 'base' && t.released),
+    weekTasks.filter((t) => t.kind === 'base' && t.released && !isIgnored(t, stats)),
     INTERLEAVE_CHUNK,
     mix,
   );
@@ -1030,9 +1064,10 @@ export function releaseBacklog(
   const visibleIds = new Set(visible.map((w) => w.id));
   const hasCaderno = (t: PlanTask) => hasQuestionSource(t) || worked.has(t.id);
   const done = (t: PlanTask) => isTaskComplete(t, stats.get(t.id));
+  const counts = (t: PlanTask) => t.kind === 'base' && !isIgnored(t, stats);
 
   const open_tasks = tasks.filter(
-    (t) => t.kind === 'base' && visibleIds.has(t.week_id) && t.released && hasCaderno(t) && !done(t),
+    (t) => counts(t) && visibleIds.has(t.week_id) && t.released && hasCaderno(t) && !done(t),
   ).length;
   const current = visible[visible.length - 1];
   const start = current ? sorted.indexOf(current) : 0;
@@ -1045,10 +1080,10 @@ export function releaseBacklog(
   const out: ReleaseBacklogWeek[] = [];
   const leftBehind = sorted
     .slice(0, start)
-    .filter((w) => tasks.some((t) => t.week_id === w.id && t.kind === 'base' && t.released && !done(t)));
+    .filter((w) => tasks.some((t) => t.week_id === w.id && counts(t) && t.released && !done(t)));
   for (const w of [...leftBehind, ...sorted.slice(start, start + 1 + lookahead)]) {
     const all = tasks
-      .filter((t) => t.week_id === w.id && t.kind === 'base')
+      .filter((t) => t.week_id === w.id && counts(t))
       .sort((a, b) => a.position - b.position);
     const pendingBase = all.filter((t) => !done(t));
     // O que o aluno enxerga desta meta (liberado e com caderno), concluído ou não.
@@ -1067,6 +1102,7 @@ export function releaseBacklog(
       released: w.released,
       hidden: pendingBase.filter((t) => !t.released).map((t) => ({ ...label(t), ready: hasCaderno(t) })),
       no_caderno: pendingBase.filter((t) => t.released && !hasCaderno(t)).map(label),
+      ignored: tasks.filter((t) => t.week_id === w.id && isIgnored(t, stats)).length,
       progress: {
         blocks_done: seen.filter(done).length,
         blocks_total: seen.length,

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { UserPlus, Users } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -26,16 +25,17 @@ import { useMentoria } from '@/lib/mentoria-context';
 export function StudentManagerDialog({
   open,
   onOpenChange,
+  onOpenStudent,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Abre a ficha do aluno. */
+  onOpenStudent: (studentId: string) => void;
 }) {
   const {
     students,
     plans,
     exams,
-    activeStudentId,
-    setActiveStudentId,
     createStudent,
     assignStudentExam,
   } = useMentoria();
@@ -102,7 +102,6 @@ export function StudentManagerDialog({
             <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
               {students.map((st) => {
                 const plan = planByStudentId.get(st.id);
-                const isSelected = st.id === activeStudentId;
                 return (
                   <div
                     key={st.id}
@@ -113,7 +112,6 @@ export function StudentManagerDialog({
                         <span className="font-semibold truncate">
                           {st.full_name}
                         </span>
-                        {isSelected ? <Badge variant="default">Ativo</Badge> : null}
                       </div>
                       {st.email ? (
                         <p className="text-[11px] text-muted-foreground truncate">
@@ -142,19 +140,17 @@ export function StudentManagerDialog({
                         </SelectContent>
                       </Select>
 
-                      {!isSelected ? (
-                        <Button
-                          type="button"
-                          size="xs"
-                          variant="outline"
-                          onClick={() => {
-                            setActiveStudentId(st.id);
-                            onOpenChange(false);
-                          }}
-                        >
-                          Selecionar
-                        </Button>
-                      ) : null}
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="outline"
+                        onClick={() => {
+                          onOpenChange(false);
+                          onOpenStudent(st.id);
+                        }}
+                      >
+                        Abrir ficha
+                      </Button>
                     </div>
                   </div>
                 );

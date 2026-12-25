@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Ban,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -25,7 +26,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { formatDateBr } from '@/lib/domain';
 import { buildSuggestions, isStudyable, matchesFilter, practiceCards, type DeckFilter } from '@/lib/flashcard-deck';
@@ -37,13 +37,11 @@ import {
   currentWeek,
   disciplineHistory,
   hasQuestionSource,
+  isIgnored,
   isTaskComplete,
-  lowAccuracyBlocks,
   queuedInPlan,
   revisitedTaskIds,
   formatMinutes,
-  MIX_MODE_LABELS,
-  MIX_MODES,
   mixOf,
   needsArticleRange,
   ownSessions,
@@ -57,10 +55,10 @@ import type { PlanBlock, PlanDetail, PlanSession, PlanTask, PlanWeek } from '@/l
 import type { PlanFocus } from '@/lib/plan-focus';
 import { STUDENT_QUESTIONS_ENABLED } from '@/lib/question-types';
 import { plansApi } from '@/lib/plans-api';
+import { RANKING_POINTS_PER_ESSAY } from '@/lib/ranking';
 import { cn } from '@/lib/utils';
 import { tecEmbedUrl } from '@/lib/tec-score';
 import { ManualTaskDialog, SessionDialog, TaskEditDialog, WeekEditDialog } from './plan-dialogs';
-import { PlanVolumeDialog } from './plan-volume-dialog';
 import { TecTutorialCard, useTecTutorial } from './tec-tutorial';
 import { TecFrameDialog } from './tec-frame-dialog';
 
@@ -73,14 +71,6 @@ const pct = (v: number | null) => (v === null ? '—' : `${Math.round(v * 100)}%
 const shortDate = (d: string) => d.slice(8, 10) + '/' + d.slice(5, 7);
 
 
-const MIX_MODE_HINTS: Record<string, string> = {
-  shuffle: 'Ordem sorteada, nunca passando dos blocos seguidos de cada matéria.',
-  weekly_shuffle: 'Um sorteio diferente a cada meta, com o mesmo limite de blocos seguidos.',
-  rotation: 'As matérias se alternam sempre na mesma ordem (A, B, C, A, B, C…); a matéria com mais blocos sobra no fim.',
-  balanced: 'A matéria com mais blocos restantes vem a seguir, espalhada pela meta.',
-  performance: 'Matérias com pior acerto até a meta anterior aparecem primeiro.',
-};
-
 export function PlanDetailView({
   detail,
   isMentor,
@@ -91,14 +81,11 @@ export function PlanDetailView({
   onFlashcardsChanged,
   questionBlocks,
   onOpenQuestions,
-  lowAccuracyThreshold = 65,
   focus,
   onFocusDone,
 }: {
   detail: PlanDetail;
   isMentor: boolean;
-  /** Alerta de aproveitamento (%) definido pelo mentor, usado nos pontos de atenção. */
-  lowAccuracyThreshold?: number;
   onReload: () => Promise<void>;
   onError: (message: string) => void;
   /** Cards do aluno (só no painel do aluno), para os atalhos de flashcards. */
@@ -124,7 +111,7 @@ export function PlanDetailView({
   const [overviewOpen, setOverviewOpen] = useState(false);
   const [weekId, setWeekId] = useState<string | null>(null);
   const week = detail.weeks.find((w) => w.id === weekId) ?? nowWeek;
-  const [view, setView] = useState<'week' | 'history' | 'blocks'>('week');
+  const [view, setView] = useState<'week' | 'history'>('week');
 
   const [sessionTask, setSessionTask] = useState<PlanTask | null>(null);
   /** Sessão já registrada que está sendo corrigida (abre o mesmo diálogo, preenchido). */
@@ -132,7 +119,6 @@ export function PlanDetailView({
   const [editTask, setEditTask] = useState<PlanTask | null>(null);
   const [manualOpen, setManualOpen] = useState(false);
   const [weekEditOpen, setWeekEditOpen] = useState(false);
-  const [volumeOpen, setVolumeOpen] = useState(false);
 
   const canWrite = isMentor || detail.assignment.status === 'active';
   const topicOf = (t: PlanTask) => taskTopic(t, blocksById);
@@ -196,8 +182,34 @@ export function PlanDetailView({
   const mix = mixOf(detail);
   const summary = summarizeWeek(week, detail.tasks, stats, mix);
   const queued = isMentor ? queuedInPlan(detail.tasks, stats, detail.assignment.open_blocks ?? 0, mix) : new Set<string>();
+  // Blocos da meta que o mentor ainda não preparou (sem caderno nem questões do banco): dá para ignorar de uma vez.
+  const withoutCaderno = summary.baseTasks.filter((t) => !hasQuestionSource(t) && !isTaskComplete(t, stats.get(t.id)));
+  const seenUpTo = isMentor ? unlockedWeekNumber(detail.weeks, detail.tasks, detail.sessions) : 0;
+  const countedTasks = detail.tasks.filter((t) => t.week_id === week.id && !isIgnored(t, stats));
+  const allReleased = week.released && countedTasks.every((t) => t.released);
   const pending = week.id === nowWeek?.id ? pendingFromPreviousWeeks(detail, week, stats) : [];
-  const missingRanges = detail.blocks.filter(needsArticleRange).length;
+
+  const pendingCard =
+    pending.length > 0 ? (
+      <Card className="border-amber-300 dark:border-amber-900">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm flex items-center gap-1.5">
+            <AlertTriangle className="h-4 w-4 text-amber-600" />
+            Pendências de metas anteriores ({pending.length})
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {pending.map((t) => (
+            <TaskRow
+              key={t.id}
+              task={t}
+              weekNumber={detail.weeks.find((w) => w.id === t.week_id)?.number}
+              {...rowProps(t)}
+            />
+          ))}
+        </CardContent>
+      </Card>
+    ) : null;
 
   return (
     <div className="space-y-4">
@@ -247,14 +259,9 @@ export function PlanDetailView({
       ) : null}
 
       <div className="flex flex-wrap items-center gap-1.5">
-        {(['week', 'history', ...(isMentor && view === 'blocks' ? ['blocks'] : [])] as const).map((v) => (
-          <Button key={v} size="sm" variant={view === v ? 'default' : 'outline'} onClick={() => setView(v as typeof view)}>
-            {v === 'week' ? 'Metas semanais' : v === 'history' ? 'Histórico e cobertura' : 'Blocos e artigos'}
-            {v === 'blocks' && missingRanges > 0 ? (
-              <Badge variant="warning" className="ml-1">
-                {missingRanges}
-              </Badge>
-            ) : null}
+        {(['week', 'history'] as const).map((v) => (
+          <Button key={v} size="sm" variant={view === v ? 'default' : 'outline'} onClick={() => setView(v)}>
+            {v === 'week' ? 'Metas semanais' : 'Histórico e cobertura'}
           </Button>
         ))}
       </div>
@@ -283,137 +290,6 @@ export function PlanDetailView({
               }}
             />
           ) : null}
-          {isMentor ? <AttentionCard detail={detail} stats={stats} threshold={lowAccuracyThreshold} /> : null}
-          {isMentor ? (
-          <Card className="border-primary/30">
-            <CardHeader className="pb-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle className="text-sm text-primary">Metas do aluno</CardTitle>
-                <span className="text-[11px] text-muted-foreground">
-                  {unlockedWeekNumber(detail.weeks, detail.tasks, detail.sessions) > 0
-                    ? `O aluno vê até a meta ${unlockedWeekNumber(detail.weeks, detail.tasks, detail.sessions)}.`
-                    : 'O aluno ainda não vê nenhuma meta.'}
-                </span>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-3">
-          <div className="flex gap-1 overflow-x-auto pb-1" role="tablist" aria-label="Metas">
-            {[...detail.weeks]
-              .sort((a, b) => a.number - b.number)
-              .map((w) => {
-                const s = summarizeWeek(w, detail.tasks, stats);
-                return (
-                  <button
-                    key={w.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={w.id === week.id}
-                    onClick={() => setWeekId(w.id)}
-                    title={`${formatDateBr(w.start_date)} a ${formatDateBr(w.end_date)}`}
-                    className={cn(
-                      'shrink-0 rounded-md border px-2.5 py-1.5 text-xs font-medium cursor-pointer',
-                      w.id === week.id ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:bg-accent',
-                      w.id === nowWeek?.id && w.id !== week.id && 'ring-2 ring-primary/40',
-                    )}
-                  >
-                    M{w.number}
-                    {s.allBaseComplete ? ' ✓' : ''}
-                  </button>
-                );
-              })}
-            {detail.locked_weeks > 0 ? (
-              <span
-                className="shrink-0 flex items-center gap-1 rounded-md border border-dashed border-border px-2.5 py-1.5 text-xs text-muted-foreground"
-                title="As próximas metas são liberadas quando a meta atual for concluída"
-              >
-                <Lock className="h-3 w-3" /> +{detail.locked_weeks}
-              </span>
-            ) : null}
-          </div>
-              <div className="flex flex-wrap gap-1.5">
-                <Button size="sm" onClick={() => setManualOpen(true)}>
-                  <Plus className="h-3.5 w-3.5" /> Revisão ou complemento
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => setWeekEditOpen(true)}>
-                  <Pencil className="h-3.5 w-3.5" /> Prazo e redação
-                </Button>
-                {detail.assignment.status === 'active' ? (
-                  <Button size="sm" variant="outline" onClick={() => setVolumeOpen(true)}>
-                    Questões por bloco
-                  </Button>
-                ) : null}
-                <Button size="sm" variant="outline" onClick={() => setView('blocks')}>
-                  Blocos e artigos
-                  {missingRanges > 0 ? (
-                    <Badge variant="warning" className="ml-1">
-                      {missingRanges}
-                    </Badge>
-                  ) : null}
-                </Button>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <label htmlFor="open-blocks" className="font-medium">
-                  Blocos abertos por vez:
-                </label>
-                <select
-                  id="open-blocks"
-                  className="h-8 rounded-md border border-input bg-background px-2 text-xs"
-                  value={String(detail.assignment.open_blocks ?? 0)}
-                  disabled={detail.assignment.status !== 'active'}
-                  onChange={(e) => void act(() => plansApi.setOpenBlocks(detail.assignment.id, Number(e.target.value)))}
-                >
-                  {[2, 3, 4, 5].map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                  <option value="0">Sem limite</option>
-                </select>
-                <span className="text-muted-foreground">
-                  {detail.assignment.open_blocks > 0
-                    ? `Fila móvel: o aluno vê ${detail.assignment.open_blocks} blocos da meta; concluiu um, o próximo abre.`
-                    : 'O aluno vê todos os blocos liberados da meta.'}
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <label htmlFor="mix-mode" className="font-medium">
-                  Mistura das matérias:
-                </label>
-                <select
-                  id="mix-mode"
-                  className="h-8 rounded-md border border-input bg-background px-2 text-xs"
-                  value={mix.mode}
-                  disabled={detail.assignment.status !== 'active'}
-                  onChange={(e) => void act(() => plansApi.setMix(detail.assignment.id, e.target.value))}
-                >
-                  {MIX_MODES.map((m) => (
-                    <option key={m} value={m}>
-                      {MIX_MODE_LABELS[m]}
-                    </option>
-                  ))}
-                </select>
-                {mix.mode === 'shuffle' || mix.mode === 'weekly_shuffle' ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="h-8 text-xs"
-                    disabled={detail.assignment.status !== 'active'}
-                    onClick={() => void act(() => plansApi.setMix(detail.assignment.id, mix.mode!, true))}
-                  >
-                    Embaralhar de novo
-                  </Button>
-                ) : null}
-                <span className="text-muted-foreground">{MIX_MODE_HINTS[mix.mode ?? 'balanced']}</span>
-              </div>
-              <p className="text-[11px] text-muted-foreground">
-                Ele só vê metas e blocos que você marcou como liberados, e a próxima meta só aparece depois que ele conclui
-                a anterior. Os blocos seguidos de cada matéria ficam em “Questões por bloco”, e a ordem que você arrastar
-                vale por cima da mistura.
-              </p>
-            </CardContent>
-          </Card>
-          ) : null}
           {!isMentor && detail.locked_weeks > 0 ? (
             <p className="text-[11px] text-muted-foreground -mt-2">
               A próxima meta é liberada quando você concluir todas as tarefas desta (registrar uma sessão em cada uma).
@@ -441,6 +317,9 @@ export function PlanDetailView({
                 </div>
                 {isMentor ? (
                   <div className="flex flex-wrap items-center gap-1.5">
+                    <Button size="xs" variant="outline" onClick={() => setWeekEditOpen(true)}>
+                      <Pencil className="h-3 w-3" /> Prazo e redação
+                    </Button>
                     <label className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs cursor-pointer">
                       <Checkbox
                         checked={week.released}
@@ -452,15 +331,20 @@ export function PlanDetailView({
                     <Button
                       size="xs"
                       variant={summary.baseTasks.every((t) => t.released) && week.released ? 'ghost' : 'default'}
-                      onClick={() => {
-                        const all = week.released && detail.tasks.filter((t) => t.week_id === week.id).every((t) => t.released);
-                        void act(() => plansApi.setWeekReleased(week.id, !all, true));
-                      }}
+                      onClick={() => void act(() => plansApi.setWeekReleased(week.id, !allReleased, true))}
                     >
-                      {week.released && detail.tasks.filter((t) => t.week_id === week.id).every((t) => t.released)
-                        ? 'Recolher meta inteira'
-                        : 'Liberar meta inteira'}
+                      {allReleased ? 'Recolher meta inteira' : 'Liberar meta inteira'}
                     </Button>
+                    {withoutCaderno.length > 0 ? (
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        title="Tira da conta desta meta os blocos sem caderno. Você pode reativar depois."
+                        onClick={() => void act(() => plansApi.setTasksIgnored(withoutCaderno.map((t) => t.id), true))}
+                      >
+                        <Ban className="h-3 w-3" aria-hidden="true" /> Ignorar {withoutCaderno.length} sem caderno
+                      </Button>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
@@ -481,6 +365,11 @@ export function PlanDetailView({
                   {summary.manualDone > 0 ? ` Revisões e complementos: ${summary.manualDone} questões (à parte).` : ''}
                   {summary.resolved > 0 ? ` Aproveitamento da semana: ${pct(accuracy(summary.correct, summary.resolved))}.` : ''}
                 </p>
+                {isMentor ? (
+                  <p className="text-[11px] text-muted-foreground">
+                    {seenUpTo > 0 ? `O aluno vê até a meta ${seenUpTo}.` : 'O aluno ainda não vê nenhuma meta.'}
+                  </p>
+                ) : null}
               </div>
 
               {summary.allBaseComplete ? (
@@ -529,35 +418,29 @@ export function PlanDetailView({
             }
           />
 
-          {pending.length > 0 ? (
-            <Card className="border-amber-300 dark:border-amber-900">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm flex items-center gap-1.5">
-                  <AlertTriangle className="h-4 w-4 text-amber-600" />
-                  Pendências de metas anteriores ({pending.length})
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {pending.map((t) => (
-                  <TaskRow
-                    key={t.id}
-                    task={t}
-                    weekNumber={detail.weeks.find((w) => w.id === t.week_id)?.number}
-                    {...rowProps(t)}
-                  />
-                ))}
-              </CardContent>
-            </Card>
-          ) : null}
+          {/* Mentor: os blocos da meta vêm antes das pendências. */}
+          {!isMentor ? pendingCard : null}
 
           {isMentor ? (
+            <>
             <MentorTaskGroups
               key={week.id}
               tasks={summary.baseTasks}
               isDone={(t) => isTaskComplete(t, stats.get(t.id))}
               onReorder={(ids) => act(() => plansApi.reorderWeek(week.id, ids))}
+              onAddManual={() => setManualOpen(true)}
               render={(t) => <TaskRow key={t.id} task={t} queued={queued.has(t.id)} {...rowProps(t)} />}
             />
+            {summary.ignoredTasks.length > 0 ? (
+              <IgnoredTasks
+                key={`ignorados-${week.id}`}
+                tasks={summary.ignoredTasks}
+                onRestoreAll={() => act(() => plansApi.setTasksIgnored(summary.ignoredTasks.map((t) => t.id), false))}
+                render={(t) => <TaskRow key={t.id} task={t} {...rowProps(t)} />}
+              />
+            ) : null}
+            {pendingCard}
+            </>
           ) : (
             <StudentTaskQueue
               tasks={summary.baseTasks}
@@ -580,9 +463,6 @@ export function PlanDetailView({
       ) : null}
 
       {view === 'history' ? <HistoryView detail={detail} stats={stats} /> : null}
-      {view === 'blocks' && isMentor ? (
-        <BlocksEditor blocks={detail.blocks} onSave={(id, patch) => act(() => plansApi.updateBlock(id, patch))} />
-      ) : null}
 
       <SessionDialog
         open={sessionTask !== null}
@@ -677,23 +557,6 @@ export function PlanDetailView({
           await onReload();
         }}
       />
-      {isMentor ? (
-        <PlanVolumeDialog
-          open={volumeOpen}
-          onOpenChange={setVolumeOpen}
-          detail={detail}
-          lowAccuracyThreshold={lowAccuracyThreshold}
-          onSave={async (fromWeek, perBlock, runBlocks, weeklyTarget) => {
-            await plansApi.regenerate(detail.assignment.id, {
-              from_week: fromWeek,
-              per_block: perBlock,
-              run_blocks: runBlocks,
-              weekly_target: weeklyTarget,
-            });
-            await onReload();
-          }}
-        />
-      ) : null}
       <WeekEditDialog
         open={weekEditOpen}
         onOpenChange={setWeekEditOpen}
@@ -749,6 +612,7 @@ export function PlanDetailView({
         setSessionTask(t);
       },
       onRelease: (released: boolean) => act(() => plansApi.setTaskReleased(t.id, released)),
+      onIgnore: (ignored: boolean) => act(() => plansApi.setTasksIgnored([t.id], ignored)),
     };
   }
 }
@@ -875,39 +739,6 @@ function WeeksOverview({
 }
 
 /** Só para o mentor: o que pede ação agora (assuntos com aproveitamento baixo). */
-function AttentionCard({
-  detail,
-  stats,
-  threshold,
-}: {
-  detail: PlanDetail;
-  stats: Map<string, TaskStats>;
-  threshold: number;
-}) {
-  const items = useMemo(() => {
-    const out: string[] = [];
-    for (const b of lowAccuracyBlocks(disciplineHistory(detail, stats), threshold).slice(0, 4)) {
-      out.push(
-        `${b.discipline}, bloco ${b.block.position}: aproveitamento de ${Math.round((b.correct / b.resolved) * 100)}%, abaixo do alerta de ${threshold}%.`,
-      );
-    }
-    return out;
-  }, [detail, stats, threshold]);
-  if (items.length === 0) return null;
-  return (
-    <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 dark:border-amber-900/60 dark:bg-amber-950/40">
-      <p className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-amber-800 dark:text-amber-300">
-        <AlertTriangle className="h-4 w-4" /> Pontos de atenção
-      </p>
-      <ul className="space-y-0.5 text-xs text-amber-900 dark:text-amber-200">
-        {items.map((i) => (
-          <li key={i}>{i}</li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 /** Aluno: blocos liberados agora em cima; os da fila e os concluídos ficam recolhidos. */
 function StudentTaskQueue({
   tasks,
@@ -989,11 +820,14 @@ function MentorTaskGroups({
   isDone,
   render,
   onReorder,
+  onAddManual,
 }: {
   tasks: PlanTask[];
   isDone: (t: PlanTask) => boolean;
   render: (t: PlanTask) => React.ReactNode;
   onReorder: (taskIds: string[]) => Promise<void>;
+  /** Abre o diálogo de revisão ou questões complementares da meta. */
+  onAddManual: () => void;
 }) {
   const [mode, setMode] = useState<'groups' | 'order'>('groups');
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -1015,7 +849,10 @@ function MentorTaskGroups({
             ({doneCount}/{tasks.length} concluídas, {groups.length} {groups.length === 1 ? 'matéria' : 'matérias'})
           </span>
         </h3>
-        <div className="flex gap-1" role="group" aria-label="Como mostrar as tarefas">
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Como mostrar as tarefas">
+          <Button size="xs" variant="outline" onClick={onAddManual}>
+            <Plus className="h-3 w-3" /> Revisão ou complemento
+          </Button>
           <Button size="xs" variant={mode === 'groups' ? 'default' : 'outline'} onClick={() => setMode('groups')}>
             Por matéria
           </Button>
@@ -1058,6 +895,35 @@ function MentorTaskGroups({
       </div>
       )}
     </div>
+  );
+}
+
+/** Mentor: blocos que ele ignorou nesta meta, recolhidos no fim, com como reativar. */
+function IgnoredTasks({
+  tasks,
+  render,
+  onRestoreAll,
+}: {
+  tasks: PlanTask[];
+  render: (t: PlanTask) => React.ReactNode;
+  onRestoreAll: () => Promise<void>;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <CollapsibleSection
+      icon={<Ban className="h-4 w-4 text-muted-foreground" />}
+      title="Ignorados"
+      info={`${tasks.length} ${tasks.length === 1 ? 'bloco' : 'blocos'} · fora da conta desta meta`}
+      open={open}
+      onToggle={() => setOpen((v) => !v)}
+    >
+      <div className="space-y-1.5 p-1.5">
+        {tasks.map(render)}
+        <Button size="xs" variant="outline" onClick={() => void onRestoreAll()}>
+          Reativar todos
+        </Button>
+      </div>
+    </CollapsibleSection>
   );
 }
 
@@ -1290,7 +1156,7 @@ function EssayBox({ week, canWrite, onToggle }: { week: PlanWeek; canWrite: bool
       <div className="flex items-start gap-2 min-w-0">
         <NotebookPen className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
         <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">Redação da semana</p>
+          <p className="text-xs text-muted-foreground">Redação da semana · {RANKING_POINTS_PER_ESSAY} pontos no ranking</p>
           <p className="text-sm font-medium">{week.essay_topic}</p>
         </div>
       </div>
@@ -1337,6 +1203,8 @@ type TaskRowProps = {
   /** Abre a sessão já registrada para corrigir os números (questões, acertos, tempo). */
   onEditSession: (sessionId: string) => void;
   onRelease: (released: boolean) => void;
+  /** Mentor: ignora o bloco nesta meta (ou reativa). */
+  onIgnore: (ignored: boolean) => void;
   /** Abre as questões do banco para este bloco (só quando há questões aprovadas). */
   onQuestions?: () => void;
 };
@@ -1361,7 +1229,9 @@ function TaskRow(props: TaskRowProps) {
   const status = complete ? 'Concluída' : counted > 0 ? 'Em andamento' : 'Não iniciada';
   // Tarefa-base sem caderno não chega ao aluno (a não ser que ele já tenha lançado sessão nela).
   const noCaderno = isMentor && task.released && task.kind === 'base' && !hasQuestionSource(task) && sessions.length === 0;
-  const hidden = isMentor && (!task.released || noCaderno);
+  const hidden = isMentor && (!task.released || noCaderno || Boolean(task.ignored && !complete));
+  const ignored = isMentor && Boolean(task.ignored) && !complete;
+  const canIgnore = isMentor && task.kind === 'base' && counted === 0;
   // Fecha o pop-up antes de abrir outro diálogo (registrar sessão, editar).
   const closeThen = (fn: () => void) => () => {
     setOpen(false);
@@ -1415,9 +1285,10 @@ function TaskRow(props: TaskRowProps) {
         ) : null}
         {isMentor ? (
           <Badge variant={hidden ? 'muted' : props.queued ? 'outline' : 'success'} className="shrink-0">
-            {hidden ? <EyeOff className="h-3 w-3 mr-0.5" aria-hidden="true" /> : null}
+            {ignored ? <Ban className="h-3 w-3 mr-0.5" aria-hidden="true" /> : null}
+            {hidden && !ignored ? <EyeOff className="h-3 w-3 mr-0.5" aria-hidden="true" /> : null}
             {props.queued && !hidden ? <Lock className="h-3 w-3 mr-0.5" aria-hidden="true" /> : null}
-            {noCaderno ? 'Sem caderno' : hidden ? 'Oculta' : props.queued ? 'Na fila' : 'Visível'}
+            {ignored ? 'Ignorado' : noCaderno ? 'Sem caderno' : hidden ? 'Oculta' : props.queued ? 'Na fila' : 'Visível'}
           </Badge>
         ) : null}
         <Progress
@@ -1442,6 +1313,18 @@ function TaskRow(props: TaskRowProps) {
         >
           <FileQuestion className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">Questões</span>
+        </Button>
+      ) : null}
+      {canIgnore ? (
+        <Button
+          size="sm"
+          variant="ghost"
+          className={cn('shrink-0 text-muted-foreground', !ignored && 'hidden sm:inline-flex')}
+          title={ignored ? 'Voltar a contar este bloco na meta' : 'Ignorar este bloco nesta meta (dá para reativar)'}
+          aria-label={`${ignored ? 'Reativar' : 'Ignorar'}: ${topicText}`}
+          onClick={() => props.onIgnore(!ignored)}
+        >
+          {ignored ? 'Reativar' : <Ban className="h-3.5 w-3.5" aria-hidden="true" />}
         </Button>
       ) : null}
       <Dialog open={open} onOpenChange={setOpen}>
@@ -1478,6 +1361,7 @@ function TaskCard({
   onDeleteSession,
   onEditSession,
   onRelease,
+  onIgnore,
   onQuestions,
 }: TaskRowProps) {
   // O mentor abre o pop-up para acompanhar: as sessões já aparecem abertas.
@@ -1490,6 +1374,7 @@ function TaskCard({
     if (embed) setTecFrame({ src: embed, url: l.url, label: linkLabel(l) });
   };
   const { counted, complete, progress, correct } = taskState(task, stats, sessions);
+  const ignored = Boolean(task.ignored) && !complete;
   const remaining = Math.max(0, task.question_target - counted);
 
   const topicText = task.title && block ? `${task.title} · ${block.topic}` : topic;
@@ -1709,10 +1594,17 @@ function TaskCard({
                 <FileQuestion className="h-3.5 w-3.5" aria-hidden="true" /> Resolver questões
               </Button>
             ) : null}
-            <label className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1.5 text-xs cursor-pointer">
-              <Checkbox checked={task.released} onCheckedChange={(v) => onRelease(v === true)} aria-label="Visível para o aluno" />
-              Visível para o aluno
-            </label>
+            {ignored ? null : (
+              <label className="flex items-center gap-1.5 rounded-md border border-border px-2 py-1.5 text-xs cursor-pointer">
+                <Checkbox checked={task.released} onCheckedChange={(v) => onRelease(v === true)} aria-label="Visível para o aluno" />
+                Visível para o aluno
+              </label>
+            )}
+            {task.kind === 'base' && counted === 0 ? (
+              <Button size="sm" variant="outline" onClick={() => onIgnore(!ignored)}>
+                <Ban className="h-3.5 w-3.5" aria-hidden="true" /> {ignored ? 'Reativar bloco' : 'Ignorar nesta meta'}
+              </Button>
+            ) : null}
             {task.kind !== 'base' && sessions.length === 0 ? (
               <Button size="sm" variant="ghost" onClick={onDelete} aria-label="Apagar atividade">
                 <Trash2 className="h-3.5 w-3.5" /> Apagar
@@ -1727,6 +1619,11 @@ function TaskCard({
               <Plus className="h-3.5 w-3.5" /> Lançar sessão pelo aluno
             </Button>
           </div>
+          {ignored ? (
+            <p className="text-[11px] text-muted-foreground">
+              Bloco ignorado: o aluno não vê, ele não conta nesta meta e não segura a próxima.
+            </p>
+          ) : null}
           <p className="text-[11px] text-muted-foreground">Sessões lançadas aqui ficam marcadas como “lançada pelo mentor”.</p>
         </div>
       ) : null}
@@ -1837,77 +1734,6 @@ function HistoryView({ detail, stats }: { detail: PlanDetail; stats: Map<string,
           ))}
         </CardContent>
       </Card>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-
-function BlocksEditor({
-  blocks,
-  onSave,
-}: {
-  blocks: PlanBlock[];
-  onSave: (id: string, patch: { topic: string; article_range: string | null }) => Promise<void>;
-}) {
-  const groups = useMemo(() => {
-    const map = new Map<string, PlanBlock[]>();
-    for (const b of blocks) map.set(b.discipline_name, [...(map.get(b.discipline_name) ?? []), b]);
-    return [...map.entries()];
-  }, [blocks]);
-
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm">Blocos e intervalos de artigos</CardTitle>
-        <p className="text-[11px] text-muted-foreground">
-          Os assuntos vêm do plano de trabalho e não são um espelho certificado do edital: confira o edital e as
-          retificações. Para usar só parte de uma lei, defina o intervalo de artigos. Vale só para este aluno.
-        </p>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {groups.map(([name, list]) => (
-          <div key={name} className="space-y-1.5">
-            <h4 className="text-xs font-semibold">{name}</h4>
-            {list.map((b) => (
-              <BlockRow key={b.id} block={b} onSave={onSave} />
-            ))}
-          </div>
-        ))}
-      </CardContent>
-    </Card>
-  );
-}
-
-function BlockRow({
-  block,
-  onSave,
-}: {
-  block: PlanBlock;
-  onSave: (id: string, patch: { topic: string; article_range: string | null }) => Promise<void>;
-}) {
-  const [topic, setTopic] = useState(block.topic);
-  const [range, setRange] = useState(block.article_range ?? '');
-  const dirty = topic !== block.topic || range !== (block.article_range ?? '');
-  return (
-    <div className="grid grid-cols-[1.5rem_1fr_10rem_auto] items-center gap-1.5">
-      <span className="text-xs text-muted-foreground">{block.position}</span>
-      <Input className="h-8 text-xs" value={topic} onChange={(e) => setTopic(e.target.value)} aria-label="Assunto" />
-      <Input
-        className={cn('h-8 text-xs', needsArticleRange(block) && !range && 'border-amber-400')}
-        value={range}
-        placeholder={/metade/i.test(block.topic) ? 'Ex.: arts. 1 a 60' : 'Artigos (opcional)'}
-        onChange={(e) => setRange(e.target.value)}
-        aria-label="Intervalo de artigos"
-      />
-      <Button
-        size="xs"
-        variant={dirty ? 'default' : 'ghost'}
-        disabled={!dirty || !topic.trim()}
-        onClick={() => void onSave(block.id, { topic: topic.trim(), article_range: range.trim() || null })}
-      >
-        Salvar
-      </Button>
     </div>
   );
 }

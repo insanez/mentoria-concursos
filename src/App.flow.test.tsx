@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { MentoriaApp } from './App';
 import type {
@@ -493,13 +493,26 @@ describe('Navegação com planos semanais como padrão', () => {
     expect(screen.queryByText('Todas as metas')).not.toBeInTheDocument();
   });
 
-  it('mentor entra em Planos semanais e não vê mais o Planejamento antigo', async () => {
+  it('mentor entra em Hoje, com o menu de 5 itens', async () => {
     const api = new TestInMemoryMentoriaApi();
     await api.signIn('mentor@teste.local');
     render(<MentoriaApp api={api} />);
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: /Planos semanais/ })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Hoje' })).toBeInTheDocument();
     });
-    expect(screen.queryByText('Planejamento')).not.toBeInTheDocument();
+    const menu = screen.getByRole('navigation', { name: 'Menu principal' });
+    expect(within(menu).getAllByRole('link').map((a) => a.textContent)).toEqual(['Hoje', 'Alunos', 'Ranking', 'Conteúdo', 'Ajustes']);
+    // Da lista de alunos para a ficha, sem recarregar.
+    fireEvent.click(within(menu).getByRole('link', { name: 'Alunos' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Aluno 1/ }));
+    expect(screen.getByRole('heading', { name: 'Aluno 1' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/aluno');
+    fireEvent.click(screen.getByRole('tab', { name: 'Ajustes' }));
+    expect(screen.getByLabelText('Orientação geral')).toBeInTheDocument();
+    // Conteúdo e Ajustes juntam as telas menos usadas.
+    fireEvent.click(within(menu).getByRole('link', { name: 'Conteúdo' }));
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Modelos de plano', 'Edital', 'Banco de questões']);
+    fireEvent.click(within(menu).getByRole('link', { name: 'Ajustes' }));
+    expect(screen.getByText('Critérios dos ranks', { selector: '[data-slot], h1, h2, h3, div' })).toBeInTheDocument();
   });
 });

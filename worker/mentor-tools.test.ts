@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { MentorInbox, WeeklySummaryData } from '../src/lib/mentor-tools';
+import type { MentorInbox, StudyHoursData, WeeklySummaryData } from '../src/lib/mentor-tools';
 import type { MentorNotificationList } from '../src/lib/notification-types';
 import { todayInZone } from '../src/lib/plan-calc';
 import type { PlanDetail } from '../src/lib/plan-types';
@@ -176,6 +176,31 @@ describe('ferramentas do mentor', () => {
     expect(s.disciplines.map((x) => x.name).sort()).toEqual([a.discipline_name, b.discipline_name].sort());
     expect(s.week?.number).toBe(1);
     expect((await rpc(mentor, 'weeklySummary', 'aluno-1', today, '2000-01-01')).status).toBe(400);
+  });
+
+  it('horas por dia: soma as sessões do dia, separa estudo sem tempo de dia sem registro', async () => {
+    const d = await assign();
+    const [a, b, c] = d.tasks.filter((t) => t.kind === 'base');
+    await ok(mentor, 'createPlanSession', { task_id: a.id, correct: 3, wrong: 1, duration_minutes: 50, session_date: '2026-12-01' });
+    await ok(mentor, 'createPlanSession', { task_id: b.id, correct: 3, wrong: 1, duration_minutes: 40, session_date: '2026-12-01' });
+    await ok(mentor, 'createPlanSession', { task_id: b.id, correct: 3, wrong: 1, session_date: '2026-12-02' });
+    await ok(mentor, 'createPlanSession', { task_id: c.id, correct: 3, wrong: 1, duration_minutes: 30, session_date: '2026-12-08' });
+    db.raw.prepare("INSERT INTO users (id, role, full_name, email, password_hash) VALUES ('sem-plano', 'student', 'Bia', 'bia@x.com', 'x')").run();
+
+    const r = await ok<StudyHoursData>(mentor, 'studyHours', '2026-12-01', '2026-12-07');
+    expect(r.students).toEqual([
+      {
+        student_id: 'aluno-1',
+        student_name: 'Ana Souza',
+        minutes: 90,
+        days: [
+          { date: '2026-12-01', minutes: 90 },
+          { date: '2026-12-02', minutes: 0 },
+        ],
+      },
+    ]);
+    expect((await rpc(mentor, 'studyHours', '2026-12-07', '2026-12-01')).status).toBe(400);
+    expect((await rpc(mentor, 'studyHours', '2026-01-01', '2026-12-01')).status).toBe(400);
   });
 
   it('comentário do resumo usa a IA e devolve o texto', async () => {

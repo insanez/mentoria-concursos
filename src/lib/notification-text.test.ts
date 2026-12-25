@@ -31,6 +31,13 @@ describe('texto dos avisos', () => {
     expect(notificationNumbers({ ...base, resolved: 0, correct: 0 })).toBe('0 questões');
   });
 
+  it('flashcards estudados', () => {
+    const cards: MentorNotification = { ...base, kind: 'flashcards', task_kind: null, title: '25 flashcards', resolved: 30, correct: 24 };
+    expect(notificationHeadline(cards)).toBe('Ana estudou 25 flashcards');
+    expect(notificationNumbers(cards)).toBe('30 respostas, 80%');
+    expect(notificationNumbers({ ...cards, resolved: 1, correct: 0 })).toBe('1 resposta, 0%');
+  });
+
   it('tempo relativo', () => {
     const now = new Date('2026-12-14T12:00:00.000Z');
     expect(timeAgo('2026-12-14T11:59:40.000Z', now)).toBe('agora');

@@ -115,7 +115,7 @@ export interface StudentSignal {
   last_activity: string | null;
   /** Dias desde o último registro (ou desde que recebeu o plano, se nunca registrou). */
   idle_days: number;
-  /** Limite de acerto do aluno (%), o mesmo da Visão geral. */
+  /** Limite de acerto do aluno (%), o mesmo da aba Ajustes da ficha. */
   threshold: number;
   /** Matérias abaixo do limite nos últimos 14 dias. */
   low: LowDiscipline[];
@@ -263,6 +263,34 @@ export function weeklySummaryText(d: WeeklySummaryData, comment?: string | null)
   const note = comment?.trim();
   if (note) lines.push('', note);
   return lines.join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// Horas estudadas por dia
+// ---------------------------------------------------------------------------
+
+export interface StudyHoursStudent {
+  student_id: string;
+  student_name: string;
+  /** Soma do período. */
+  minutes: number;
+  /** Só os dias com registro; `minutes` 0 = estudou, mas não informou o tempo. */
+  days: { date: string; minutes: number }[];
+}
+
+export interface StudyHoursData {
+  start: string;
+  end: string;
+  students: StudyHoursStudent[];
+}
+
+/** Sete dias seguidos: 0 = até hoje, 1 = os sete anteriores, e assim por diante. */
+export function studyHoursDays(today: string, weeksBack: number): string[] {
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(`${today}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - weeksBack * 7 - 6 + i);
+    return d.toISOString().slice(0, 10);
+  });
 }
 
 /** Tarefas e sessões mínimas para as funções acima (útil no Worker). */

@@ -148,6 +148,7 @@ export const mapTask = (r: Row): PlanTask => ({
   links: parseLinks(r.links),
   released: bool(r.released),
   question_bank: bool(r.question_bank),
+  ignored: bool(r.ignored),
 });
 
 export const mapWeek = (r: Row): PlanWeek => ({ ...(r as unknown as PlanWeek), released: bool(r.released) });
@@ -589,6 +590,7 @@ export const PLAN_RPC_METHODS = [
   'regeneratePlan',
   'setWeekReleased',
   'setTaskReleased',
+  'setTasksIgnored',
   'setPlanOpenBlocks',
   'setPlanMix',
   'reorderWeekTasks',
@@ -765,7 +767,8 @@ export class PlanService {
     if (!this.isMentor) {
       // O aluno só recebe as metas e tarefas liberadas e com caderno; o resto nem chega ao navegador.
       const seen = studentView(weeks, tasks, sessions);
-      lockedWeeks = weeks.length - seen.weeks.length;
+      const lastSeen = Math.max(0, ...seen.weeks.map((w) => w.number));
+      lockedWeeks = weeks.filter((w) => w.number > lastSeen).length;
       weeks = seen.weeks;
       if (assignment.status === 'active') await this.markWeeksOpened(weeks);
       tasks = seen.tasks;
@@ -1299,6 +1302,42 @@ export class PlanService {
     const stmts = [this.db.prepare('UPDATE plan_tasks SET released = ?, updated_at = ? WHERE id = ?').bind(flag, nowIso(), task.id)];
     if (flag === 1) stmts.push(this.db.prepare('UPDATE plan_weeks SET released = 1 WHERE id = ?').bind(task.week_id));
     await this.db.batch(stmts);
+  }
+
+  /**
+   * Ignora (ou reativa) blocos-base na meta em que estão: o aluno não os vê, eles saem da conta da meta e
+   * não seguram a próxima. O mesmo bloco nas outras metas não muda. Caderno, instruções e liberação ficam
+   * guardados para quando reativar. Bloco com questões feitas não pode ser ignorado. Devolve quantos mudaram.
+   */
+  async setTasksIgnored(taskIds: unknown, ignored: unknown): Promise<number> {
+    this.requireMentor();
+    if (!Array.isArray(taskIds) || taskIds.length === 0 || taskIds.length > 500 || taskIds.some((t) => typeof t !== 'string')) {
+      throw new HttpError(400, 'Lista de blocos inválida.');
+    }
+    if (typeof ignored !== 'boolean') throw new HttpError(400, 'Valor inválido: ignorar.');
+    const ids = [...new Set(taskIds as string[])];
+    const rows = await this.all(
+      `SELECT t.id, t.kind, t.ignored,
+         EXISTS (SELECT 1 FROM plan_sessions s JOIN plan_tasks x ON x.id = s.task_id
+                 WHERE x.id = t.id OR x.replaces_task_id = t.id) AS worked
+       FROM plan_tasks t WHERE t.id IN (SELECT value FROM json_each(?))`,
+      JSON.stringify(ids),
+    );
+    if (rows.length !== ids.length) throw new HttpError(404, 'Tarefa não encontrada.');
+    if (rows.some((r) => r.kind !== 'base')) {
+      throw new HttpError(400, 'Só dá para ignorar blocos da meta; revisões e complementos podem ser apagados.');
+    }
+    if (ignored && rows.some((r) => bool(r.worked))) {
+      throw new HttpError(409, 'O aluno já fez questões neste bloco, então ele não pode ser ignorado.');
+    }
+    const change = rows.filter((r) => bool(r.ignored) !== ignored).map((r) => String(r.id));
+    if (change.length > 0) {
+      await this.db
+        .prepare('UPDATE plan_tasks SET ignored = ? WHERE id IN (SELECT value FROM json_each(?))')
+        .bind(ignored ? 1 : 0, JSON.stringify(change))
+        .run();
+    }
+    return change.length;
   }
 
   // ---- Aluno (e mentor, em nome do aluno) -------------------------------

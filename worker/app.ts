@@ -15,6 +15,7 @@ import type { Db } from './db';
 import { FLASHCARD_RPC_METHODS, FlashcardService, type FlashcardRpcMethod } from './flashcards';
 import { HttpError, json, readJson } from './http';
 import { MENTOR_TOOLS_RPC_METHODS, MentorToolsService, type MentorToolsRpcMethod } from './mentor-tools';
+import { MOCK_EXAM_RPC_METHODS, MockExamService, type MockExamRpcMethod } from './mock-exams';
 import { NOTIFICATION_RPC_METHODS, NotificationService, type NotificationRpcMethod } from './notifications';
 import { PLAN_RPC_METHODS, PlanService, type PlanRpcMethod } from './plans';
 import { RANKING_RPC_METHODS, RankingService, type RankingRpcMethod } from './ranking';
@@ -143,6 +144,12 @@ export async function handleApi(request: Request, env: AppEnv): Promise<Response
         const ranking = new RankingService(env.DB, user);
         const rankingFn = ranking[body.method as RankingRpcMethod] as (...a: unknown[]) => Promise<unknown>;
         const result = await rankingFn.apply(ranking, args);
+        return json({ result: result ?? null });
+      }
+      if (typeof body.method === 'string' && (MOCK_EXAM_RPC_METHODS as readonly string[]).includes(body.method)) {
+        const mocks = new MockExamService(env.DB, user);
+        const mockFn = mocks[body.method as MockExamRpcMethod] as (...a: unknown[]) => Promise<unknown>;
+        const result = await mockFn.apply(mocks, args);
         return json({ result: result ?? null });
       }
       if (typeof body.method === 'string' && (PLAN_RPC_METHODS as readonly string[]).includes(body.method)) {

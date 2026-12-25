@@ -1,8 +1,8 @@
 // Sininho do mentor: contador de avisos não lidos e lista dos mais recentes.
-// Clicar num aviso abre a ficha do aluno ("Acompanhar aluno") já no bloco ou na meta do aviso.
+// Clicar num aviso abre a ficha do aluno já no bloco ou na meta do aviso.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { Bell, CheckCircle2, Clock, TrendingDown, Trophy } from 'lucide-react';
+import { Bell, CheckCircle2, Clock, Layers, TrendingDown, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { notificationsApi } from '@/lib/notifications-api';
 import { notificationHeadline, notificationNumbers, timeAgo } from '@/lib/notification-text';
@@ -14,12 +14,14 @@ const ICONS: Record<MentorNotification['kind'], typeof Bell> = {
   week_done: Trophy,
   student_idle: Clock,
   low_accuracy: TrendingDown,
+  flashcards: Layers,
 };
 const ICON_TONE: Record<MentorNotification['kind'], string> = {
   task_done: 'text-emerald-600 dark:text-emerald-400',
   week_done: 'text-amber-500',
   student_idle: 'text-rose-600 dark:text-rose-400',
   low_accuracy: 'text-rose-600 dark:text-rose-400',
+  flashcards: 'text-sky-600 dark:text-sky-400',
 };
 
 /** De quanto em quanto tempo o sininho procura avisos novos. */
@@ -101,7 +103,7 @@ export function NotificationBell({ onOpen }: { onOpen: (notification: MentorNoti
         >
           <div className="flex items-center justify-between border-b border-border px-3 py-2">
             <span className="text-sm font-semibold">Avisos</span>
-            <span className="text-[11px] text-muted-foreground">Conclusões e alertas</span>
+            <span className="text-[11px] text-muted-foreground">Conclusões, flashcards e alertas</span>
           </div>
           <div className="max-h-[min(26rem,70vh)] overflow-y-auto py-1">
             {!available ? (
@@ -110,7 +112,7 @@ export function NotificationBell({ onOpen }: { onOpen: (notification: MentorNoti
               </p>
             ) : items.length === 0 ? (
               <p className="px-3 py-6 text-center text-xs text-muted-foreground">
-                Nenhum aviso ainda. Quando um aluno concluir um bloco ou uma meta, ficar parado ou cair no acerto, aparece aqui.
+                Nenhum aviso ainda. Quando um aluno concluir um bloco ou uma meta, estudar flashcards, ficar parado ou cair no acerto, aparece aqui.
               </p>
             ) : (
               items.map((n) => {

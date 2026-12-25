@@ -13,7 +13,7 @@ const click = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altK
 
 describe('endereços das abas', () => {
   it('cada aba do mentor volta para ela mesma pelo endereço', () => {
-    for (const tab of ['plans', 'overview', 'ranking', 'templates', 'questions', 'edital', 'tec'] as const) {
+    for (const tab of ['today', 'students', 'plans', 'ranking', 'templates', 'questions', 'edital', 'settings', 'tec'] as const) {
       expect(mentorTabFromPath(mentorTabPath(tab))).toBe(tab);
     }
   });
@@ -24,14 +24,17 @@ describe('endereços das abas', () => {
     }
   });
 
-  it('abas da ficha do aluno ficam dentro de "Acompanhar aluno"', () => {
+  it('abas da ficha do aluno ficam dentro da ficha', () => {
     expect(mentorTabFromPath('/aluno/desempenho')).toBe('plans');
     expect(studentSectionFromPath(studentSectionPath('flashcards'))).toBe('flashcards');
+    expect(mentorTabFromPath('/aluno/ajustes')).toBe('plans');
+    expect(studentSectionFromPath('/aluno/ajustes')).toBe('settings');
     expect(studentSectionFromPath('/aluno/')).toBe('plan');
   });
 
   it('"/" e endereço desconhecido abrem a aba inicial', () => {
-    expect(mentorTabFromPath('/')).toBe('plans');
+    expect(mentorTabFromPath('/')).toBe('today');
+    expect(mentorTabFromPath('/visao-geral')).toBe('today');
     expect(studentTabFromPath('/qualquer')).toBe('plan');
   });
 
