@@ -37,32 +37,7 @@
             {
               "id": "pcpe-agente-2027:portugues:b01",
               "order": 1,
-              "topic": "Interpretação, compreensão, gêneros, tipologia e ortografia."
-            },
-            {
-              "id": "pcpe-agente-2027:portugues:b02",
-              "order": 2,
-              "topic": "Classes de palavras, tempos verbais e coesão textual."
-            },
-            {
-              "id": "pcpe-agente-2027:portugues:b03",
-              "order": 3,
-              "topic": "Sintaxe, coordenação e subordinação."
-            },
-            {
-              "id": "pcpe-agente-2027:portugues:b04",
-              "order": 4,
-              "topic": "Pontuação e concordância."
-            },
-            {
-              "id": "pcpe-agente-2027:portugues:b05",
-              "order": 5,
-              "topic": "Regência, crase e colocação pronominal."
-            },
-            {
-              "id": "pcpe-agente-2027:portugues:b06",
-              "order": 6,
-              "topic": "Semântica, reescrita e correspondência oficial."
+              "topic": "Bloco único com todo o conteúdo do edital: interpretação e compreensão de textos, gêneros e tipologia textual, ortografia, classes de palavras, tempos verbais, coesão textual, sintaxe, coordenação e subordinação, pontuação, concordância, regência, crase, colocação pronominal, semântica, reescrita e correspondência oficial."
             }
           ]
         },
@@ -574,8 +549,8 @@
             {
               "id": "pcpe-agente-2027:m02:portugues",
               "disciplineId": "pcpe-agente-2027:portugues",
-              "blockId": "pcpe-agente-2027:portugues:b02",
-              "cycle": 1,
+              "blockId": "pcpe-agente-2027:portugues:b01",
+              "cycle": 2,
               "questionTarget": 150,
               "questionLinks": []
             },
@@ -675,8 +650,8 @@
             {
               "id": "pcpe-agente-2027:m03:portugues",
               "disciplineId": "pcpe-agente-2027:portugues",
-              "blockId": "pcpe-agente-2027:portugues:b03",
-              "cycle": 1,
+              "blockId": "pcpe-agente-2027:portugues:b01",
+              "cycle": 3,
               "questionTarget": 150,
               "questionLinks": []
             },
@@ -776,8 +751,8 @@
             {
               "id": "pcpe-agente-2027:m04:portugues",
               "disciplineId": "pcpe-agente-2027:portugues",
-              "blockId": "pcpe-agente-2027:portugues:b04",
-              "cycle": 1,
+              "blockId": "pcpe-agente-2027:portugues:b01",
+              "cycle": 4,
               "questionTarget": 150,
               "questionLinks": []
             },
@@ -885,8 +860,8 @@
             {
               "id": "pcpe-agente-2027:m05:portugues",
               "disciplineId": "pcpe-agente-2027:portugues",
-              "blockId": "pcpe-agente-2027:portugues:b05",
-              "cycle": 1,
+              "blockId": "pcpe-agente-2027:portugues:b01",
+              "cycle": 5,
               "questionTarget": 150,
               "questionLinks": []
             },
@@ -1010,8 +985,8 @@
             {
               "id": "pcpe-agente-2027:m06:portugues",
               "disciplineId": "pcpe-agente-2027:portugues",
-              "blockId": "pcpe-agente-2027:portugues:b06",
-              "cycle": 1,
+              "blockId": "pcpe-agente-2027:portugues:b01",
+              "cycle": 6,
               "questionTarget": 150,
               "questionLinks": []
             },
@@ -1128,7 +1103,7 @@
               "id": "pcpe-agente-2027:m07:portugues",
               "disciplineId": "pcpe-agente-2027:portugues",
               "blockId": "pcpe-agente-2027:portugues:b01",
-              "cycle": 2,
+              "cycle": 7,
               "questionTarget": 150,
               "questionLinks": []
             },
@@ -1244,8 +1219,8 @@
             {
               "id": "pcpe-agente-2027:m08:portugues",
               "disciplineId": "pcpe-agente-2027:portugues",
-              "blockId": "pcpe-agente-2027:portugues:b02",
-              "cycle": 2,
+              "blockId": "pcpe-agente-2027:portugues:b01",
+              "cycle": 8,
               "questionTarget": 150,
               "questionLinks": []
             },
@@ -1369,8 +1344,8 @@
             {
               "id": "pcpe-agente-2027:m09:portugues",
               "disciplineId": "pcpe-agente-2027:portugues",
-              "blockId": "pcpe-agente-2027:portugues:b03",
-              "cycle": 2,
+              "blockId": "pcpe-agente-2027:portugues:b01",
+              "cycle": 9,
               "questionTarget": 150,
               "questionLinks": []
             },
@@ -1470,8 +1445,8 @@
             {
               "id": "pcpe-agente-2027:m10:portugues",
               "disciplineId": "pcpe-agente-2027:portugues",
-              "blockId": "pcpe-agente-2027:portugues:b04",
-              "cycle": 2,
+              "blockId": "pcpe-agente-2027:portugues:b01",
+              "cycle": 10,
               "questionTarget": 150,
               "questionLinks": []
             },
@@ -1571,8 +1546,8 @@
             {
               "id": "pcpe-agente-2027:m11:portugues",
               "disciplineId": "pcpe-agente-2027:portugues",
-              "blockId": "pcpe-agente-2027:portugues:b05",
-              "cycle": 2,
+              "blockId": "pcpe-agente-2027:portugues:b01",
+              "cycle": 11,
               "questionTarget": 150,
               "questionLinks": []
             },
@@ -1672,8 +1647,8 @@
             {
               "id": "pcpe-agente-2027:m12:portugues",
               "disciplineId": "pcpe-agente-2027:portugues",
-              "blockId": "pcpe-agente-2027:portugues:b06",
-              "cycle": 2,
+              "blockId": "pcpe-agente-2027:portugues:b01",
+              "cycle": 12,
               "questionTarget": 150,
               "questionLinks": []
             },
