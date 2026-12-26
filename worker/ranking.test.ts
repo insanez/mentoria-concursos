@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockExam } from '../src/lib/mock-exams';
 import type { RankingResult } from '../src/lib/ranking';
 import type { PlanDetail } from '../src/lib/plan-types';
@@ -162,6 +162,113 @@ describe('ranking da mentoria', () => {
     const res = await rpc(student, 'setRankingHidden', 'aluno-2', true);
     expect(res.status).toBe(403);
     expect((await rpc(mentor, 'setRankingHidden', 'nao-existe', true)).status).toBe(404);
+  });
+});
+
+describe('disputa da semana e troféus do mês', () => {
+  // Quinta-feira, 18/03/2027, meio-dia em Maceió. Só a data é falsa.
+  const at = (iso: string) => vi.useFakeTimers({ toFake: ['Date'], now: new Date(iso) });
+  const session = (studentId: string, day: string, questions: number, minutes = 0) => {
+    const { id } = db.raw
+      .prepare('SELECT t.id FROM plan_tasks t JOIN plan_assignments a ON a.id = t.assignment_id WHERE a.student_id = ? LIMIT 1')
+      .get(studentId) as { id: string };
+    db.raw
+      .prepare(
+        `INSERT INTO plan_sessions (id, task_id, student_id, session_date, correct, wrong, blank, resolved, created_at, duration_minutes)
+         VALUES (?, ?, ?, ?, ?, 0, 0, ?, ?, ?)`,
+      )
+      .run(crypto.randomUUID(), id, studentId, day, questions, questions, `${day}T12:00:00Z`, minutes || null);
+  };
+  const get = async (cookie: string) => ok<RankingResult>(cookie, 'getRanking');
+  const points = (rows: { name: string; points: number }[]) => rows.map((r) => [r.name, r.points]);
+  let cookies: { mentor: string; ana: string; bruno: string };
+
+  beforeEach(async () => {
+    db.raw.exec('DELETE FROM plan_sessions');
+    at('2027-03-18T15:00:00Z');
+    cookies = {
+      mentor: await loginAs('mentor@x.com', 'senha-mentor'),
+      ana: await loginAs('aluno@x.com', '1234'),
+      bruno: await loginAs('bruno@x.com', '1234'),
+    };
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('a semana e o mês contam só o próprio período; o geral conta tudo', async () => {
+    session('aluno-1', '2027-03-15', 20, 60); // segunda desta semana
+    session('aluno-2', '2027-03-14', 50); // domingo da semana passada
+    session('aluno-2', '2027-03-20', 90); // data futura: ainda não entra na semana nem no mês
+    session('aluno-1', '2027-02-10', 10);
+    db.raw
+      .prepare(
+        `INSERT INTO mock_exams (id, student_id, title, kind, exam_date, correct, wrong, blank, score, max_score, created_by_mentor, created_at, updated_at)
+         VALUES ('m1', 'aluno-3', 'S', 'multipla', '2027-03-16', 1, 0, 0, 1, 10, 0, '2027-03-16', '2027-03-16')`,
+      )
+      .run();
+    const r = await get(cookies.mentor);
+    expect(r.today).toBe('2027-03-18');
+    expect(r.week).toMatchObject({ start: '2027-03-15', end: '2027-03-21' });
+    expect(points(r.week.rows)).toEqual([['Aluno Teste', 500], ['ana beatriz lima', 110], ['Bruno Soares', 0]]);
+    expect(r.week.last_champion).toMatchObject({ name: 'Bruno Soares', points: 250 });
+    expect(r.month).toMatchObject({ month: '2027-03', end: '2027-03-31' });
+    expect(points(r.month.rows)).toEqual([['Aluno Teste', 500], ['Bruno Soares', 250], ['ana beatriz lima', 110]]);
+    expect(points(r.rows)).toEqual([['Bruno Soares', 700], ['Aluno Teste', 500], ['ana beatriz lima', 160]]);
+  });
+
+  it('domingo à noite ainda é a mesma semana (horário de Maceió), e o flashcard entra no dia local', async () => {
+    db.raw.exec(
+      `INSERT INTO flashcards (id, student_id, subject, topic, kind, front_html, back_html, due_at, created_at, updated_at)
+       VALUES ('c1', 'aluno-1', 'P', 'C', 'open', 'F', 'V', '2027-01-02', '2027-01-01', '2027-01-01');
+       INSERT INTO flashcard_reviews (id, card_id, student_id, rating, prev_state, interval_days, reviewed_at)
+       VALUES ('r1', 'c1', 'aluno-1', 3, 'new', 1, '2027-03-22T01:30:00.000Z');`,
+    );
+    at('2027-03-22T02:00:00Z'); // domingo, 23h em Maceió
+    const r = await get(cookies.ana);
+    expect(r.week.end).toBe('2027-03-21');
+    expect(r.week.rows[0]).toMatchObject({ name: 'Ana L.', points: 3, is_me: true });
+  });
+
+  it('o troféu do mês fecha no dia 2 e não muda depois', async () => {
+    session('aluno-1', '2027-03-10', 30);
+    session('aluno-2', '2027-03-10', 40);
+    expect((await get(cookies.ana)).trophies).toEqual([]);
+
+    at('2027-04-01T15:00:00Z');
+    expect((await get(cookies.ana)).trophies[0]).toMatchObject({ month: '2027-03', final: false });
+    session('aluno-1', '2027-03-31', 30); // lançada no dia 1º: ainda conta
+
+    at('2027-04-02T15:00:00Z');
+    const [march] = (await get(cookies.ana)).trophies;
+    expect(march).toEqual({
+      month: '2027-03',
+      final: true,
+      winners: [
+        { place: 1, name: 'Ana L.', group: 'PCPE', points: 300, is_me: true },
+        { place: 2, name: 'Bruno S.', group: 'PCPE', points: 200, is_me: false },
+      ],
+    });
+    const [ana, bruno] = (await get(cookies.ana)).rows;
+    expect([ana.trophies, bruno.trophies]).toEqual([[1, 0, 0], [0, 1, 0]]); // ao lado do nome no geral
+    session('aluno-2', '2027-03-20', 900); // data antiga depois do fechamento
+    db.raw.exec("DELETE FROM plan_sessions WHERE student_id = 'aluno-1'");
+    expect((await get(cookies.ana)).trophies[0]).toEqual(march);
+  });
+
+  it('quem está fora do ranking não ganha troféu nem aparece para os alunos', async () => {
+    session('aluno-1', '2027-03-10', 30);
+    session('aluno-2', '2027-03-10', 40);
+    await ok(cookies.mentor, 'setRankingHidden', 'aluno-2', true);
+    at('2027-04-05T15:00:00Z');
+    const r = await get(cookies.ana);
+    expect(r.trophies[0].winners.map((w) => [w.place, w.name])).toEqual([[1, 'Ana L.']]);
+    expect(JSON.stringify(r)).not.toMatch(/Bruno|aluno-\d|student_id|hidden/);
+    // Tirado depois de ganhar: some para os alunos, o mentor continua vendo.
+    await ok(cookies.mentor, 'setRankingHidden', 'aluno-1', true);
+    await ok(cookies.mentor, 'setRankingHidden', 'aluno-2', false);
+    expect((await get(cookies.bruno)).trophies).toEqual([]);
+    expect((await get(cookies.mentor)).trophies[0].winners[0].name).toBe('ana beatriz lima');
   });
 });
 

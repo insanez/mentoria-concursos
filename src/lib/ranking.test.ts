@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRanking, rankingGroup, rankingPoints, rankingShortName } from './ranking';
+import { buildRanking, closedMonths, isMonthFinal, monthRange, rankingGroup, rankingPoints, rankingShortName, weekLabel, weekRange } from './ranking';
 
 describe('ranking', () => {
   it('pontos = 5 por questão + 10 por hora', () => {
@@ -40,5 +40,21 @@ describe('ranking', () => {
       ['a', 2],
       ['c', null],
     ]);
+  });
+
+  it('semana de segunda a domingo, inclusive na virada do ano', () => {
+    expect(weekRange('2027-03-21')).toEqual({ start: '2027-03-15', end: '2027-03-21' });
+    expect(weekRange('2027-03-22').start).toBe('2027-03-22');
+    expect(weekLabel(weekRange('2027-03-18'))).toBe('15 a 21 de março');
+    expect(weekLabel(weekRange('2027-01-01'))).toBe('28 de dezembro a 3 de janeiro');
+  });
+
+  it('meses: último dia, meses encerrados e fechamento no dia 2', () => {
+    expect(monthRange('2026-12')).toEqual({ start: '2026-12-01', end: '2026-12-31' });
+    expect(monthRange('2028-02').end).toBe('2028-02-29');
+    expect(closedMonths('2026-12-26')).toEqual([]);
+    expect(closedMonths('2027-02-01')).toEqual(['2027-01', '2026-12']);
+    expect(isMonthFinal('2026-12', '2027-01-01')).toBe(false);
+    expect(isMonthFinal('2026-12', '2027-01-02')).toBe(true);
   });
 });

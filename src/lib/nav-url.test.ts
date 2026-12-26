@@ -3,6 +3,8 @@ import {
   isPlainClick,
   mentorTabFromPath,
   mentorTabPath,
+  rankingViewFromPath,
+  rankingViewPath,
   studentSectionFromPath,
   studentSectionPath,
   studentTabFromPath,
@@ -30,6 +32,13 @@ describe('endereços das abas', () => {
     expect(mentorTabFromPath('/aluno/ajustes')).toBe('plans');
     expect(studentSectionFromPath('/aluno/ajustes')).toBe('settings');
     expect(studentSectionFromPath('/aluno/')).toBe('plan');
+  });
+
+  it('abas do Ranking ficam dentro do Ranking, para mentor e aluno', () => {
+    for (const view of ['week', 'trophies', 'general'] as const) {
+      const path = rankingViewPath(view);
+      expect([rankingViewFromPath(path), mentorTabFromPath(path), studentTabFromPath(path)]).toEqual([view, 'ranking', 'ranking']);
+    }
   });
 
   it('"/" e endereço desconhecido abrem a aba inicial', () => {
