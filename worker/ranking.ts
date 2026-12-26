@@ -6,7 +6,9 @@ import { computeStudentRank, normalizeRankSettings, rankInput, type RankSettings
 import {
   buildRanking,
   closedMonths,
+  closedWeeks,
   isMonthFinal,
+  isWeekFinal,
   monthRange,
   RANKING_POINTS_PER_ESSAY,
   RANKING_POINTS_PER_FLASHCARD,
@@ -153,7 +155,7 @@ export class RankingService {
   }
 
   /** Linhas do ranking como quem pede pode ver: o aluno não recebe ids, nomes completos nem quem está fora. */
-  private rows(ranked: ReturnType<typeof buildRanking>, trophies?: Map<string, TrophyCount>): RankingRow[] {
+  private rows(ranked: ReturnType<typeof buildRanking>, trophies?: Map<string, TrophyCount>, crowns?: Map<string, number>): RankingRow[] {
     return ranked
       .filter((e) => this.isMentor || !e.hidden)
       .map((e) => ({
@@ -169,6 +171,7 @@ export class RankingService {
         points: e.points,
         position: e.position,
         ...(trophies?.has(e.student_id) ? { trophies: trophies.get(e.student_id) } : {}),
+        ...(crowns?.has(e.student_id) ? { crowns: crowns.get(e.student_id) } : {}),
       }));
   }
 
@@ -229,6 +232,45 @@ export class RankingService {
     return { months: result, counts };
   }
 
+  /**
+   * Coroas das semanas encerradas: gravadas na primeira abertura do ranking a partir da terça-feira
+   * e fixas depois. Na segunda, o 1º lugar da semana passada ainda é calculado na hora.
+   */
+  private async crowns(students: StudentActivity[], today: string) {
+    const winner = (week: string) => {
+      const first = buildRanking(students.map((s) => entryIn(s, weekRange(week))))[0];
+      return first && first.position === 1 && first.points > 0 ? first : null;
+    };
+    const readSaved = () => this.all('SELECT week_start, student_id, points FROM ranking_crowns');
+    let saved = await readSaved();
+    const inserts = closedWeeks(today)
+      .filter((w) => isWeekFinal(w, today) && !saved.some((r) => r.week_start === w))
+      .flatMap((w) => {
+        const e = winner(w);
+        if (!e) return [];
+        return [
+          this.db
+            .prepare('INSERT OR IGNORE INTO ranking_crowns (week_start, student_id, points, awarded_at) VALUES (?, ?, ?, ?)')
+            .bind(w, e.student_id, e.points, nowIso()),
+        ];
+      });
+    if (inserts.length > 0) {
+      await this.db.batch(inserts);
+      saved = await readSaved();
+    }
+    const counts = new Map<string, number>();
+    for (const r of saved) counts.set(String(r.student_id), (counts.get(String(r.student_id)) ?? 0) + 1);
+
+    const lastWeek = addDaysToKey(weekRange(today).start, -7);
+    const lastFinal = isWeekFinal(lastWeek, today);
+    const crown = saved.find((r) => r.week_start === lastWeek);
+    const champion = lastFinal ? students.find((s) => s.student_id === crown?.student_id) : winner(lastWeek);
+    const points = champion && 'points' in champion ? champion.points : Number(crown?.points);
+    // Quem o mentor tirou do ranking depois não aparece para os alunos.
+    const last = champion && (this.isMentor || !champion.hidden) ? this.trophy(champion, 1, points) : null;
+    return { counts, last, lastFinal };
+  }
+
   async getRanking(): Promise<RankingResult> {
     const students = await this.loadActivity();
     const today = todayInZone(PLAN_TIMEZONE);
@@ -237,15 +279,15 @@ export class RankingService {
     const untilToday = (r: DateRange): DateRange => ({ start: r.start, end: r.end < today ? r.end : today });
     const week = weekRange(today);
     const month = today.slice(0, 7);
-    const last = ranking(weekRange(addDaysToKey(week.start, -7)))[0];
-    const trophies = await this.trophies(students, today);
+    const [trophies, crowns] = await Promise.all([this.trophies(students, today), this.crowns(students, today)]);
     return {
-      rows: this.rows(ranking(null), trophies.counts),
+      rows: this.rows(ranking(null), trophies.counts, crowns.counts),
       today,
       week: {
         ...week,
         rows: this.rows(ranking(untilToday(week))),
-        last_champion: last && last.position === 1 && last.points > 0 ? this.trophy(last, 1, last.points) : null,
+        last_champion: crowns.last,
+        last_final: crowns.lastFinal,
       },
       month: { month, end: monthRange(month).end, rows: this.rows(ranking(untilToday(monthRange(month)))) },
       trophies: trophies.months,

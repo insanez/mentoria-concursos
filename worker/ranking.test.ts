@@ -256,6 +256,30 @@ describe('disputa da semana e troféus do mês', () => {
     expect((await get(cookies.ana)).trophies[0]).toEqual(march);
   });
 
+  it('quem vence a semana ganha coroa na terça, ao lado do nome no geral, e ela não muda depois', async () => {
+    session('aluno-1', '2027-03-10', 30); // semana de 8/3
+    session('aluno-1', '2027-03-16', 40); // semana de 15/3
+    session('aluno-2', '2027-03-17', 30);
+    const crowns = async (c = cookies.ana) => Object.fromEntries((await get(c)).rows.map((x) => [x.name, x.crowns ?? 0]));
+    expect(await crowns()).toEqual({ 'Ana L.': 1, 'Bruno S.': 0, 'Aluno T.': 0 });
+
+    at('2027-03-22T15:00:00Z'); // segunda: a semana passada ainda aceita lançamentos
+    expect((await get(cookies.ana)).week).toMatchObject({ last_final: false, last_champion: { name: 'Ana L.', points: 200 } });
+    expect((await crowns())['Ana L.']).toBe(1);
+    session('aluno-2', '2027-03-21', 20);
+
+    at('2027-03-23T15:00:00Z');
+    expect(await crowns()).toEqual({ 'Ana L.': 1, 'Bruno S.': 1, 'Aluno T.': 0 });
+    session('aluno-1', '2027-03-18', 900); // data antiga depois do fechamento
+    const r = await get(cookies.ana);
+    expect(r.week).toMatchObject({ last_final: true, last_champion: { name: 'Bruno S.', points: 250 } });
+    expect(r.rows.find((x) => x.name === 'Bruno S.')?.crowns).toBe(1);
+
+    await ok(cookies.mentor, 'setRankingHidden', 'aluno-2', true);
+    expect((await get(cookies.ana)).week.last_champion).toBeNull();
+    expect((await get(cookies.mentor)).week.last_champion?.name).toBe('Bruno Soares');
+  });
+
   it('quem está fora do ranking não ganha troféu nem aparece para os alunos', async () => {
     session('aluno-1', '2027-03-10', 30);
     session('aluno-2', '2027-03-10', 40);
