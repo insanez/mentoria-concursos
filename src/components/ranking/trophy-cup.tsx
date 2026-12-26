@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { Crown } from 'lucide-react';
 import { monthName, type TrophyCount } from '@/lib/ranking';
 
 export const METALS = [
@@ -43,13 +44,20 @@ export function TrophyCup({ place, month, size }: { place: number; month?: strin
   );
 }
 
-/** Troféus já conquistados, ao lado do nome no ranking geral: "2× taça de ouro, 3× taça de prata". */
-export function TrophyCounts({ counts }: { counts: TrophyCount }) {
+/** O que o aluno já ganhou, ao lado do nome no ranking geral: "1× coroa (semana), 2× taça de ouro". */
+export function Awards({ crowns = 0, trophies = [0, 0, 0] }: { crowns?: number; trophies?: TrophyCount }) {
+  if (crowns === 0 && trophies.every((n) => n === 0)) return null;
+  const item = 'inline-flex items-center gap-0.5 text-[11px] font-semibold tabular-nums';
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5">
-      {counts.map((n, i) =>
+    <span className="inline-flex flex-wrap items-center justify-center gap-x-1.5">
+      {crowns > 0 ? (
+        <span className={item} title={crowns === 1 ? '1 semana vencida' : `${crowns} semanas vencidas`}>
+          {crowns}×<Crown className="h-[18px] w-[18px] fill-amber-400 text-amber-600" role="img" aria-label="Coroa de semana vencida" />
+        </span>
+      ) : null}
+      {trophies.map((n, i) =>
         n > 0 ? (
-          <span key={METALS[i].name} className="inline-flex items-center gap-0.5 text-[11px] font-semibold tabular-nums" title={`${n} de ${METALS[i].name.toLowerCase()}`}>
+          <span key={METALS[i].name} className={item} title={`${n} de ${METALS[i].name.toLowerCase()}`}>
             {n}×<TrophyCup place={i + 1} size={18} />
           </span>
         ) : null,

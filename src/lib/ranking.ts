@@ -67,6 +67,8 @@ export interface RankingRow {
   is_me?: boolean;
   /** Só no ranking geral, para quem já ganhou algum troféu. */
   trophies?: TrophyCount;
+  /** Só no ranking geral: semanas vencidas (coroas). */
+  crowns?: number;
   /** Só na visão do mentor: aluno tirado do ranking. */
   hidden?: boolean;
 }
@@ -94,7 +96,7 @@ export interface RankingResult {
   /** Hoje no fuso da mentoria (AAAA-MM-DD). */
   today: string;
   /** Disputa da semana atual (segunda a domingo) e quem venceu a anterior. */
-  week: { start: string; end: string; rows: RankingRow[]; last_champion: RankingTrophy | null };
+  week: { start: string; end: string; rows: RankingRow[]; last_champion: RankingTrophy | null; /** false na segunda-feira: a semana passada ainda aceita lançamentos. */ last_final: boolean };
   /** Parcial do mês atual. */
   month: { month: string; end: string; rows: RankingRow[] };
   /** Meses encerrados, do mais recente para o mais antigo. */
@@ -137,6 +139,9 @@ export function buildRanking(entries: RankingEntry[]): (RankingEntry & { points:
 /** Primeiro mês com troféus. */
 export const TROPHY_FIRST_MONTH = '2026-12';
 
+/** Primeira semana (segunda-feira) que dá coroa. */
+export const CROWN_FIRST_WEEK = '2026-12-14';
+
 export interface DateRange {
   start: string;
   end: string;
@@ -146,6 +151,18 @@ export interface DateRange {
 export function weekRange(day: string): DateRange {
   const start = getWeekStart(day);
   return { start, end: addDaysToKey(start, 6) };
+}
+
+/** Semanas com coroa já encerradas em `today` (segundas-feiras), da mais recente para a mais antiga. */
+export function closedWeeks(today: string, first = CROWN_FIRST_WEEK): string[] {
+  const out: string[] = [];
+  for (let w = addDaysToKey(getWeekStart(today), -7); w >= first; w = addDaysToKey(w, -7)) out.push(w);
+  return out;
+}
+
+/** A semana vira definitiva na terça: a segunda-feira é para lançar o estudo do domingo. */
+export function isWeekFinal(weekStart: string, today: string): boolean {
+  return today >= addDaysToKey(weekStart, 8);
 }
 
 /** Primeiro e último dia de um mês AAAA-MM. */

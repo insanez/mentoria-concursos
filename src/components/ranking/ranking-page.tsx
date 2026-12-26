@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CalendarDays, ClipboardCheck, Clock, Crown, EyeOff, Info, Layers, NotebookPen, Plus, Timer, Trophy } from 'lucide-react';
 import { GroupTag } from '@/components/ranking/group-tag';
 import { TrophiesView } from '@/components/ranking/trophies-view';
-import { TrophyCounts } from '@/components/ranking/trophy-cup';
+import { Awards } from '@/components/ranking/trophy-cup';
 import { MockExamDialog } from '@/components/shared/mock-exams';
 import { RankBadge } from '@/components/shared/rank-badge';
 import { SectionTabs } from '@/components/shared/section-tabs';
@@ -31,7 +31,7 @@ const TABS: { id: RankingView; label: string }[] = [
   { id: 'general', label: 'Geral' },
 ];
 const SUBTITLE: Record<RankingView, string> = {
-  week: 'Todos começam do zero na segunda-feira · mesmos pontos do ranking geral',
+  week: 'Todos começam do zero na segunda-feira · quem vence a semana ganha uma coroa',
   trophies: 'Os 3 primeiros de cada mês ganham troféu · mesmos pontos do ranking geral',
   general: 'Ranking geral, desde o começo da mentoria · questões, horas, flashcards, redações e simulados',
 };
@@ -205,7 +205,7 @@ export function RankingPage({
                     <span className="min-w-0">
                       <span className={cn('flex flex-wrap items-center gap-x-2 text-sm', r.is_me ? 'font-semibold' : 'font-medium')}>
                         <span className="min-w-0 truncate">{r.is_me ? 'Você' : r.name}</span>
-                        {r.trophies ? <TrophyCounts counts={r.trophies} /> : null}
+                        <Awards crowns={r.crowns} trophies={r.trophies} />
                         {r.hidden ? (
                           <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-normal">fora do ranking</span>
                         ) : null}
@@ -294,6 +294,7 @@ function WeekHeader({ data }: { data: RankingResult }) {
           <Crown className="h-4 w-4 shrink-0 text-amber-500" />
           <span>
             1º lugar da semana passada: <b className="text-foreground">{champion.is_me ? 'você' : champion.name}</b>, com {fmt(champion.points)} pts
+            {data.week.last_final ? null : ' (parcial: a coroa sai amanhã)'}
           </span>
         </p>
       ) : null}
@@ -338,7 +339,7 @@ function Podium({ rows }: { rows: RankingRow[] }) {
             <p className={cn('mt-2 w-full truncate font-semibold', place === 0 ? 'text-sm sm:text-base' : 'text-xs sm:text-sm')}>
               {r.is_me ? 'Você' : r.name}
             </p>
-            {r.trophies ? <TrophyCounts counts={r.trophies} /> : null}
+            <Awards crowns={r.crowns} trophies={r.trophies} />
             {r.group ? (
               <p className="text-[11px] text-muted-foreground">
                 <GroupTag group={r.group} />

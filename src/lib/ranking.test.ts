@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRanking, closedMonths, isMonthFinal, monthRange, rankingGroup, rankingPoints, rankingShortName, weekLabel, weekRange } from './ranking';
+import { buildRanking, closedMonths, closedWeeks, isMonthFinal, isWeekFinal, monthRange, rankingGroup, rankingPoints, rankingShortName, weekLabel, weekRange } from './ranking';
 
 describe('ranking', () => {
   it('pontos = 5 por questão + 10 por hora', () => {
@@ -47,6 +47,14 @@ describe('ranking', () => {
     expect(weekRange('2027-03-22').start).toBe('2027-03-22');
     expect(weekLabel(weekRange('2027-03-18'))).toBe('15 a 21 de março');
     expect(weekLabel(weekRange('2027-01-01'))).toBe('28 de dezembro a 3 de janeiro');
+  });
+
+  it('coroas: semanas encerradas desde a primeira e fechamento na terça', () => {
+    expect(closedWeeks('2026-12-20')).toEqual([]);
+    expect(closedWeeks('2026-12-26')).toEqual(['2026-12-14']);
+    expect(closedWeeks('2026-12-28')).toEqual(['2026-12-21', '2026-12-14']);
+    expect(isWeekFinal('2026-12-21', '2026-12-28')).toBe(false);
+    expect(isWeekFinal('2026-12-21', '2026-12-29')).toBe(true);
   });
 
   it('meses: último dia, meses encerrados e fechamento no dia 2', () => {
