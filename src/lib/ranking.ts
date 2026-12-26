@@ -1,6 +1,7 @@
-// Ranking da mentoria: um ranking geral (desde o começo), com questões, horas de estudo,
-// flashcards, redações entregues e simulados.
+// Ranking da mentoria: geral (desde o começo), disputa da semana (segunda a domingo) e troféus do
+// mês, todos com os mesmos pontos: questões, horas de estudo, flashcards, redações e simulados.
 // A % de acerto fica de fora de propósito, para não desanimar os alunos.
+import { addDaysToKey, getWeekStart } from './domain';
 import type { Rank } from './rank';
 
 /** Pontos por questão resolvida. */
@@ -42,6 +43,9 @@ export function rankingGroup(templateName: string | null | undefined): string | 
   return first ? first : null;
 }
 
+/** Troféus conquistados: [ouro, prata, bronze]. */
+export type TrophyCount = [number, number, number];
+
 export interface RankingRow {
   /** Só o mentor recebe o id do aluno. */
   student_id?: string;
@@ -61,12 +65,40 @@ export interface RankingRow {
   /** Posição (1 = primeiro); null para quem está fora do ranking. */
   position: number | null;
   is_me?: boolean;
+  /** Só no ranking geral, para quem já ganhou algum troféu. */
+  trophies?: TrophyCount;
   /** Só na visão do mentor: aluno tirado do ranking. */
   hidden?: boolean;
 }
 
+/** Troféu de um mês: 1 = ouro, 2 = prata, 3 = bronze. */
+export interface RankingTrophy {
+  place: number;
+  name: string;
+  group: string | null;
+  points: number;
+  is_me?: boolean;
+}
+
+export interface RankingTrophyMonth {
+  /** AAAA-MM. */
+  month: string;
+  /** false no dia 1º: o mês anterior ainda aceita os lançamentos do último dia. */
+  final: boolean;
+  winners: RankingTrophy[];
+}
+
 export interface RankingResult {
+  /** Ranking geral, desde o começo da mentoria. */
   rows: RankingRow[];
+  /** Hoje no fuso da mentoria (AAAA-MM-DD). */
+  today: string;
+  /** Disputa da semana atual (segunda a domingo) e quem venceu a anterior. */
+  week: { start: string; end: string; rows: RankingRow[]; last_champion: RankingTrophy | null };
+  /** Parcial do mês atual. */
+  month: { month: string; end: string; rows: RankingRow[] };
+  /** Meses encerrados, do mais recente para o mais antigo. */
+  trophies: RankingTrophyMonth[];
   points_per_question: number;
   points_per_hour: number;
   points_per_flashcard: number;
@@ -100,4 +132,56 @@ export function buildRanking(entries: RankingEntry[]): (RankingEntry & { points:
   const shown = scored.filter((e) => !e.hidden).sort(cmp).map((e, i) => ({ ...e, position: i + 1 as number | null }));
   const hidden = scored.filter((e) => e.hidden).sort(cmp).map((e) => ({ ...e, position: null }));
   return [...shown, ...hidden];
+}
+
+/** Primeiro mês com troféus. */
+export const TROPHY_FIRST_MONTH = '2026-12';
+
+export interface DateRange {
+  start: string;
+  end: string;
+}
+
+/** Semana da disputa (segunda a domingo) que contém o dia. */
+export function weekRange(day: string): DateRange {
+  const start = getWeekStart(day);
+  return { start, end: addDaysToKey(start, 6) };
+}
+
+/** Primeiro e último dia de um mês AAAA-MM. */
+export function monthRange(month: string): DateRange {
+  const start = `${month}-01`;
+  return { start, end: addDaysToKey(`${addMonths(month, 1)}-01`, -1) };
+}
+
+export function addMonths(month: string, n: number): string {
+  const [y, m] = month.split('-').map(Number);
+  const total = y * 12 + (m - 1) + n;
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`;
+}
+
+/** Meses com troféu já encerrados em `today`, do mais recente para o mais antigo. */
+export function closedMonths(today: string, first = TROPHY_FIRST_MONTH): string[] {
+  const out: string[] = [];
+  for (let m = addMonths(today.slice(0, 7), -1); m >= first; m = addMonths(m, -1)) out.push(m);
+  return out;
+}
+
+/** O mês vira definitivo no dia 2 do mês seguinte: o dia 1º é para lançar o estudo do último dia. */
+export function isMonthFinal(month: string, today: string): boolean {
+  return today >= `${addMonths(month, 1)}-02`;
+}
+
+const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+/** "2027-02" → "fevereiro". */
+export function monthName(month: string): string {
+  return MONTHS[Number(month.slice(5, 7)) - 1];
+}
+
+/** "15 a 21 de março" ou "28 de dezembro a 3 de janeiro". */
+export function weekLabel({ start, end }: DateRange): string {
+  const day = (d: string) => Number(d.slice(8, 10));
+  if (start.slice(0, 7) === end.slice(0, 7)) return `${day(start)} a ${day(end)} de ${monthName(end)}`;
+  return `${day(start)} de ${monthName(start)} a ${day(end)} de ${monthName(end)}`;
 }

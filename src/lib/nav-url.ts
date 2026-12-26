@@ -33,6 +33,14 @@ const SECTION_PATHS: Record<StudentSection, string> = {
   settings: '/aluno/ajustes',
 };
 
+/** Abas da tela Ranking (mentor e aluno), dentro de /ranking. */
+export type RankingView = 'week' | 'trophies' | 'general';
+const RANKING_PATHS: Record<RankingView, string> = {
+  week: '/ranking',
+  trophies: '/ranking/trofeus',
+  general: '/ranking/geral',
+};
+
 const clean = (pathname: string) => pathname.replace(/\/+$/, '') || '/';
 
 function find<T extends string>(paths: Record<T, string>, pathname: string): T | null {
@@ -44,10 +52,17 @@ function find<T extends string>(paths: Record<T, string>, pathname: string): T |
 export const mentorTabPath = (tab: MentorTab) => MENTOR_PATHS[tab];
 export const studentTabPath = (tab: StudentTab) => STUDENT_PATHS[tab];
 export const studentSectionPath = (section: StudentSection) => SECTION_PATHS[section];
+export const rankingViewPath = (view: RankingView) => RANKING_PATHS[view];
+
+/** Aba do Ranking pelo endereço (padrão: disputa da semana). */
+export function rankingViewFromPath(pathname: string): RankingView {
+  return find(RANKING_PATHS, pathname) ?? 'week';
+}
 
 /** Aba do mentor pelo endereço; "/" e endereços desconhecidos (como o antigo "/visao-geral") abrem "Hoje". */
 export function mentorTabFromPath(pathname: string): MentorTab {
   if (find(SECTION_PATHS, pathname)) return 'plans';
+  if (find(RANKING_PATHS, pathname)) return 'ranking';
   return find(MENTOR_PATHS, pathname) ?? 'today';
 }
 
@@ -58,6 +73,7 @@ export function studentSectionFromPath(pathname: string): StudentSection {
 
 /** Aba do aluno pelo endereço; "/" e endereços desconhecidos abrem o Plano semanal. */
 export function studentTabFromPath(pathname: string): StudentTab {
+  if (find(RANKING_PATHS, pathname)) return 'ranking';
   return find(STUDENT_PATHS, pathname) ?? 'plan';
 }
 

@@ -23,10 +23,13 @@ import { STUDENT_QUESTIONS_ENABLED, type QuestionFilter } from '@/lib/question-t
 import {
   mentorTabFromPath,
   mentorTabPath,
+  rankingViewFromPath,
+  rankingViewPath,
   studentSectionFromPath,
   studentSectionPath,
   studentTabFromPath,
   studentTabPath,
+  type RankingView,
 } from '@/lib/nav-url';
 import { parseSolveUrl, solveUrl } from '@/lib/question-url';
 import { ThemeProvider } from '@/lib/theme';
@@ -125,6 +128,10 @@ function AuthenticatedRouter() {
   const mentorTab: MentorTab = solve ? 'questions' : mentorTabFromPath(url.pathname);
   const studentSection: StudentSection = studentSectionFromPath(url.pathname);
   const studentTab: StudentTab = studentTabFromPath(url.pathname);
+  const rankingNav = {
+    view: rankingViewFromPath(url.pathname),
+    onViewChange: (view: RankingView) => navigate(rankingViewPath(view)),
+  };
   const setMentorTab = (tab: MentorTab) => navigate(mentorTabPath(tab));
   const setStudentSection = (section: StudentSection) => navigate(studentSectionPath(section));
   const setStudentTab = useCallback((tab: StudentTab) => navigate(studentTabPath(tab)), [navigate]);
@@ -205,7 +212,7 @@ function AuthenticatedRouter() {
           {mentorTab === 'today' ? <TodayPage onOpenStudent={openStudent} /> : null}
           {mentorTab === 'students' ? <StudentsPage onOpenStudent={(id) => openStudent(id)} /> : null}
           {mentorTab === 'settings' ? <RankSettingsCard /> : null}
-          {mentorTab === 'ranking' ? <RankingPage isMentor /> : null}
+          {mentorTab === 'ranking' ? <RankingPage isMentor {...rankingNav} /> : null}
           {mentorTab === 'edital' ? <EditalView isMentor /> : null}
           {mentorTab === 'tec' ? <TecTestPage /> : null}
           {mentorTab === 'plans' ? (
@@ -244,7 +251,7 @@ function AuthenticatedRouter() {
               />
             </Suspense>
           ) : null}
-          {studentTab === 'ranking' ? <RankingPage isMentor={false} /> : null}
+          {studentTab === 'ranking' ? <RankingPage isMentor={false} {...rankingNav} /> : null}
           {studentTab === 'edital' ? <EditalView isMentor={false} /> : null}
           {studentTab === 'performance' ? (
             <PerformanceView isMentor={false} />

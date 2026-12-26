@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ClipboardCheck, Clock, EyeOff, Info, Layers, NotebookPen, Plus, Trophy } from 'lucide-react';
+import { CalendarDays, ClipboardCheck, Clock, Crown, EyeOff, Info, Layers, NotebookPen, Plus, Timer, Trophy } from 'lucide-react';
+import { GroupTag } from '@/components/ranking/group-tag';
+import { TrophiesView } from '@/components/ranking/trophies-view';
+import { TrophyCounts } from '@/components/ranking/trophy-cup';
 import { MockExamDialog } from '@/components/shared/mock-exams';
 import { RankBadge } from '@/components/shared/rank-badge';
+import { SectionTabs } from '@/components/shared/section-tabs';
 import { Button } from '@/components/ui/button';
 import { mockExamsApi } from '@/lib/mock-exams-api';
+import { rankingViewPath, type RankingView } from '@/lib/nav-url';
+import { daysBetween } from '@/lib/plan-calc';
 import { rankingApi } from '@/lib/ranking-api';
-import type { RankingResult, RankingRow } from '@/lib/ranking';
+import { weekLabel, type RankingResult, type RankingRow } from '@/lib/ranking';
 import { cn } from '@/lib/utils';
 
 const fmt = (n: number) => n.toLocaleString('pt-BR');
@@ -19,11 +25,30 @@ function formatHours(total: number): string {
   return rest === 0 ? `${h}h` : `${h}h${String(rest).padStart(2, '0')}`;
 }
 
+const TABS: { id: RankingView; label: string }[] = [
+  { id: 'week', label: 'Semana' },
+  { id: 'trophies', label: 'Troféus do mês' },
+  { id: 'general', label: 'Geral' },
+];
+const SUBTITLE: Record<RankingView, string> = {
+  week: 'Todos começam do zero na segunda-feira · mesmos pontos do ranking geral',
+  trophies: 'Os 3 primeiros de cada mês ganham troféu · mesmos pontos do ranking geral',
+  general: 'Ranking geral, desde o começo da mentoria · questões, horas, flashcards, redações e simulados',
+};
+
 /**
- * Ranking geral da mentoria (questões, horas, flashcards, redações e simulados, sem % de acerto).
+ * Ranking da mentoria: disputa da semana, troféus do mês e geral (questões, horas, flashcards, redações e simulados, sem % de acerto).
  * O aluno vê os colegas pelo nome curto; o mentor vê os nomes completos e tira/põe alunos no ranking.
  */
-export function RankingPage({ isMentor }: { isMentor: boolean }) {
+export function RankingPage({
+  isMentor,
+  view,
+  onViewChange,
+}: {
+  isMentor: boolean;
+  view: RankingView;
+  onViewChange: (view: RankingView) => void;
+}) {
   const [data, setData] = useState<RankingResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
@@ -55,14 +80,46 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
     }
   };
 
-  const ranked = data?.rows.filter((r) => r.position !== null) ?? [];
-  const outside = data?.rows.filter((r) => r.position === null) ?? [];
+  const isWeek = view === 'week';
+  const rows = (isWeek ? data?.week.rows : data?.rows) ?? [];
+  const ranked = rows.filter((r) => r.position !== null);
+  const outside = rows.filter((r) => r.position === null);
+  // Semana recém-começada: quem ainda não pontuou não sobe no pódio.
+  const podium = ranked.slice(0, 3).filter((r) => !isWeek || r.points > 0);
   const me = ranked.find((r) => r.is_me);
   const perHour = data?.points_per_hour ?? 10;
   const perQuestion = data?.points_per_question ?? 5;
   const perFlashcard = data?.points_per_flashcard ?? 3;
   const perEssay = data?.points_per_essay ?? 500;
   const perMock = data?.points_per_mock_exam ?? 500;
+
+  const pointsCard = (
+    <div className="rounded-xl border border-border bg-card p-3 text-xs text-muted-foreground sm:p-4">
+      <p className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-foreground">
+        <Info className="h-4 w-4 text-primary" /> Como contam os pontos
+      </p>
+      <ul className="grid gap-1 sm:grid-cols-3">
+        <li>
+          <b className="text-foreground">{perQuestion} pontos</b> por questão resolvida (plano semanal e banco de questões)
+        </li>
+        <li>
+          <b className="text-foreground">{perHour} pontos</b> por hora de estudo registrada nas sessões
+        </li>
+        <li>
+          <b className="text-foreground">{perFlashcard} pontos</b> por flashcard estudado
+        </li>
+        <li>
+          <b className="text-foreground">{perEssay} pontos</b> por redação da meta marcada como entregue
+        </li>
+        <li>
+          <b className="text-foreground">{perMock} pontos</b> por simulado cadastrado, seja qual for a nota
+        </li>
+      </ul>
+      {isMentor ? (
+        <p className="mt-2">Os alunos veem os colegas pelo primeiro nome e a inicial do sobrenome. Quem está fora do ranking não aparece para eles.</p>
+      ) : null}
+    </div>
+  );
 
   return (
     <div className="space-y-4">
@@ -71,7 +128,7 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
           <h1 className="flex items-center gap-2 text-xl font-semibold">
             <Trophy className="h-5 w-5 text-amber-500" /> Ranking da mentoria
           </h1>
-          <p className="text-xs text-muted-foreground">Ranking geral, desde o começo da mentoria · questões, horas, flashcards, redações e simulados</p>
+          <p className="text-xs text-muted-foreground">{SUBTITLE[view]}</p>
         </div>
         {!isMentor ? (
           <Button size="sm" onClick={() => setMockOpen(true)}>
@@ -80,6 +137,8 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
         ) : null}
       </div>
 
+      <SectionTabs label="Ranking" items={TABS} active={view} hrefOf={rankingViewPath} onSelect={onViewChange} />
+
       {error ? (
         <p className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/60 dark:text-rose-300">
           {error}
@@ -87,27 +146,30 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
       ) : null}
       {!data && !error ? <p className="text-sm text-muted-foreground">Carregando...</p> : null}
 
-      {data ? (
+      {data && view === 'trophies' ? <TrophiesView data={data} isMentor={isMentor} /> : null}
+
+      {data && view !== 'trophies' ? (
         <>
+          {isWeek ? <WeekHeader data={data} /> : null}
           {isMentor ? (
             <div className="grid grid-cols-3 gap-2 sm:gap-3">
-              <Kpi label="Alunos no ranking" value={`${ranked.length} de ${data.rows.length}`} />
+              <Kpi label="Alunos no ranking" value={`${ranked.length} de ${rows.length}`} />
               <Kpi label="Questões da turma" value={fmt(ranked.reduce((s, r) => s + r.questions, 0))} />
               <Kpi label="Horas da turma" value={formatHours(ranked.reduce((s, r) => s + r.minutes, 0))} />
             </div>
           ) : null}
 
-          {ranked.length > 0 ? (
+          {podium.length > 0 ? (
             <div className="rounded-xl border border-border bg-card p-3 shadow-sm sm:p-4">
-              <Podium rows={ranked.slice(0, 3)} />
+              <Podium rows={podium} />
             </div>
           ) : (
             <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
-              Ninguém no ranking ainda.
+              {isWeek ? 'Ninguém pontuou nesta semana ainda. Quem começa?' : 'Ninguém no ranking ainda.'}
             </p>
           )}
 
-          {me ? <MyPosition me={me} above={ranked[(me.position ?? 1) - 2]} perHour={perHour} perQuestion={perQuestion} /> : null}
+          {me ? <MyPosition me={me} above={ranked[(me.position ?? 1) - 2]} perHour={perHour} perQuestion={perQuestion} isWeek={isWeek} /> : null}
 
           {ranked.length > 0 || outside.length > 0 ? (
             <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
@@ -141,10 +203,11 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
                   <span className="flex min-w-0 items-center gap-2">
                     {r.hidden ? <EyeOff className="h-4 w-4 shrink-0" /> : <RankBadge rank={r.rank} size={30} />}
                     <span className="min-w-0">
-                      <span className={cn('block truncate text-sm', r.is_me ? 'font-semibold' : 'font-medium')}>
-                        {r.is_me ? 'Você' : r.name}
+                      <span className={cn('flex flex-wrap items-center gap-x-2 text-sm', r.is_me ? 'font-semibold' : 'font-medium')}>
+                        <span className="min-w-0 truncate">{r.is_me ? 'Você' : r.name}</span>
+                        {r.trophies ? <TrophyCounts counts={r.trophies} /> : null}
                         {r.hidden ? (
-                          <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[10px] font-normal">fora do ranking</span>
+                          <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-normal">fora do ranking</span>
                         ) : null}
                       </span>
                       <span className="block text-[11px] text-muted-foreground">
@@ -193,34 +256,9 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
               ))}
             </div>
           ) : null}
-
-          <div className="rounded-xl border border-border bg-card p-3 text-xs text-muted-foreground sm:p-4">
-            <p className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-foreground">
-              <Info className="h-4 w-4 text-primary" /> Como contam os pontos
-            </p>
-            <ul className="grid gap-1 sm:grid-cols-3">
-              <li>
-                <b className="text-foreground">{perQuestion} pontos</b> por questão resolvida (plano semanal e banco de questões)
-              </li>
-              <li>
-                <b className="text-foreground">{perHour} pontos</b> por hora de estudo registrada nas sessões
-              </li>
-              <li>
-                <b className="text-foreground">{perFlashcard} pontos</b> por flashcard estudado
-              </li>
-              <li>
-                <b className="text-foreground">{perEssay} pontos</b> por redação da meta marcada como entregue
-              </li>
-              <li>
-                <b className="text-foreground">{perMock} pontos</b> por simulado cadastrado, seja qual for a nota
-              </li>
-            </ul>
-            {isMentor ? (
-              <p className="mt-2">Os alunos veem os colegas pelo primeiro nome e a inicial do sobrenome. Quem está fora do ranking não aparece para eles.</p>
-            ) : null}
-          </div>
         </>
       ) : null}
+      {data ? pointsCard : null}
 
       {!isMentor ? (
         <MockExamDialog
@@ -236,12 +274,30 @@ export function RankingPage({ isMentor }: { isMentor: boolean }) {
   );
 }
 
-/** Turma do aluno (sigla do concurso do plano). */
-function GroupTag({ group }: { group: string }) {
+/** Datas da disputa, quanto falta para fechar e quem venceu a anterior. */
+function WeekHeader({ data }: { data: RankingResult }) {
+  const left = daysBetween(data.today, data.week.end);
+  const champion = data.week.last_champion;
   return (
-    <span className="mr-1.5 inline-block rounded bg-muted px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-foreground/80">
-      {group}
-    </span>
+    <div className="rounded-xl border border-border bg-card p-3 shadow-sm sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex items-center gap-1.5 text-sm font-semibold">
+          <CalendarDays className="h-4 w-4 text-primary" /> Semana de {weekLabel(data.week)}
+        </p>
+        <span className="flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+          <Timer className="h-3 w-3" />
+          {left <= 0 ? 'termina hoje' : left === 1 ? 'termina amanhã, domingo' : `termina domingo, em ${left} dias`}
+        </span>
+      </div>
+      {champion ? (
+        <p className="mt-2 flex items-center gap-1.5 border-t border-border pt-2 text-xs text-muted-foreground">
+          <Crown className="h-4 w-4 shrink-0 text-amber-500" />
+          <span>
+            1º lugar da semana passada: <b className="text-foreground">{champion.is_me ? 'você' : champion.name}</b>, com {fmt(champion.points)} pts
+          </span>
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -282,6 +338,7 @@ function Podium({ rows }: { rows: RankingRow[] }) {
             <p className={cn('mt-2 w-full truncate font-semibold', place === 0 ? 'text-sm sm:text-base' : 'text-xs sm:text-sm')}>
               {r.is_me ? 'Você' : r.name}
             </p>
+            {r.trophies ? <TrophyCounts counts={r.trophies} /> : null}
             {r.group ? (
               <p className="text-[11px] text-muted-foreground">
                 <GroupTag group={r.group} />
@@ -318,7 +375,27 @@ function Podium({ rows }: { rows: RankingRow[] }) {
   );
 }
 
-function MyPosition({ me, above, perHour, perQuestion }: { me: RankingRow; above?: RankingRow; perHour: number; perQuestion: number }) {
+function MyPosition({
+  me,
+  above,
+  perHour,
+  perQuestion,
+  isWeek,
+}: {
+  me: RankingRow;
+  above?: RankingRow;
+  perHour: number;
+  perQuestion: number;
+  isWeek: boolean;
+}) {
+  if (isWeek && me.points === 0) {
+    return (
+      <div className="rounded-xl border border-primary/40 bg-accent p-3 sm:p-4">
+        <p className="text-sm font-semibold">Você ainda não pontuou nesta semana</p>
+        <p className="text-xs text-muted-foreground">Resolva questões, registre uma sessão ou estude flashcards para entrar na disputa.</p>
+      </div>
+    );
+  }
   const gap = above ? above.points - me.points + 1 : 0;
   // Uma hora de estudo com questões: umas 30 questões + os pontos da hora.
   const hours = Math.max(1, Math.ceil(gap / (30 * perQuestion + perHour)));
@@ -327,7 +404,7 @@ function MyPosition({ me, above, perHour, perQuestion }: { me: RankingRow; above
       <p className="w-12 shrink-0 text-center text-2xl font-bold tabular-nums">{me.position}º</p>
       <RankBadge rank={me.rank} size={44} />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold">Sua posição no ranking</p>
+        <p className="text-sm font-semibold">{isWeek ? 'Sua posição nesta semana' : 'Sua posição no ranking'}</p>
         <p className="text-xs text-muted-foreground">
           <b className="text-foreground">{fmt(me.points)} pts</b>
           {above ? (
