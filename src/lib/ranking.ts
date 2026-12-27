@@ -8,8 +8,10 @@ import type { Rank } from './rank';
 export const RANKING_POINTS_PER_QUESTION = 5;
 /** Pontos por hora de estudo registrada nas sessões do plano. */
 export const RANKING_POINTS_PER_HOUR = 10;
-/** Pontos por flashcard estudado (cada resposta numa sessão de estudo dos flashcards). */
+/** Pontos por flashcard estudado (cada card conta uma vez por dia). */
 export const RANKING_POINTS_PER_FLASHCARD = 3;
+/** Desde este momento (27/12/2026, 10h14 de Brasília) repetir o mesmo card no dia não soma; antes, cada resposta contava. */
+export const FLASHCARD_ONCE_PER_DAY_FROM = '2026-12-27T13:14:00.000Z';
 
 /** Pontos por redação entregue (marcada como entregue na meta do plano). */
 export const RANKING_POINTS_PER_ESSAY = 500;
@@ -55,7 +57,7 @@ export interface RankingRow {
   rank: Rank;
   questions: number;
   minutes: number;
-  /** Flashcards estudados (respostas registradas). */
+  /** Flashcards estudados (cada card uma vez por dia; antes de 27/12/2026, 10h14, cada resposta). */
   flashcards: number;
   /** Redações entregues. */
   essays: number;
