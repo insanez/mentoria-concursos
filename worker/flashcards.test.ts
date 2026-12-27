@@ -4,6 +4,7 @@ import type { MentorDecks } from '../src/lib/flashcard-deck';
 import type { Flashcard, FlashcardList, MentorCardDetail, MentorCardPage } from '../src/lib/flashcard-types';
 import { handleApi, type AppEnv } from './app';
 import { hashPassword } from './crypto';
+import plans from './data/planos_mentoria_pcpe_pppe.json';
 import { createTestDb } from './test/sqlite-d1';
 
 const BASE = 'https://mentoria.example.com';
@@ -95,6 +96,18 @@ describe('flashcards', () => {
     expect((await rpc(student, 'createFlashcard', { ...ceCard, kind: 'open', back_html: '' })).status).toBe(400);
     const open = await ok<Flashcard>(student, 'createFlashcard', { ...ceCard, kind: 'open', back_html: 'Peculato-apropriação' });
     expect(open.answer).toBeNull();
+  });
+
+  it('aceita como assunto o nome de qualquer bloco dos modelos, mesmo o bloco único de Português', async () => {
+    const topics = plans.plans.flatMap((p) => p.disciplines.flatMap((d) => d.blocks.map((b) => b.topic)));
+    const longest = topics.reduce((a, b) => (b.length > a.length ? b : a));
+    expect(longest.length).toBeGreaterThan(200);
+    const card = await ok<Flashcard>(student, 'createFlashcard', { ...ceCard, topic: longest, origin: 'doubt' });
+    expect(card.topic).toBe(longest);
+
+    const res = await rpc(student, 'createFlashcard', { ...ceCard, topic: 'x'.repeat(2001) });
+    expect(res.status).toBe(400);
+    expect(res.error).toBe('O assunto passou do limite de 2000 caracteres.');
   });
 
   it('revisão segue o SM-2 e erro vira "Errei"', async () => {
