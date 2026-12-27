@@ -49,6 +49,8 @@ export type FlashcardRpcMethod = (typeof FLASHCARD_RPC_METHODS)[number];
 const KINDS: FlashcardKind[] = ['ce', 'mc', 'open'];
 const ORIGINS: FlashcardOrigin[] = ['wrong', 'doubt'];
 const MAX_HTML = 20_000;
+/** Igual ao limite do assunto do bloco (`updatePlanBlock`): o card copia esse texto, e o bloco único de Português passa de 300. */
+const MAX_TOPIC = 2000;
 
 /** Lista do mentor: linhas por página. */
 const MENTOR_PAGE = 30;
@@ -103,7 +105,7 @@ const bad = (msg: string): never => {
 function cleanText(value: unknown, max: number, label: string, required: boolean): string | null {
   const text = typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
   if (!text) return required ? bad(`Informe ${label}.`) : null;
-  if (text.length > max) bad(`${label[0].toUpperCase()}${label.slice(1)} muito longo.`);
+  if (text.length > max) bad(`${label[0].toUpperCase()}${label.slice(1)} passou do limite de ${max} caracteres.`);
   return text;
 }
 
@@ -123,7 +125,7 @@ export function validateFlashcardInput(input: unknown) {
   const origin = i.origin == null ? null : i.origin;
   if (origin !== null && !ORIGINS.includes(origin)) bad('Origem do card inválida.');
   const subject = cleanText(i.subject, 120, 'a matéria', true)!;
-  const topic = cleanText(i.topic, 200, 'o assunto', false);
+  const topic = cleanText(i.topic, MAX_TOPIC, 'o assunto', false);
   const front_html = cleanHtml(i.front_html, 'O enunciado', true);
   const comment_html = cleanHtml(i.comment_html, 'O comentário', false);
   let back_html = '';
