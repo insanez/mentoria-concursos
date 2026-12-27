@@ -7,6 +7,7 @@ import {
   buildRanking,
   closedMonths,
   closedWeeks,
+  FLASHCARD_ONCE_PER_DAY_FROM,
   isMonthFinal,
   isWeekFinal,
   monthRange,
@@ -100,8 +101,12 @@ export class RankingService {
       this.all('SELECT student_id, is_completed FROM study_activities'),
       this.all('SELECT id, subject_id FROM topics'),
       this.all('SELECT student_id, session_date AS day, COALESCE(SUM(duration_minutes), 0) AS n FROM plan_sessions GROUP BY student_id, session_date'),
-      // Cada resposta dada a um flashcard conta como um flashcard estudado (inclui todo o histórico).
-      this.all("SELECT student_id, date(reviewed_at, '-3 hours') AS day, COUNT(*) AS n FROM flashcard_reviews GROUP BY 1, 2"),
+      // Cada card conta uma vez por dia; antes de FLASHCARD_ONCE_PER_DAY_FROM, cada resposta contava.
+      this.all(
+        `SELECT student_id, date(reviewed_at, '-3 hours') AS day,
+           COUNT(DISTINCT CASE WHEN reviewed_at >= '${FLASHCARD_ONCE_PER_DAY_FROM}' THEN card_id ELSE id END) AS n
+         FROM flashcard_reviews GROUP BY 1, 2`,
+      ),
       // Uma redação por meta do plano, de todos os planos do aluno, no dia em que foi marcada.
       this.all(
         `SELECT a.student_id, date(w.essay_submitted_at, '-3 hours') AS day, COUNT(*) AS n FROM plan_weeks w JOIN plan_assignments a ON a.id = w.assignment_id

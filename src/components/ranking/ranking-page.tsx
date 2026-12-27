@@ -106,7 +106,7 @@ export function RankingPage({
           <b className="text-foreground">{perHour} pontos</b> por hora de estudo registrada nas sessões
         </li>
         <li>
-          <b className="text-foreground">{perFlashcard} pontos</b> por flashcard estudado
+          <b className="text-foreground">{perFlashcard} pontos</b> por flashcard estudado (o mesmo card conta uma vez por dia)
         </li>
         <li>
           <b className="text-foreground">{perEssay} pontos</b> por redação da meta marcada como entregue

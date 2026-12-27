@@ -230,6 +230,32 @@ describe('disputa da semana e troféus do mês', () => {
     expect(r.week.rows[0]).toMatchObject({ name: 'Ana L.', points: 3, is_me: true });
   });
 
+  it('o mesmo flashcard conta uma vez por dia desde 27/12/2026, 10h14; antes, cada resposta contava', async () => {
+    db.raw.exec(
+      `INSERT INTO flashcards (id, student_id, subject, topic, kind, front_html, back_html, due_at, created_at, updated_at)
+       VALUES ('c1', 'aluno-1', 'P', 'C', 'open', 'F', 'V', '2027-01-02', '2026-12-01', '2026-12-01'),
+              ('c2', 'aluno-1', 'P', 'C', 'open', 'F', 'V', '2027-01-02', '2026-12-01', '2026-12-01')`,
+    );
+    const review = db.raw.prepare(
+      `INSERT INTO flashcard_reviews (id, card_id, student_id, rating, prev_state, interval_days, reviewed_at)
+       VALUES (?, ?, 'aluno-1', 1, 'learning', 0, ?)`,
+    );
+    const add = (id: string, card: string, when: string) => review.run(id, card, when);
+    add('a1', 'c1', '2026-12-25T15:00:00.000Z'); // regra antiga: 4
+    add('a2', 'c1', '2026-12-25T15:01:00.000Z');
+    add('a3', 'c1', '2026-12-27T13:12:00.000Z');
+    add('a4', 'c1', '2026-12-27T13:13:59.999Z');
+    add('b1', 'c1', '2026-12-27T13:14:00.000Z'); // regra nova: c1 e c2 = 2
+    add('b2', 'c1', '2026-12-27T15:00:00.000Z');
+    add('b3', 'c2', '2026-12-28T02:00:00.000Z'); // ainda domingo em Maceió
+    add('b4', 'c1', '2026-12-28T15:00:00.000Z'); // outro dia: conta de novo
+    at('2026-12-28T16:00:00Z');
+    const r = await get(cookies.ana);
+    expect(r.week.last_champion).toMatchObject({ name: 'Ana L.', points: 18 });
+    expect(r.week.rows[0]).toMatchObject({ name: 'Ana L.', flashcards: 1, points: 3 });
+    expect(r.rows[0]).toMatchObject({ flashcards: 7, points: 21 });
+  });
+
   it('o troféu do mês fecha no dia 2 e não muda depois', async () => {
     session('aluno-1', '2027-03-10', 30);
     session('aluno-2', '2027-03-10', 40);
