@@ -145,32 +145,117 @@
             {
               "id": "pcpe-agente-2027:rlm:b01",
               "order": 1,
-              "topic": "Conjuntos numéricos, operações com conjuntos e medidas."
+              "topic": "Conjuntos numéricos."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b07",
+              "order": 2,
+              "topic": "Operações com conjuntos."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b08",
+              "order": 3,
+              "topic": "Sistemas de medidas."
             },
             {
               "id": "pcpe-agente-2027:rlm:b02",
-              "order": 2,
-              "topic": "Razão, proporção, divisão proporcional, porcentagem e regra de três."
+              "order": 4,
+              "topic": "Razão e proporção."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b09",
+              "order": 5,
+              "topic": "Divisão proporcional."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b10",
+              "order": 6,
+              "topic": "Regra de três."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b11",
+              "order": 7,
+              "topic": "Porcentagem."
             },
             {
               "id": "pcpe-agente-2027:rlm:b03",
-              "order": 3,
-              "topic": "Equações, inequações, sistemas lineares, funções, gráficos, PA e PG."
+              "order": 8,
+              "topic": "Equações e inequações."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b12",
+              "order": 9,
+              "topic": "Sistemas lineares."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b13",
+              "order": 10,
+              "topic": "Funções e gráficos."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b14",
+              "order": 11,
+              "topic": "Progressões aritméticas e geométricas (PA e PG)."
             },
             {
               "id": "pcpe-agente-2027:rlm:b04",
-              "order": 4,
-              "topic": "Argumentação, proposições e tabelas-verdade."
+              "order": 12,
+              "topic": "Proposições lógicas."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b15",
+              "order": 13,
+              "topic": "Tabelas-verdade."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b16",
+              "order": 14,
+              "topic": "Lógica de argumentação."
             },
             {
               "id": "pcpe-agente-2027:rlm:b05",
-              "order": 5,
-              "topic": "Equivalências, negações, leis de De Morgan, diagramas e lógica de primeira ordem."
+              "order": 15,
+              "topic": "Equivalências lógicas."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b17",
+              "order": 16,
+              "topic": "Negações e leis de De Morgan."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b18",
+              "order": 17,
+              "topic": "Diagramas lógicos."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b19",
+              "order": 18,
+              "topic": "Lógica de primeira ordem."
             },
             {
               "id": "pcpe-agente-2027:rlm:b06",
-              "order": 6,
-              "topic": "Contagem, probabilidade e problemas aritméticos, geométricos e matriciais."
+              "order": 19,
+              "topic": "Princípios de contagem."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b20",
+              "order": 20,
+              "topic": "Probabilidade."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b21",
+              "order": 21,
+              "topic": "Problemas aritméticos."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b22",
+              "order": 22,
+              "topic": "Problemas geométricos."
+            },
+            {
+              "id": "pcpe-agente-2027:rlm:b23",
+              "order": 23,
+              "topic": "Problemas matriciais."
             }
           ]
         },
@@ -482,7 +567,23 @@
               "disciplineId": "pcpe-agente-2027:rlm",
               "blockId": "pcpe-agente-2027:rlm:b01",
               "cycle": 1,
-              "questionTarget": 120,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m01:rlm:b07",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b07",
+              "cycle": 1,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m01:rlm:b08",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b08",
+              "cycle": 1,
+              "questionTarget": 40,
               "questionLinks": []
             },
             {
@@ -583,7 +684,31 @@
               "disciplineId": "pcpe-agente-2027:rlm",
               "blockId": "pcpe-agente-2027:rlm:b02",
               "cycle": 1,
-              "questionTarget": 120,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m02:rlm:b09",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b09",
+              "cycle": 1,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m02:rlm:b10",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b10",
+              "cycle": 1,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m02:rlm:b11",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b11",
+              "cycle": 1,
+              "questionTarget": 30,
               "questionLinks": []
             },
             {
@@ -684,7 +809,31 @@
               "disciplineId": "pcpe-agente-2027:rlm",
               "blockId": "pcpe-agente-2027:rlm:b03",
               "cycle": 1,
-              "questionTarget": 120,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m03:rlm:b12",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b12",
+              "cycle": 1,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m03:rlm:b13",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b13",
+              "cycle": 1,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m03:rlm:b14",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b14",
+              "cycle": 1,
+              "questionTarget": 30,
               "questionLinks": []
             },
             {
@@ -785,7 +934,23 @@
               "disciplineId": "pcpe-agente-2027:rlm",
               "blockId": "pcpe-agente-2027:rlm:b04",
               "cycle": 1,
-              "questionTarget": 120,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m04:rlm:b15",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b15",
+              "cycle": 1,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m04:rlm:b16",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b16",
+              "cycle": 1,
+              "questionTarget": 40,
               "questionLinks": []
             },
             {
@@ -894,7 +1059,31 @@
               "disciplineId": "pcpe-agente-2027:rlm",
               "blockId": "pcpe-agente-2027:rlm:b05",
               "cycle": 1,
-              "questionTarget": 120,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m05:rlm:b17",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b17",
+              "cycle": 1,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m05:rlm:b18",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b18",
+              "cycle": 1,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m05:rlm:b19",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b19",
+              "cycle": 1,
+              "questionTarget": 30,
               "questionLinks": []
             },
             {
@@ -1019,7 +1208,39 @@
               "disciplineId": "pcpe-agente-2027:rlm",
               "blockId": "pcpe-agente-2027:rlm:b06",
               "cycle": 1,
-              "questionTarget": 120,
+              "questionTarget": 24,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m06:rlm:b20",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b20",
+              "cycle": 1,
+              "questionTarget": 24,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m06:rlm:b21",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b21",
+              "cycle": 1,
+              "questionTarget": 24,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m06:rlm:b22",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b22",
+              "cycle": 1,
+              "questionTarget": 24,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m06:rlm:b23",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b23",
+              "cycle": 1,
+              "questionTarget": 24,
               "questionLinks": []
             },
             {
@@ -1136,7 +1357,23 @@
               "disciplineId": "pcpe-agente-2027:rlm",
               "blockId": "pcpe-agente-2027:rlm:b01",
               "cycle": 2,
-              "questionTarget": 120,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m07:rlm:b07",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b07",
+              "cycle": 2,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m07:rlm:b08",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b08",
+              "cycle": 2,
+              "questionTarget": 40,
               "questionLinks": []
             },
             {
@@ -1253,7 +1490,31 @@
               "disciplineId": "pcpe-agente-2027:rlm",
               "blockId": "pcpe-agente-2027:rlm:b02",
               "cycle": 2,
-              "questionTarget": 120,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m08:rlm:b09",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b09",
+              "cycle": 2,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m08:rlm:b10",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b10",
+              "cycle": 2,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m08:rlm:b11",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b11",
+              "cycle": 2,
+              "questionTarget": 30,
               "questionLinks": []
             },
             {
@@ -1378,7 +1639,31 @@
               "disciplineId": "pcpe-agente-2027:rlm",
               "blockId": "pcpe-agente-2027:rlm:b03",
               "cycle": 2,
-              "questionTarget": 120,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m09:rlm:b12",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b12",
+              "cycle": 2,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m09:rlm:b13",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b13",
+              "cycle": 2,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m09:rlm:b14",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b14",
+              "cycle": 2,
+              "questionTarget": 30,
               "questionLinks": []
             },
             {
@@ -1479,7 +1764,23 @@
               "disciplineId": "pcpe-agente-2027:rlm",
               "blockId": "pcpe-agente-2027:rlm:b04",
               "cycle": 2,
-              "questionTarget": 120,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m10:rlm:b15",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b15",
+              "cycle": 2,
+              "questionTarget": 40,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m10:rlm:b16",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b16",
+              "cycle": 2,
+              "questionTarget": 40,
               "questionLinks": []
             },
             {
@@ -1580,7 +1881,31 @@
               "disciplineId": "pcpe-agente-2027:rlm",
               "blockId": "pcpe-agente-2027:rlm:b05",
               "cycle": 2,
-              "questionTarget": 120,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m11:rlm:b17",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b17",
+              "cycle": 2,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m11:rlm:b18",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b18",
+              "cycle": 2,
+              "questionTarget": 30,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m11:rlm:b19",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b19",
+              "cycle": 2,
+              "questionTarget": 30,
               "questionLinks": []
             },
             {
@@ -1681,7 +2006,39 @@
               "disciplineId": "pcpe-agente-2027:rlm",
               "blockId": "pcpe-agente-2027:rlm:b06",
               "cycle": 2,
-              "questionTarget": 120,
+              "questionTarget": 24,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m12:rlm:b20",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b20",
+              "cycle": 2,
+              "questionTarget": 24,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m12:rlm:b21",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b21",
+              "cycle": 2,
+              "questionTarget": 24,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m12:rlm:b22",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b22",
+              "cycle": 2,
+              "questionTarget": 24,
+              "questionLinks": []
+            },
+            {
+              "id": "pcpe-agente-2027:m12:rlm:b23",
+              "disciplineId": "pcpe-agente-2027:rlm",
+              "blockId": "pcpe-agente-2027:rlm:b23",
+              "cycle": 2,
+              "questionTarget": 24,
               "questionLinks": []
             },
             {
