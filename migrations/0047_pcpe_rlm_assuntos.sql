@@ -2,6 +2,9 @@
 -- assuntos cada (ex.: "Argumentação, proposições e tabelas-verdade"). Agora são 23.
 -- O bloco antigo vira o primeiro assunto do grupo e os outros ganham bloco novo. Os assuntos do grupo ficam na
 -- mesma meta e dividem por igual as questões que o grupo já tinha (resto na última): o total da meta não muda.
+-- Nos planos ativos com blocos pequenos, cada assunto fica com o tamanho do bloco antigo, até 15 questões, em vez de
+-- dividi-las (escolha do Pedro): o plano com 15 por meta passa a ter 15 por assunto, 45 a 75 por meta. O total da
+-- semana em "Questões por bloco" acompanha (4 blocos), para reorganizar depois não encolher a matéria.
 -- Nos planos ativos, só muda tarefa-base intocada (sem sessão, caderno, questões do banco, instrução ou
 -- complemento). Exceção: repetição do bloco em outra meta que só tem o mesmo caderno da tarefa já estudada também
 -- se divide e fica sem caderno, porque aquele caderno mistura os assuntos; ele continua na tarefa estudada.
@@ -201,7 +204,8 @@ INSERT INTO plan_tasks (id, assignment_id, week_id, kind, template_task_id, bloc
 SELECT lower(hex(randomblob(16))), t.assignment_id, t.week_id, 'base',
   CASE WHEN t.template_task_id IS NULL THEN NULL ELSE t.template_task_id || ':' || l.code END,
   nb.id, t.discipline_id, t.discipline_name, t.cycle,
-  CASE WHEN l.idx = l.n - 1 THEN t.question_target - (t.question_target / l.n) * (l.n - 1) ELSE t.question_target / l.n END,
+  CASE WHEN t.question_target / l.n < 15 THEN MIN(t.question_target, 15)
+    WHEN l.idx = l.n - 1 THEN t.question_target - (t.question_target / l.n) * (l.n - 1) ELSE t.question_target / l.n END,
   '[]', nb.discipline_position * 100 + nb.position, t.created_by,
   strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), t.released, t.manual_order, t.ignored
 FROM _m0047_task e
@@ -213,7 +217,8 @@ JOIN plan_blocks nb ON nb.assignment_id = t.assignment_id AND nb.template_block_
 UPDATE plan_tasks SET
   block_id = (SELECT nb.id FROM _m0047_task e JOIN plan_blocks nb ON nb.assignment_id = e.assignment_id
     AND nb.template_block_id = e.disc || ':' || e.grp WHERE e.task_id = plan_tasks.id),
-  question_target = question_target / (SELECT l.n FROM _m0047_task e JOIN _m0047_law l ON l.disc = e.disc AND l.grp = e.grp AND l.idx = 0
+  question_target = (SELECT MAX(plan_tasks.question_target / l.n, MIN(plan_tasks.question_target, 15))
+    FROM _m0047_task e JOIN _m0047_law l ON l.disc = e.disc AND l.grp = e.grp AND l.idx = 0
     WHERE e.task_id = plan_tasks.id),
   links = '[]',
   updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
@@ -222,6 +227,10 @@ WHERE id IN (SELECT task_id FROM _m0047_task);
 UPDATE plan_tasks SET position = (SELECT b.discipline_position * 100 + b.position FROM plan_blocks b WHERE b.id = plan_tasks.block_id)
 WHERE kind = 'base' AND block_id IS NOT NULL
   AND EXISTS (SELECT 1 FROM _m0047_task e WHERE e.assignment_id = plan_tasks.assignment_id AND e.disc = plan_tasks.discipline_id);
+
+UPDATE plan_discipline_settings SET weekly_target = MAX(weekly_target, per_block * 4)
+WHERE per_block <= 15 AND EXISTS (SELECT 1 FROM _m0047_task e
+  WHERE e.assignment_id = plan_discipline_settings.assignment_id AND e.disc = plan_discipline_settings.discipline_id);
 
 DROP TABLE _m0047_keep;
 DROP TABLE _m0047_task;

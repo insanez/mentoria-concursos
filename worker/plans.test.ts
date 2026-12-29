@@ -1551,7 +1551,7 @@ describe('edital a partir dos planos', () => {
       expect(topicsOf(again, 2)).toEqual([['Razão e proporção.', 60], ['Divisão proporcional.', 60]]);
     });
 
-    it('repetição com o mesmo caderno do bloco já estudado também se divide, sem o caderno misturado', async () => {
+    it('blocos de 15 ficam com 15 por assunto, e a repetição do bloco já estudado perde o caderno misturado', async () => {
       // Como o plano do aluno: um bloco de 15 por meta, com o caderno repetido nas outras voltas.
       const id = await assignOld();
       await ok(mentor, 'regeneratePlan', id, { from_week: 1, per_block: { [PCPE_RLM]: 15 }, weekly_target: { [PCPE_RLM]: 15 } });
@@ -1568,12 +1568,20 @@ describe('edital a partir dos planos', () => {
       const d = await ok<PlanDetail>(mentor, 'getPlan', id);
       expect(topicsOf(d, 4)).toEqual([[PCPE_RLM_GROUPS.b04.topic, 15]]);
       expect(d.tasks.find((t) => t.id === at(4).id)!.links).toEqual(JSON.parse(CADERNO));
-      expect(topicsOf(d, 10)).toEqual([['Proposições lógicas.', 5], ['Tabelas-verdade.', 5], ['Lógica de argumentação.', 5]]);
+      expect(topicsOf(d, 10)).toEqual([['Proposições lógicas.', 15], ['Tabelas-verdade.', 15], ['Lógica de argumentação.', 15]]);
       const week10 = d.weeks.find((w) => w.number === 10)!.id;
       for (const t of d.tasks.filter((x) => x.week_id === week10 && x.discipline_id === PCPE_RLM)) expect(t.links).toEqual([]);
-      for (const w of d.weeks) expect(topicsOf(d, w.number).reduce((n, t) => n + Number(t[1]), 0)).toBe(15);
+      expect(d.weeks.map((w) => topicsOf(d, w.number).reduce((n, t) => n + Number(t[1]), 0))).toEqual([45, 60, 60, 15, 60, 75, 45, 60, 60, 45, 60, 75]);
+      expect(d.disciplines.find((x) => x.discipline_id === PCPE_RLM)).toMatchObject({ weekly_target: 60, per_block: 15 });
       expect(d.sessions).toHaveLength(1);
       expect(await importPlanTemplates(db)).toMatchObject({ inserted: 0, updated: 0 });
+
+      // Mexer em "Questões por bloco" de outra matéria não encolhe Raciocínio Lógico.
+      await ok(mentor, 'regeneratePlan', id, { from_week: 5 });
+      const again = await ok<PlanDetail>(mentor, 'getPlan', id);
+      expect(topicsOf(again, 5)).toEqual([
+        ['Equivalências lógicas.', 15], ['Negações e leis de De Morgan.', 15], ['Diagramas lógicos.', 15], ['Lógica de primeira ordem.', 15],
+      ]);
     });
   });
 
