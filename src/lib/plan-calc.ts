@@ -461,13 +461,14 @@ export interface RegenerationResult {
 }
 
 /**
- * Blocos agrupados que foram divididos em uma lei por bloco (PPPE, migrations 0026 e 0027; PCPE, 0043):
- * a reorganização não os programa de novo e, se a última tarefa mantida for um deles, continua depois da
+ * Blocos agrupados que foram divididos em uma lei ou um assunto por bloco (PPPE, migrations 0026 e 0027;
+ * PCPE, 0043 e 0047): a reorganização não os programa de novo e, se a última tarefa mantida for um deles, continua depois da
  * última lei do grupo. Chave e valor são ids de bloco do modelo (`template_block_id`).
  */
 const PPPE_LAW = 'pppe-policial-penal-2027:legislacao-especial';
 const PCPE_PENAL = 'pcpe-agente-2027:penal';
 const PCPE_STATE = 'pcpe-agente-2027:legislacao-estadual';
+const PCPE_RLM = 'pcpe-agente-2027:rlm';
 export const GROUPED_BLOCK_LAST_LAW: Record<string, string> = {
   [`${PPPE_LAW}:b01`]: `${PPPE_LAW}:b09`,
   [`${PPPE_LAW}:b01:agrupado`]: `${PPPE_LAW}:b09`,
@@ -481,6 +482,12 @@ export const GROUPED_BLOCK_LAST_LAW: Record<string, string> = {
   [`${PCPE_PENAL}:b07:agrupado`]: `${PCPE_PENAL}:b15`,
   [`${PCPE_PENAL}:b08:agrupado`]: `${PCPE_PENAL}:b17`,
   [`${PCPE_STATE}:b06:agrupado`]: `${PCPE_STATE}:b07`,
+  [`${PCPE_RLM}:b01:agrupado`]: `${PCPE_RLM}:b08`,
+  [`${PCPE_RLM}:b02:agrupado`]: `${PCPE_RLM}:b11`,
+  [`${PCPE_RLM}:b03:agrupado`]: `${PCPE_RLM}:b14`,
+  [`${PCPE_RLM}:b04:agrupado`]: `${PCPE_RLM}:b16`,
+  [`${PCPE_RLM}:b05:agrupado`]: `${PCPE_RLM}:b19`,
+  [`${PCPE_RLM}:b06:agrupado`]: `${PCPE_RLM}:b23`,
 };
 
 /**
