@@ -32,6 +32,7 @@ import {
   queuedInPlan,
   summarizeWeek,
 } from '../src/lib/plan-calc';
+import { addDaysIso, startOfDayInZone } from '../src/lib/srs';
 import { STUDENT_QUESTIONS_ENABLED } from '../src/lib/question-types';
 import type { PlanStudy, PlanStudyGoals } from '../src/lib/rank';
 import type { ResourceLink } from '../src/types/database';
@@ -362,6 +363,35 @@ export async function planStudy(db: Db, studentId: string | null): Promise<PlanS
       wrong: Number(b.wrong),
       blank: 0,
     })),
+  };
+}
+
+/**
+ * Flashcards do quadro "Hoje" (cartão do topo): cards diferentes estudados em cada um dos últimos
+ * 7 dias (horário de Maceió) e quantos estão para hoje. `studentId` nulo = todos (mentor).
+ */
+export async function cardStudy(db: Db, studentId: string | null, now: Date = new Date()): Promise<Pick<PlanStudy, 'cards' | 'cardsDue'>> {
+  const today = todayInZone(PLAN_TIMEZONE, now);
+  const since = startOfDayInZone(addDaysIso(today, -6), PLAN_TIMEZONE);
+  const dayEnd = startOfDayInZone(addDaysIso(today, 1), PLAN_TIMEZONE);
+  const mine = studentId ? 'AND student_id = ?' : '';
+  const all = async (sql: string, first: string) =>
+    (await db.prepare(sql).bind(...(studentId ? [first, studentId] : [first])).all<Row>()).results ?? [];
+  const [days, due] = await Promise.all([
+    all(
+      `SELECT student_id, date(reviewed_at, '-3 hours') AS day, COUNT(DISTINCT card_id) AS n
+       FROM flashcard_reviews WHERE reviewed_at >= ? ${mine} GROUP BY 1, 2`,
+      since,
+    ),
+    all(
+      `SELECT student_id, COUNT(*) AS n FROM flashcards
+       WHERE suspended = 0 AND (state = 'new' OR due_at < ?) ${mine} GROUP BY student_id`,
+      dayEnd,
+    ),
+  ]);
+  return {
+    cards: days.map((r) => ({ student_id: String(r.student_id), date: String(r.day), count: Number(r.n) })),
+    cardsDue: due.map((r) => ({ student_id: String(r.student_id), count: Number(r.n) })),
   };
 }
 

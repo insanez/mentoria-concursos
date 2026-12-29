@@ -24,7 +24,7 @@ export function StreakStrip({ streak }: { streak: StreakResult }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center gap-3 px-3 py-2 text-left"
+        className="flex w-full items-center gap-2 px-3 py-2 text-left sm:gap-3"
       >
         <span className="flex items-center gap-1">
           <Flame className={cn('h-5 w-5', active ? 'fill-orange-400 text-orange-500' : 'text-muted-foreground')} />
@@ -44,11 +44,13 @@ export function StreakStrip({ streak }: { streak: StreakResult }) {
           ))}
         </span>
 
-        <span className="text-right leading-tight">
+        <span className="shrink-0 whitespace-nowrap text-right leading-tight">
           <span className={cn('block text-xs font-semibold', todayDone ? 'text-orange-600 dark:text-orange-400' : '')}>
-            {streak.todayQuestions}/{streak.dailyMin}
+            {todayDone ? 'feito ✓' : 'faltam'}
           </span>
-          <span className="block text-[10px] text-muted-foreground">hoje</span>
+          <span className="block text-[10px] text-muted-foreground">
+            {todayDone ? 'hoje' : `${streak.dailyMin - streak.todayQuestions} hoje`}
+          </span>
         </span>
       </button>
 

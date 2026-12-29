@@ -4,28 +4,28 @@ import { getTodayKey } from '@/lib/domain';
 import { useMentoria } from '@/lib/mentoria-context';
 import { computeStudentRank, computeStudyTime, rankInput } from '@/lib/rank';
 import { computeStreak } from '@/lib/streak';
+import { computeDailyStudy, formatHours } from '@/lib/daily-study';
 import { cn } from '@/lib/utils';
 import { StreakStrip } from './streak-strip';
+import { TodayStrip } from './today-strip';
 
 function joinPt(items: string[]): string {
   if (items.length <= 1) return items[0] ?? '';
   return `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}`;
 }
 
-/** Horas no formato do cartão: 86h40, 3h, 45min. */
-function formatHours(total: number): string {
-  const m = Math.max(0, Math.round(total));
-  const h = Math.floor(m / 60);
-  const rest = m % 60;
-  if (h === 0) return rest === 0 ? '0h' : `${rest}min`;
-  return rest === 0 ? `${h}h` : `${h}h${String(rest).padStart(2, '0')}`;
-}
-
 /**
  * Cartão do topo com rank, questões, horas e dias seguidos.
  * O aluno vê o próprio; o mentor (`studentName`) vê o do aluno ativo, com os mesmos números.
  */
-export function StudentRankCard({ studentName }: { studentName?: string } = {}) {
+export function StudentRankCard({
+  studentName,
+  onStudyFlashcards,
+}: {
+  studentName?: string;
+  /** Aluno: abre a sessão com os flashcards de hoje. */
+  onStudyFlashcards?: () => void;
+} = {}) {
   const { session, activeStudentId, logs, activities, topics, planStudy, rankSettings } = useMentoria();
   // Registros avulsos + sessões e blocos do plano semanal.
   const study = useMemo(
@@ -41,6 +41,7 @@ export function StudentRankCard({ studentName }: { studentName?: string } = {}) 
     () => computeStudyTime(activeStudentId, study.logs, planStudy, getTodayKey(), rankSettings.windowDays),
     [activeStudentId, study.logs, planStudy, rankSettings.windowDays],
   );
+  const daily = useMemo(() => computeDailyStudy(activeStudentId, study.logs, planStudy, getTodayKey()), [activeStudentId, study.logs, planStudy]);
   if (!session) return null;
   const firstName = session.profile.full_name.split(' ')[0] || session.profile.full_name;
   const { stats } = result;
@@ -74,6 +75,8 @@ export function StudentRankCard({ studentName }: { studentName?: string } = {}) 
           </div>
         </div>
       </div>
+
+      <TodayStrip daily={daily} onStudyFlashcards={onStudyFlashcards} />
 
       <div className="mt-3 grid grid-cols-2 gap-2">
         <RingStat

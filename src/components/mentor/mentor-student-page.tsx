@@ -51,7 +51,11 @@ export function MentorStudentPage({
   /** Abre a tela Resolver no bloco (id do bloco do modelo). */
   onOpenQuestions?: (templateBlockId: string) => void;
 }) {
-  const { activeStudentId, students, settings } = useMentoria();
+  const { activeStudentId, students, settings, refreshData } = useMentoria();
+  // Ao abrir o Desempenho, busca de novo: o quadro "Hoje" muda enquanto o aluno estuda.
+  useEffect(() => {
+    if (section === 'performance') void refreshData();
+  }, [section, activeStudentId, refreshData]);
   const student = students.find((s) => s.id === activeStudentId) ?? null;
   const { detail: loaded, loading, reload } = useActivePlan(activeStudentId, true);
   // Ao trocar de aluno, o plano do anterior não pode aparecer (nem ser ajustado) enquanto o novo carrega.

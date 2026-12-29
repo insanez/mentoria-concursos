@@ -27,7 +27,8 @@ import { DeckRow, DeckTableHeader, ErrorBox, Kpi, SectionTabs } from './deck-par
 import { FlashcardStatsView } from './flashcard-stats-view';
 import { StudySession } from './study-session';
 
-export interface FlashcardFocus extends DeckFilter {
+/** Sem matéria = todos os cards (atalho "Estudar" do quadro Hoje). */
+export interface FlashcardFocus extends Partial<DeckFilter> {
   /** Abrir direto a sessão de estudo. */
   study?: boolean;
   /** Abrir direto o treino livre (os de hoje já estão em dia). */
@@ -140,7 +141,7 @@ export function FlashcardsPage({
   // Atalho vindo do plano ("Fazer flashcards deste assunto").
   useEffect(() => {
     if (!focus || !data) return;
-    const filter = { subject: focus.subject, topic: focus.topic ?? null };
+    const filter = focus.subject ? { subject: focus.subject, topic: focus.topic ?? null } : null;
     if (focus.study) startStudy(filter, data);
     else if (focus.practice) startPractice(filter, data);
     else setView({ kind: 'cards', filter });

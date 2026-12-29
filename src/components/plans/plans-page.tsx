@@ -139,7 +139,7 @@ export function PlansPage({
   if (isLocalDevMode) {
     return (
       <div className="space-y-2">
-        {!isMentor ? <StudentRankCard /> : null}
+        {!isMentor ? <StudentRankCard onStudyFlashcards={onOpenFlashcards ? () => onOpenFlashcards({ study: true }) : undefined} /> : null}
         <h1 className="text-lg font-semibold">{isMentor ? 'Planos semanais' : 'Meu plano semanal'}</h1>
         <p className="text-sm text-muted-foreground">
           Os planos semanais usam o banco D1. Rode <code>npm run cf:dev</code> para testá-los localmente.
@@ -152,7 +152,7 @@ export function PlansPage({
 
   return (
     <div className="space-y-4">
-      {!isMentor ? <StudentRankCard /> : null}
+      {!isMentor ? <StudentRankCard onStudyFlashcards={onOpenFlashcards ? () => onOpenFlashcards({ study: true }) : undefined} /> : null}
       {!isMentor && onOpenRanking ? <MockExamTutorial onOpenRanking={onOpenRanking} /> : null}
       {!isMentor ? (
       <div className="flex flex-wrap items-start justify-between gap-2">

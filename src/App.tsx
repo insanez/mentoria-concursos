@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { FlashcardFocus } from '@/components/flashcards/flashcards-page';
 import { MentorStudentPage, type StudentSection } from '@/components/mentor/mentor-student-page';
 import { RankSettingsCard } from '@/components/mentor/rank-settings-card';
@@ -122,12 +122,20 @@ const SETTINGS_TABS: { id: MentorTab; label: string }[] = [
 ];
 
 function AuthenticatedRouter() {
-  const { session, authLoading, setActiveStudentId } = useMentoria();
+  const { session, authLoading, setActiveStudentId, refreshData } = useMentoria();
   const { url, navigate } = useUrl();
   const solve = parseSolveUrl(url);
   const mentorTab: MentorTab = solve ? 'questions' : mentorTabFromPath(url.pathname);
   const studentSection: StudentSection = studentSectionFromPath(url.pathname);
   const studentTab: StudentTab = studentTabFromPath(url.pathname);
+  // Ao sair dos flashcards, o quadro "Hoje" do aluno (estudados e quantos faltam) é atualizado.
+  const isStudent = session?.profile.role === 'student';
+  const previousTab = useRef(studentTab);
+  useEffect(() => {
+    const left = previousTab.current === 'flashcards' && studentTab !== 'flashcards';
+    previousTab.current = studentTab;
+    if (left && isStudent) void refreshData();
+  }, [studentTab, isStudent, refreshData]);
   const rankingNav = {
     view: rankingViewFromPath(url.pathname),
     onViewChange: (view: RankingView) => navigate(rankingViewPath(view)),

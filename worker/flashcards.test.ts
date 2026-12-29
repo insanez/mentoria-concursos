@@ -343,4 +343,36 @@ describe('visão do mentor', () => {
     expect((await rpc(mentor, 'mentorFlashcardDecks', 'mentor-1')).status).toBe(404);
     expect((await rpc(mentor, 'mentorFlashcardDecks')).status).toBe(400);
   });
+
+  it('quadro Hoje: cards diferentes por dia e quantos faltam, para o aluno e o mentor', async () => {
+    const a = await ok<Flashcard>(student, 'createFlashcard', ceCard);
+    const b = await ok<Flashcard>(student, 'createFlashcard', ceCard);
+    await ok<Flashcard>(student, 'createFlashcard', ceCard);
+    const now = Date.now();
+    const review = (cardId: string, at: number) =>
+      db
+        .prepare(
+          `INSERT INTO flashcard_reviews (id, card_id, student_id, rating, correct, prev_state, interval_days, reviewed_at)
+           VALUES (?, ?, 'aluno-1', 3, 1, 'new', 1, ?)`,
+        )
+        .bind(crypto.randomUUID(), cardId, new Date(at).toISOString())
+        .run();
+    // Repetir o mesmo card no dia conta uma vez; antes dos 7 dias não entra.
+    await review(a.id, now);
+    await review(a.id, now);
+    await review(b.id, now);
+    await review(b.id, now - 10 * 86_400_000);
+    await db.prepare("UPDATE flashcards SET state = 'review', due_at = ? WHERE id IN (?, ?)")
+      .bind(new Date(now + 3 * 86_400_000).toISOString(), a.id, b.id).run();
+    type Data = { planStudy: { cards: unknown[]; cardsDue: unknown[] } };
+    const mine = (await ok<Data>(student, 'fetchAllData')).planStudy;
+    const today = new Date(now - 3 * 3_600_000).toISOString().slice(0, 10);
+    expect(mine.cards).toEqual([{ student_id: 'aluno-1', date: today, count: 2 }]);
+    expect(mine.cardsDue).toEqual([{ student_id: 'aluno-1', count: 1 }]);
+    const all = (await ok<Data>(mentor, 'fetchAllData')).planStudy;
+    expect(all.cards).toEqual(mine.cards);
+    expect(all.cardsDue).toEqual(mine.cardsDue);
+    const outro = (await ok<Data>(other, 'fetchAllData')).planStudy;
+    expect(outro).toMatchObject({ cards: [], cardsDue: [] });
+  });
 });

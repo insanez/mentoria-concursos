@@ -116,6 +116,16 @@ export interface PlanStudy {
    * Contam no total de questões, no acerto e nos dias seguidos, mas não nas metas do plano.
    */
   bank?: PlanStudySession[];
+  /** Flashcards estudados por dia nos últimos dias (card diferente, como no ranking). */
+  cards?: CardStudyDay[];
+  /** Flashcards novos ou vencidos até o fim de hoje, por aluno. */
+  cardsDue?: { student_id: string; count: number }[];
+}
+
+export interface CardStudyDay {
+  student_id: string;
+  date: string;
+  count: number;
 }
 
 /** Sessões do plano e respostas do banco de questões de um aluno, juntas. */
