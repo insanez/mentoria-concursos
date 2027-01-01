@@ -35,8 +35,9 @@ export const plansApi = {
   updateSession: (sessionId: string, input: Omit<CreatePlanSessionInput, 'task_id'>) =>
     rpcCall<PlanSession>('updatePlanSession', sessionId, input),
   deleteSession: (sessionId: string) => rpcCall<void>('deletePlanSession', sessionId),
-  setEssay: (weekId: string, submitted: boolean, notes?: string | null) =>
-    rpcCall<void>('setEssaySubmitted', weekId, submitted, notes),
+  /** `extra`: tempo que levou (minutos) e data da entrega (padrão: hoje). */
+  setEssay: (weekId: string, submitted: boolean, extra?: { minutes?: number | null; date?: string }) =>
+    rpcCall<void>('setEssaySubmitted', weekId, submitted, null, extra ?? null),
   setWeekReleased: (weekId: string, released: boolean, withTasks = false) =>
     rpcCall<void>('setWeekReleased', weekId, released, withTasks),
   setTaskReleased: (taskId: string, released: boolean) => rpcCall<void>('setTaskReleased', taskId, released),

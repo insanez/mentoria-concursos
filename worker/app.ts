@@ -19,6 +19,7 @@ import { MOCK_EXAM_RPC_METHODS, MockExamService, type MockExamRpcMethod } from '
 import { NOTIFICATION_RPC_METHODS, NotificationService, type NotificationRpcMethod } from './notifications';
 import { PLAN_RPC_METHODS, PlanService, type PlanRpcMethod } from './plans';
 import { RANKING_RPC_METHODS, RankingService, type RankingRpcMethod } from './ranking';
+import { STUDY_TIME_RPC_METHODS, StudyTimeService, type StudyTimeRpcMethod } from './study-time';
 import { QUESTION_RPC_METHODS, QuestionBankService, STUDENT_QUESTION_METHODS, type QuestionRpcMethod } from './questions';
 import { MentoriaService, RPC_METHODS, type RpcMethod } from './service';
 
@@ -149,6 +150,12 @@ export async function handleApi(request: Request, env: AppEnv): Promise<Response
       if (typeof body.method === 'string' && (MOCK_EXAM_RPC_METHODS as readonly string[]).includes(body.method)) {
         const mocks = new MockExamService(env.DB, user);
         const mockFn = mocks[body.method as MockExamRpcMethod] as (...a: unknown[]) => Promise<unknown>;
+        const result = await mockFn.apply(mocks, args);
+        return json({ result: result ?? null });
+      }
+      if (typeof body.method === 'string' && (STUDY_TIME_RPC_METHODS as readonly string[]).includes(body.method)) {
+        const mocks = new StudyTimeService(env.DB, user);
+        const mockFn = mocks[body.method as StudyTimeRpcMethod] as (...a: unknown[]) => Promise<unknown>;
         const result = await mockFn.apply(mocks, args);
         return json({ result: result ?? null });
       }

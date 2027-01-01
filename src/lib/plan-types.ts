@@ -56,6 +56,8 @@ export interface PlanWeek {
   essay_topic: string | null;
   essay_submitted_at: string | null;
   essay_notes: string | null;
+  /** Tempo que levou a redação, em minutos. */
+  essay_minutes?: number | null;
   /** Liberada pelo mentor para o aluno. */
   released: boolean;
   /** Quando o aluno viu a meta pela primeira vez; depois disso ela não volta a fechar. */
@@ -108,6 +110,8 @@ export interface PlanSession {
   logged_by_mentor?: number;
   /** Tempo da sessão em minutos (opcional). */
   duration_minutes?: number | null;
+  /** O que foi feito; teoria e videoaula não têm questões (resolved = 0). Ausente = questões. */
+  study_kind?: StudyKind;
   /** 1 quando a sessão vem das respostas no banco de questões (uma por dia e tarefa). */
   from_question_bank?: number;
 }
@@ -217,6 +221,17 @@ export interface CreateManualTaskInput {
   replaces_task_id?: string | null;
 }
 
+/** Tempo de flashcards registrado pelo cronômetro. */
+export interface FlashcardTimeEntry {
+  id: string;
+  minutes: number;
+}
+
+/** O que o aluno fez no bloco: questões (padrão), só teoria ou videoaula. */
+export const STUDY_KINDS = ['questoes', 'teoria', 'videoaula'] as const;
+export type StudyKind = (typeof STUDY_KINDS)[number];
+export const STUDY_KIND_LABEL: Record<StudyKind, string> = { questoes: 'Questões', teoria: 'Só teoria', videoaula: 'Videoaula' };
+
 export interface CreatePlanSessionInput {
   task_id: string;
   session_date?: string;
@@ -226,6 +241,8 @@ export interface CreatePlanSessionInput {
   notes?: string | null;
   /** Tempo que levou, em minutos (opcional). */
   duration_minutes?: number | null;
+  /** Ausente = questões. Em teoria e videoaula os acertos e erros são ignorados e o tempo é obrigatório. */
+  study_kind?: StudyKind;
 }
 
 export interface PlanDisciplineVolume {

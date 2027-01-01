@@ -118,6 +118,8 @@ export interface PlanStudy {
   bank?: PlanStudySession[];
   /** Flashcards estudados por dia nos últimos dias (card diferente, como no ranking). */
   cards?: CardStudyDay[];
+  /** Tempo de simulado, redação e flashcards, por dia (fora das sessões do plano). */
+  times?: { student_id: string; date: string; minutes: number }[];
   /** Flashcards novos ou vencidos até o fim de hoje, por aluno. */
   cardsDue?: { student_id: string; count: number }[];
 }
@@ -201,6 +203,11 @@ export function computeStudyTime(
     const m = s.minutes ?? 0;
     minutes += m;
     if (m > 0) days.add(s.session_date);
+  }
+  for (const t of plan?.times ?? []) {
+    if (t.student_id !== studentId || !inWindow(t.date)) continue;
+    minutes += t.minutes;
+    days.add(t.date);
   }
   return { minutes, activeDays: days.size };
 }

@@ -27,7 +27,7 @@ export function notificationNumbers(n: MentorNotification): string {
   if (n.kind === 'student_idle') return 'Mande uma mensagem';
   const [one, many] = n.kind === 'flashcards' ? ['resposta', 'respostas'] : ['questão', 'questões'];
   const q = `${n.resolved.toLocaleString('pt-BR')} ${n.resolved === 1 ? one : many}`;
-  if (n.resolved <= 0) return q;
+  if (n.resolved <= 0) return n.kind === 'task_done' || n.kind === 'week_done' ? 'sem questões (teoria ou videoaula)' : q;
   return `${q}, ${Math.round((n.correct / n.resolved) * 100)}%`;
 }
 

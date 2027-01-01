@@ -151,6 +151,8 @@ export class RankingService {
         days: [
           ...input.logs.map((l) => ({ date: l.logged_date, questions: l.total_questions })),
           ...daysOf(minutesRows, id, 'minutes'),
+          // Tempo de simulado, redação e flashcards.
+          ...(study.times ?? []).filter((t) => t.student_id === id).map((t) => ({ date: t.date, minutes: t.minutes })),
           ...daysOf(cardRows, id, 'flashcards'),
           ...daysOf(essayRows, id, 'essays'),
           ...daysOf(mockRows, id, 'mock_exams'),

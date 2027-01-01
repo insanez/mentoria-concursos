@@ -5,6 +5,7 @@ import { PLAN_TIMEZONE, todayInZone } from '../src/lib/plan-calc';
 import type { AuthUser } from './auth';
 import { newId, nowIso, type Db } from './db';
 import { HttpError } from './http';
+import { optionalMinutes } from './study-time';
 
 export const MOCK_EXAM_RPC_METHODS = ['listMockExams', 'saveMockExam', 'deleteMockExam'] as const;
 export type MockExamRpcMethod = (typeof MOCK_EXAM_RPC_METHODS)[number];
@@ -40,6 +41,7 @@ function mapMockExam(r: Row): MockExam {
     blank: Number(r.blank),
     score: Number(r.score),
     max_score: Number(r.max_score),
+    duration_minutes: r.duration_minutes ? Number(r.duration_minutes) : null,
     created_by_mentor: Number(r.created_by_mentor) === 1,
   };
 }
@@ -112,23 +114,26 @@ export class MockExamService {
     if (value > max) throw new HttpError(400, 'A nota não pode passar da nota máxima.');
     if (value < 0 && kind !== 'certo_errado') throw new HttpError(400, 'A nota não pode ser negativa em múltipla escolha.');
 
+    // Sem o campo (página aberta antes da novidade), a edição mantém o tempo já informado.
+    const duration = data.duration_minutes === undefined ? (current?.duration_minutes ?? null) : optionalMinutes(data.duration_minutes);
+
     const now = nowIso();
     if (current) {
       await this.db
         .prepare(
-          `UPDATE mock_exams SET title = ?, kind = ?, exam_date = ?, correct = ?, wrong = ?, blank = ?, score = ?, max_score = ?, updated_at = ?
+          `UPDATE mock_exams SET title = ?, kind = ?, exam_date = ?, correct = ?, wrong = ?, blank = ?, score = ?, max_score = ?, duration_minutes = ?, updated_at = ?
            WHERE id = ?`,
         )
-        .bind(title, kind, examDate, correct, wrong, blank, value, max, now, current.id)
+        .bind(title, kind, examDate, correct, wrong, blank, value, max, duration, now, current.id)
         .run();
       return;
     }
     await this.db
       .prepare(
-        `INSERT INTO mock_exams (id, student_id, title, kind, exam_date, correct, wrong, blank, score, max_score, created_by_mentor, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO mock_exams (id, student_id, title, kind, exam_date, correct, wrong, blank, score, max_score, duration_minutes, created_by_mentor, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
-      .bind(newId(), student, title, kind, examDate, correct, wrong, blank, value, max, this.isMentor ? 1 : 0, now, now)
+      .bind(newId(), student, title, kind, examDate, correct, wrong, blank, value, max, duration, this.isMentor ? 1 : 0, now, now)
       .run();
   }
 

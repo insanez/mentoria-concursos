@@ -42,6 +42,7 @@ export function computeDailyStudy(
   };
   for (const l of logs) add(l.logged_date, 'questions', l.total_questions);
   for (const s of plan?.sessions ?? []) if (s.student_id === studentId) add(s.session_date, 'minutes', s.minutes ?? 0);
+  for (const t of plan?.times ?? []) if (t.student_id === studentId) add(t.date, 'minutes', t.minutes);
   for (const c of plan?.cards ?? []) if (c.student_id === studentId) add(c.date, 'flashcards', c.count);
   return {
     days,
