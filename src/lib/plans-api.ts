@@ -23,7 +23,7 @@ export const plansApi = {
   get: (assignmentId: string) => rpcCall<PlanDetail>('getPlan', assignmentId),
   updateWeek: (
     weekId: string,
-    patch: { start_date?: string; end_date?: string; essay_topic?: string | null },
+    patch: { start_date?: string; end_date?: string; essay_topic?: string | null; essay_questions?: string[] },
   ) => rpcCall<void>('updatePlanWeek', weekId, patch),
   updateBlock: (blockId: string, patch: { topic?: string; article_range?: string | null }) =>
     rpcCall<void>('updatePlanBlock', blockId, patch),

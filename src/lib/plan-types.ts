@@ -46,6 +46,9 @@ export interface PlanBlock {
   article_range: string | null;
 }
 
+/** Toda proposta do Cebraspe pede três aspectos. */
+export const ESSAY_QUESTION_COUNT = 3;
+
 export interface PlanWeek {
   id: string;
   assignment_id: string;
@@ -54,6 +57,8 @@ export interface PlanWeek {
   end_date: string;
   question_target: number;
   essay_topic: string | null;
+  /** Perguntas (aspectos) para desenvolver sobre o tema, no padrão do Cebraspe; vazio = só o tema. */
+  essay_questions?: string[];
   essay_submitted_at: string | null;
   essay_notes: string | null;
   /** Tempo que levou a redação, em minutos. */

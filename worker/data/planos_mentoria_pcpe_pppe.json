@@ -637,7 +637,12 @@
           ],
           "essay": {
             "id": "pcpe-agente-2027:m01:redacao",
-            "topic": "Integração dos órgãos de segurança pública"
+            "topic": "Integração dos órgãos de segurança pública",
+            "questions": [
+              "importância da atuação integrada entre os órgãos de segurança pública",
+              "obstáculos à troca de informações entre órgãos de diferentes entes federativos",
+              "exemplo de atuação integrada no Brasil e seus resultados no enfrentamento da criminalidade"
+            ]
           }
         },
         {
@@ -762,7 +767,12 @@
           ],
           "essay": {
             "id": "pcpe-agente-2027:m02:redacao",
-            "topic": "Investigação policial e criminalidade"
+            "topic": "Investigação policial e criminalidade",
+            "questions": [
+              "papel da investigação policial na elucidação de crimes e na responsabilização dos autores",
+              "fatores que dificultam a elucidação de crimes no Brasil",
+              "medidas para tornar a investigação mais eficiente, com respeito aos direitos fundamentais"
+            ]
           }
         },
         {
@@ -887,7 +897,12 @@
           ],
           "essay": {
             "id": "pcpe-agente-2027:m03:redacao",
-            "topic": "Modernização da Polícia Civil"
+            "topic": "Modernização da Polícia Civil",
+            "questions": [
+              "necessidade de modernização da Polícia Civil diante das novas formas de criminalidade",
+              "exemplo de tecnologia ou de método de gestão aplicável ao trabalho da Polícia Civil",
+              "entraves à modernização e possíveis soluções"
+            ]
           }
         },
         {
@@ -1012,7 +1027,12 @@
           ],
           "essay": {
             "id": "pcpe-agente-2027:m04:redacao",
-            "topic": "Violência doméstica"
+            "topic": "Violência doméstica",
+            "questions": [
+              "formas de violência doméstica e familiar contra a mulher e fatores que contribuem para a sua persistência",
+              "instrumentos de proteção à vítima previstos na Lei Maria da Penha",
+              "papel da Polícia Civil no acolhimento da vítima e no rompimento do ciclo de violência"
+            ]
           }
         },
         {
@@ -1161,7 +1181,12 @@
           ],
           "essay": {
             "id": "pcpe-agente-2027:m05:redacao",
-            "topic": "Proteção de dados e sigilo"
+            "topic": "Proteção de dados e sigilo",
+            "questions": [
+              "importância da proteção de dados pessoais e do sigilo na atividade policial",
+              "consequências do acesso ou da divulgação indevida de informações sigilosas",
+              "medidas para conciliar o uso de dados na investigação com o direito à privacidade"
+            ]
           }
         },
         {
@@ -1310,7 +1335,12 @@
           ],
           "essay": {
             "id": "pcpe-agente-2027:m06:redacao",
-            "topic": "Crimes cibernéticos"
+            "topic": "Crimes cibernéticos",
+            "questions": [
+              "fatores que favorecem o crescimento dos crimes cibernéticos no Brasil",
+              "dificuldades da polícia na investigação desses crimes",
+              "medidas de prevenção e de repressão aos crimes cibernéticos"
+            ]
           }
         },
         {
@@ -1443,7 +1473,12 @@
           ],
           "essay": {
             "id": "pcpe-agente-2027:m07:redacao",
-            "topic": "Organizações criminosas"
+            "topic": "Organizações criminosas",
+            "questions": [
+              "características das organizações criminosas e seus impactos na sociedade",
+              "fatores que favorecem a expansão dessas organizações no Brasil",
+              "estratégias de enfrentamento, com destaque para a investigação e a descapitalização desses grupos"
+            ]
           }
         },
         {
@@ -1592,7 +1627,12 @@
           ],
           "essay": {
             "id": "pcpe-agente-2027:m08:redacao",
-            "topic": "Inteligência policial"
+            "topic": "Inteligência policial",
+            "questions": [
+              "conceito e finalidade da atividade de inteligência policial",
+              "diferença entre inteligência policial e investigação criminal e relação entre ambas",
+              "limites legais da atividade de inteligência e sua contribuição para a prevenção e a repressão de crimes"
+            ]
           }
         },
         {
@@ -1717,7 +1757,12 @@
           ],
           "essay": {
             "id": "pcpe-agente-2027:m09:redacao",
-            "topic": "Proteção de crianças e adolescentes"
+            "topic": "Proteção de crianças e adolescentes",
+            "questions": [
+              "principais formas de violência contra crianças e adolescentes no Brasil",
+              "responsabilidade compartilhada da família, da sociedade e do Estado na proteção desse público",
+              "atuação da Polícia Civil na apuração desses crimes e no atendimento adequado à vítima"
+            ]
           }
         },
         {
@@ -1834,7 +1879,12 @@
           ],
           "essay": {
             "id": "pcpe-agente-2027:m10:redacao",
-            "topic": "Crimes ambientais"
+            "topic": "Crimes ambientais",
+            "questions": [
+              "impactos dos crimes ambientais para a sociedade e para as futuras gerações",
+              "dificuldades na fiscalização e na apuração desses crimes",
+              "papel da Polícia Civil e de outros órgãos na prevenção e na repressão aos crimes ambientais"
+            ]
           }
         },
         {
@@ -1959,7 +2009,12 @@
           ],
           "essay": {
             "id": "pcpe-agente-2027:m11:redacao",
-            "topic": "Inteligência artificial na segurança pública"
+            "topic": "Inteligência artificial na segurança pública",
+            "questions": [
+              "possíveis aplicações da inteligência artificial na segurança pública",
+              "riscos do uso dessa tecnologia, como erros de identificação, discriminação e violação da privacidade",
+              "medidas para garantir o uso ético e eficiente da inteligência artificial pelas polícias"
+            ]
           }
         },
         {
@@ -2100,7 +2155,12 @@
           ],
           "essay": {
             "id": "pcpe-agente-2027:m12:redacao",
-            "topic": "Desafios da polícia judiciária"
+            "topic": "Desafios da polícia judiciária",
+            "questions": [
+              "função constitucional da polícia judiciária e sua importância para a justiça criminal",
+              "principais desafios enfrentados pela polícia judiciária na atualidade",
+              "soluções possíveis para o fortalecimento da polícia judiciária"
+            ]
           }
         }
       ]
@@ -2679,7 +2739,12 @@
           ],
           "essay": {
             "id": "pppe-policial-penal-2027:m01:redacao",
-            "topic": "Ressocialização no sistema prisional"
+            "topic": "Ressocialização no sistema prisional",
+            "questions": [
+              "ressocialização como finalidade da execução penal",
+              "obstáculos à ressocialização nos estabelecimentos prisionais brasileiros",
+              "exemplo de ação capaz de favorecer a reintegração social da pessoa presa"
+            ]
           }
         },
         {
@@ -2796,7 +2861,12 @@
           ],
           "essay": {
             "id": "pppe-policial-penal-2027:m02:redacao",
-            "topic": "Superlotação carcerária"
+            "topic": "Superlotação carcerária",
+            "questions": [
+              "causas da superlotação carcerária no Brasil",
+              "consequências da superlotação para as pessoas presas, para os policiais penais e para a sociedade",
+              "medidas possíveis para reduzir a superlotação carcerária"
+            ]
           }
         },
         {
@@ -2913,7 +2983,12 @@
           ],
           "essay": {
             "id": "pppe-policial-penal-2027:m03:redacao",
-            "topic": "Direitos humanos e segurança prisional"
+            "topic": "Direitos humanos e segurança prisional",
+            "questions": [
+              "direitos da pessoa presa assegurados pela Constituição Federal de 1988 e pela Lei de Execução Penal",
+              "compatibilidade entre a garantia desses direitos e a manutenção da ordem e da disciplina",
+              "papel do policial penal na promoção de um ambiente prisional seguro e digno"
+            ]
           }
         },
         {
@@ -3030,7 +3105,12 @@
           ],
           "essay": {
             "id": "pppe-policial-penal-2027:m04:redacao",
-            "topic": "Combate às facções criminosas"
+            "topic": "Combate às facções criminosas",
+            "questions": [
+              "fatores que favorecem a atuação de facções criminosas dentro dos presídios",
+              "impactos dessa atuação na segurança pública, dentro e fora das unidades prisionais",
+              "estratégias de enfrentamento das facções no sistema prisional"
+            ]
           }
         },
         {
@@ -3155,7 +3235,12 @@
           ],
           "essay": {
             "id": "pppe-policial-penal-2027:m05:redacao",
-            "topic": "Educação no sistema penitenciário"
+            "topic": "Educação no sistema penitenciário",
+            "questions": [
+              "educação como direito da pessoa presa e como instrumento de reintegração social",
+              "dificuldades para a oferta de educação nos estabelecimentos prisionais",
+              "medidas para ampliar o acesso ao estudo no sistema penitenciário, considerando-se a remição de pena"
+            ]
           }
         },
         {
@@ -3272,7 +3357,12 @@
           ],
           "essay": {
             "id": "pppe-policial-penal-2027:m06:redacao",
-            "topic": "Trabalho prisional e reinserção social"
+            "topic": "Trabalho prisional e reinserção social",
+            "questions": [
+              "finalidade educativa e produtiva do trabalho da pessoa presa",
+              "entraves à oferta de trabalho no sistema prisional e à contratação de egressos",
+              "ações do poder público e da iniciativa privada para favorecer a reinserção social pelo trabalho"
+            ]
           }
         },
         {
@@ -3373,7 +3463,12 @@
           ],
           "essay": {
             "id": "pppe-policial-penal-2027:m07:redacao",
-            "topic": "Saúde mental no cárcere"
+            "topic": "Saúde mental no cárcere",
+            "questions": [
+              "fatores do ambiente prisional que afetam a saúde mental das pessoas presas",
+              "efeitos do trabalho no cárcere sobre a saúde mental dos policiais penais",
+              "medidas de prevenção e de cuidado em saúde mental no sistema prisional"
+            ]
           }
         },
         {
@@ -3482,7 +3577,12 @@
           ],
           "essay": {
             "id": "pppe-policial-penal-2027:m08:redacao",
-            "topic": "A realidade das mulheres encarceradas"
+            "topic": "A realidade das mulheres encarceradas",
+            "questions": [
+              "perfil e principais vulnerabilidades das mulheres encarceradas no Brasil",
+              "necessidades específicas das mulheres presas, com destaque para a saúde e a maternidade",
+              "medidas para garantir tratamento digno e reintegração social a essas mulheres"
+            ]
           }
         },
         {
@@ -3599,7 +3699,12 @@
           ],
           "essay": {
             "id": "pppe-policial-penal-2027:m09:redacao",
-            "topic": "Tecnologia e segurança penitenciária"
+            "topic": "Tecnologia e segurança penitenciária",
+            "questions": [
+              "contribuições da tecnologia para a segurança dos estabelecimentos penais",
+              "exemplo de tecnologia aplicável ao controle e à fiscalização prisional",
+              "desafios e limites do uso dessas tecnologias no sistema penitenciário"
+            ]
           }
         },
         {
@@ -3716,7 +3821,12 @@
           ],
           "essay": {
             "id": "pppe-policial-penal-2027:m10:redacao",
-            "topic": "Reincidência criminal"
+            "topic": "Reincidência criminal",
+            "questions": [
+              "fatores que contribuem para a reincidência criminal no Brasil",
+              "impactos da reincidência na segurança pública e no sistema prisional",
+              "políticas capazes de reduzir a reincidência criminal"
+            ]
           }
         },
         {
@@ -3833,7 +3943,12 @@
           ],
           "essay": {
             "id": "pppe-policial-penal-2027:m11:redacao",
-            "topic": "Alternativas ao encarceramento"
+            "topic": "Alternativas ao encarceramento",
+            "questions": [
+              "penas e medidas alternativas à prisão e sua finalidade",
+              "vantagens e limitações das alternativas ao encarceramento",
+              "condições necessárias para a aplicação eficaz dessas alternativas no Brasil"
+            ]
           }
         },
         {
@@ -3958,7 +4073,12 @@
           ],
           "essay": {
             "id": "pppe-policial-penal-2027:m12:redacao",
-            "topic": "Valorização dos policiais penais"
+            "topic": "Valorização dos policiais penais",
+            "questions": [
+              "importância do policial penal para a segurança pública e para a execução penal",
+              "principais dificuldades enfrentadas por esses profissionais no exercício da função",
+              "medidas de valorização da carreira e seus reflexos no sistema prisional"
+            ]
           }
         },
         {
@@ -4075,7 +4195,12 @@
           ],
           "essay": {
             "id": "pppe-policial-penal-2027:m13:redacao",
-            "topic": "Participação social na execução penal"
+            "topic": "Participação social na execução penal",
+            "questions": [
+              "importância da participação da sociedade na execução penal",
+              "exemplo de forma de participação social prevista na Lei de Execução Penal ou já adotada no Brasil",
+              "obstáculos à participação da comunidade e formas de superá-los"
+            ]
           }
         },
         {
@@ -4176,7 +4301,12 @@
           ],
           "essay": {
             "id": "pppe-policial-penal-2027:m14:redacao",
-            "topic": "Desafios do sistema prisional brasileiro"
+            "topic": "Desafios do sistema prisional brasileiro",
+            "questions": [
+              "principais problemas do sistema prisional brasileiro",
+              "consequências desses problemas para a segurança pública e para os direitos humanos",
+              "soluções possíveis e papel da Polícia Penal na sua implementação"
+            ]
           }
         }
       ]
@@ -5897,7 +6027,12 @@
           ],
           "essay": {
             "id": "pmal-soldado-2027:m01:redacao",
-            "topic": "Violência contra a mulher e o papel da polícia"
+            "topic": "Violência contra a mulher e o papel da polícia",
+            "questions": [
+              "fatores que contribuem para a persistência da violência contra a mulher no Brasil",
+              "mecanismos de proteção previstos na Lei Maria da Penha",
+              "papel da Polícia Militar na prevenção e no atendimento às ocorrências de violência doméstica"
+            ]
           }
         },
         {
@@ -6382,7 +6517,12 @@
           ],
           "essay": {
             "id": "pmal-soldado-2027:m02:redacao",
-            "topic": "Segurança pública e uso de tecnologia (câmeras corporais e monitoramento)"
+            "topic": "Segurança pública e uso de tecnologia (câmeras corporais e monitoramento)",
+            "questions": [
+              "benefícios do uso de tecnologia, como câmeras corporais e sistemas de monitoramento, na segurança pública",
+              "desafios relacionados ao custo, à privacidade e à proteção de dados",
+              "condições para que a tecnologia contribua para a eficiência e a transparência da atividade policial"
+            ]
           }
         },
         {
@@ -6867,7 +7007,12 @@
           ],
           "essay": {
             "id": "pmal-soldado-2027:m03:redacao",
-            "topic": "Crime organizado e facções no Nordeste"
+            "topic": "Crime organizado e facções no Nordeste",
+            "questions": [
+              "fatores que favorecem a expansão do crime organizado e das facções no Nordeste",
+              "impactos da atuação das facções na vida da população",
+              "estratégias de enfrentamento, com destaque para a integração entre os órgãos de segurança pública"
+            ]
           }
         },
         {
@@ -7352,7 +7497,12 @@
           ],
           "essay": {
             "id": "pmal-soldado-2027:m04:redacao",
-            "topic": "Saúde mental dos profissionais de segurança pública"
+            "topic": "Saúde mental dos profissionais de segurança pública",
+            "questions": [
+              "fatores da atividade policial que afetam a saúde mental dos profissionais de segurança pública",
+              "consequências do adoecimento mental para o profissional e para o serviço prestado à sociedade",
+              "medidas de prevenção e de apoio à saúde mental nas instituições de segurança pública"
+            ]
           }
         },
         {
@@ -7837,7 +7987,12 @@
           ],
           "essay": {
             "id": "pmal-soldado-2027:m05:redacao",
-            "topic": "Golpes digitais e crimes cibernéticos"
+            "topic": "Golpes digitais e crimes cibernéticos",
+            "questions": [
+              "fatores que favorecem o aumento dos golpes digitais no Brasil",
+              "consequências desses crimes para as vítimas e para a sociedade",
+              "medidas de prevenção e de enfrentamento e papel da polícia na orientação da população"
+            ]
           }
         }
       ]

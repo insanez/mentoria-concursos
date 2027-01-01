@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { PlanBlock, PlanWeek } from '@/lib/plan-types';
 import { blockNotebookLinks } from '@/lib/plan-calc';
-import { ManualTaskDialog, SessionDialog } from './plan-dialogs';
+import { EssayDialog, ManualTaskDialog, SessionDialog, WeekEditDialog } from './plan-dialogs';
 
 describe('registrar sessão', () => {
   it('envia o tempo que o aluno levou em minutos', async () => {
@@ -130,5 +130,23 @@ describe('caderno do bloco para a revisão', () => {
   it('sem sessão com caderno, usa o da tarefa-base; sem caderno, nada', () => {
     expect(blockNotebookLinks(tasks, [], 'b1')).toEqual(link('https://a'));
     expect(blockNotebookLinks(tasks, [], 'b9')).toEqual([]);
+  });
+});
+
+describe('redação com 3 perguntas', () => {
+  const w = { ...week('w1', 1), essay_topic: 'Crimes cibernéticos', essay_questions: ['fatores', 'dificuldades', 'medidas'] };
+
+  it('o aluno vê as perguntas junto do tema', () => {
+    render(<EssayDialog open onOpenChange={vi.fn()} week={w} today="2026-12-12" submittedOn={null} onSave={vi.fn()} />);
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['fatores', 'dificuldades', 'medidas']);
+  });
+
+  it('o mentor edita as perguntas no "Editar meta"', async () => {
+    const onSave = vi.fn(async () => {});
+    render(<WeekEditDialog open onOpenChange={vi.fn()} week={w} onSave={onSave} />);
+    fireEvent.change(screen.getByLabelText('Pergunta 2'), { target: { value: 'nova' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+    await vi.waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ essay_topic: 'Crimes cibernéticos', essay_questions: ['fatores', 'nova', 'medidas'] }));
   });
 });
