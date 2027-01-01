@@ -12,3 +12,7 @@ CREATE TABLE IF NOT EXISTS flashcard_time (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS flashcard_time_student ON flashcard_time(student_id, study_date);
+
+-- O que o aluno fez no bloco: questões (padrão), só teoria ou videoaula. As duas últimas concluem
+-- o bloco sem acertos e erros (sessão com resolved = 0).
+ALTER TABLE plan_sessions ADD COLUMN study_kind TEXT NOT NULL DEFAULT 'questoes' CHECK (study_kind IN ('questoes', 'teoria', 'videoaula'));
