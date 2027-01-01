@@ -30,6 +30,7 @@ import {
 import type { AuthUser } from './auth';
 import { nowIso, type Db } from './db';
 import { HttpError } from './http';
+import { photoIds } from './photos';
 import { planStudy } from './plans';
 
 export const RANKING_RPC_METHODS = ['getRanking', 'setRankingHidden'] as const;
@@ -162,7 +163,7 @@ export class RankingService {
   }
 
   /** Linhas do ranking como quem pede pode ver: o aluno não recebe ids, nomes completos nem quem está fora. */
-  private rows(ranked: ReturnType<typeof buildRanking>, trophies?: Map<string, TrophyCount>, crowns?: Map<string, number>): RankingRow[] {
+  private rows(ranked: ReturnType<typeof buildRanking>, photos: Record<string, string>, trophies?: Map<string, TrophyCount>, crowns?: Map<string, number>): RankingRow[] {
     return ranked
       .filter((e) => this.isMentor || !e.hidden)
       .map((e) => ({
@@ -170,6 +171,7 @@ export class RankingService {
         name: this.nameOf(e),
         group: e.group,
         rank: e.rank,
+        ...(photos[e.student_id] ? { photo: photos[e.student_id] } : {}),
         questions: e.questions,
         minutes: e.minutes,
         flashcards: e.flashcards,
@@ -279,7 +281,7 @@ export class RankingService {
   }
 
   async getRanking(): Promise<RankingResult> {
-    const students = await this.loadActivity();
+    const [students, photos] = await Promise.all([this.loadActivity(), photoIds(this.db, null)]);
     const today = todayInZone(PLAN_TIMEZONE);
     const ranking = (range: DateRange | null) => buildRanking(students.map((s) => entryIn(s, range)));
     // Sessão com data futura só entra na semana e no mês quando o dia chegar.
@@ -288,15 +290,15 @@ export class RankingService {
     const month = today.slice(0, 7);
     const [trophies, crowns] = await Promise.all([this.trophies(students, today), this.crowns(students, today)]);
     return {
-      rows: this.rows(ranking(null), trophies.counts, crowns.counts),
+      rows: this.rows(ranking(null), photos, trophies.counts, crowns.counts),
       today,
       week: {
         ...week,
-        rows: this.rows(ranking(untilToday(week))),
+        rows: this.rows(ranking(untilToday(week)), photos),
         last_champion: crowns.last,
         last_final: crowns.lastFinal,
       },
-      month: { month, end: monthRange(month).end, rows: this.rows(ranking(untilToday(monthRange(month)))) },
+      month: { month, end: monthRange(month).end, rows: this.rows(ranking(untilToday(monthRange(month))), photos) },
       trophies: trophies.months,
       points_per_question: RANKING_POINTS_PER_QUESTION,
       points_per_hour: RANKING_POINTS_PER_HOUR,

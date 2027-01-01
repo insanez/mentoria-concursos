@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { mockExamsApi } from '@/lib/mock-exams-api';
 import { useStudyRegistered } from '@/lib/study-timer';
 import { rankingViewPath, type RankingView } from '@/lib/nav-url';
+import { photoUrl } from '@/lib/photo';
 import { daysBetween } from '@/lib/plan-calc';
 import { rankingApi } from '@/lib/ranking-api';
 import { weekLabel, type RankingResult, type RankingRow } from '@/lib/ranking';
@@ -203,7 +204,7 @@ export function RankingPage({
                 >
                   <span className="text-sm font-bold tabular-nums">{r.position ? `${r.position}º` : '–'}</span>
                   <span className="flex min-w-0 items-center gap-2">
-                    {r.hidden ? <EyeOff className="h-4 w-4 shrink-0" /> : <RankBadge rank={r.rank} size={30} />}
+                    {r.hidden ? <EyeOff className="h-4 w-4 shrink-0" /> : <RankBadge rank={r.rank} photo={photoUrl(r.photo)} size={44} />}
                     <span className="min-w-0">
                       <span className={cn('flex flex-wrap items-center gap-x-2 text-sm', r.is_me ? 'font-semibold' : 'font-medium')}>
                         <span className="min-w-0 truncate">{r.is_me ? 'Você' : r.name}</span>
@@ -328,7 +329,7 @@ function Podium({ rows }: { rows: RankingRow[] }) {
         return (
           <div key={r.student_id ?? r.position} className="flex min-w-0 flex-col items-center text-center">
             <div className="relative">
-              <RankBadge rank={r.rank} size={place === 0 ? 76 : 60} />
+              <RankBadge rank={r.rank} photo={photoUrl(r.photo)} size={place === 0 ? 76 : 60} />
               <span
                 className={cn(
                   'absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-b text-xs font-bold text-slate-900 shadow ring-2 ring-card',
@@ -405,7 +406,7 @@ function MyPosition({
   return (
     <div className="flex items-center gap-3 rounded-xl border border-primary/40 bg-accent p-3 sm:p-4">
       <p className="w-12 shrink-0 text-center text-2xl font-bold tabular-nums">{me.position}º</p>
-      <RankBadge rank={me.rank} size={44} />
+      <RankBadge rank={me.rank} photo={photoUrl(me.photo)} size={44} />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{isWeek ? 'Sua posição nesta semana' : 'Sua posição no ranking'}</p>
         <p className="text-xs text-muted-foreground">

@@ -133,6 +133,14 @@ Use o GitHub sempre, por conta própria, sem esperar o Pedro pedir. Ele trabalha
 - Mini tutorial do simulado (`shared/mock-exam-tutorial.tsx`, pedido do Pedro): cartão no topo do plano do aluno com os 3 passos do cadastro e o atalho "Ir para o Ranking". Some ao fechar e fica guardado no aparelho (`localStorage`, `mentoria:tutorial-simulado`). O mentor não vê.
 - `worker/ranking.ts`: `RankingService` e `RANKING_RPC_METHODS` (`getRanking`, `setRankingHidden`). O aluno recebe os colegas só pelo nome curto ("Israel S.", `rankingShortName`), sem ids, e não vê quem o mentor tirou do ranking (`migrations/0029_ranking_hidden.sql`, botão "No ranking", só mentor). Não funciona no `npm run dev` (sem Worker).
 
+## Foto de perfil no brasão
+
+- Pedido do Pedro: a foto do aluno ocupa o meio do escudo, e a letra do rank vai para a ponta de baixo, no próprio escudo original em miniatura (`shared/rank-badge.tsx`, prop `photo`; `INNER` tem a parte de dentro de cada arte de `public/ranks`, então trocar a arte exige medir de novo). Sem foto, ou se a foto não abrir, aparece o brasão de sempre. Abaixo de 40 px o rosto não aparece: nas listas use 40 ou mais.
+- `migrations/0049_foto_perfil.sql` (`profile_photos`) e `worker/photos.ts`: `setProfilePhoto` (só o próprio aluno, JPEG em base64 até `PHOTO_MAX_BASE64`), `removeProfilePhoto` (o aluno tira a dele; o mentor, a de qualquer um, em "Remover foto" na aba Desempenho) e `GET /api/photos/<código>` (exige login; foto de quem está fora do ranking só abre para o dono e o mentor). O código é aleatório e muda a cada envio, para não expor o id do aluno aos colegas.
+- O app recebe os códigos em `fetchAllData().photos` (o aluno só a dele) e em `RankingRow.photo`. O endereço sai de `photoUrl` (`src/lib/photo.ts`).
+- Aluno: toca no brasão do cartão do topo do Plano (ou em "Colocar foto"), escolhe, arrasta, aproxima e salva (`student/photo-dialog.tsx`). O recorte é feito no aparelho (320 x 320), o que também tira os dados da câmera. Mini tutorial em `student/photo-tutorial.tsx`, acima do cartão, até ele fechar ou ter foto (`localStorage`, `mentoria:tutorial-foto`).
+- Não funciona no `npm run dev` (sem Worker).
+
 ## Sininho do mentor (avisos)
 
 - `migrations/0018_mentor_notifications.sql`: tabela `mentor_notifications` (`task_done` com `task_kind` base/review/extra, ou `week_done`), `UNIQUE (kind, ref_id)` para não repetir aviso quando o aluno apaga e registra de novo.

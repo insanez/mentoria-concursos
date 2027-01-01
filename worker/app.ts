@@ -17,6 +17,7 @@ import { HttpError, json, readJson } from './http';
 import { MENTOR_TOOLS_RPC_METHODS, MentorToolsService, type MentorToolsRpcMethod } from './mentor-tools';
 import { MOCK_EXAM_RPC_METHODS, MockExamService, type MockExamRpcMethod } from './mock-exams';
 import { NOTIFICATION_RPC_METHODS, NotificationService, type NotificationRpcMethod } from './notifications';
+import { PHOTO_RPC_METHODS, photoResponse, PhotoService, type PhotoRpcMethod } from './photos';
 import { PLAN_RPC_METHODS, PlanService, type PlanRpcMethod } from './plans';
 import { RANKING_RPC_METHODS, RankingService, type RankingRpcMethod } from './ranking';
 import { STUDY_TIME_RPC_METHODS, StudyTimeService, type StudyTimeRpcMethod } from './study-time';
@@ -115,6 +116,11 @@ export async function handleApi(request: Request, env: AppEnv): Promise<Response
       return json({ ok: true }, 200, { 'Set-Cookie': clearedSessionCookie(request) });
     }
 
+    const photoMatch = path.match(/^\/api\/photos\/([0-9a-f-]{36})$/);
+    if (photoMatch && request.method === 'GET') {
+      return await photoResponse(env.DB, await requireUser(env.DB, request), photoMatch[1]);
+    }
+
     if (path === '/api/rpc' && request.method === 'POST') {
       const user = await requireUser(env.DB, request);
       const body = await readJson<{ method?: unknown; args?: unknown }>(request);
@@ -157,6 +163,12 @@ export async function handleApi(request: Request, env: AppEnv): Promise<Response
         const mocks = new StudyTimeService(env.DB, user);
         const mockFn = mocks[body.method as StudyTimeRpcMethod] as (...a: unknown[]) => Promise<unknown>;
         const result = await mockFn.apply(mocks, args);
+        return json({ result: result ?? null });
+      }
+      if (typeof body.method === 'string' && (PHOTO_RPC_METHODS as readonly string[]).includes(body.method)) {
+        const photos = new PhotoService(env.DB, user);
+        const photoFn = photos[body.method as PhotoRpcMethod] as (...a: unknown[]) => Promise<unknown>;
+        const result = await photoFn.apply(photos, args);
         return json({ result: result ?? null });
       }
       if (typeof body.method === 'string' && (PLAN_RPC_METHODS as readonly string[]).includes(body.method)) {
