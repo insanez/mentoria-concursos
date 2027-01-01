@@ -42,6 +42,8 @@ import {
   queuedInPlan,
   revisitedTaskIds,
   formatMinutes,
+  PLAN_TIMEZONE,
+  todayInZone,
   mixOf,
   needsArticleRange,
   ownSessions,
@@ -51,14 +53,14 @@ import {
   unlockedWeekNumber,
   type TaskStats,
 } from '@/lib/plan-calc';
-import type { PlanBlock, PlanDetail, PlanSession, PlanTask, PlanWeek } from '@/lib/plan-types';
+import { STUDY_KIND_LABEL, type PlanBlock, type PlanDetail, type PlanSession, type PlanTask, type PlanWeek, type StudyKind } from '@/lib/plan-types';
 import type { PlanFocus } from '@/lib/plan-focus';
 import { STUDENT_QUESTIONS_ENABLED } from '@/lib/question-types';
 import { plansApi } from '@/lib/plans-api';
 import { RANKING_POINTS_PER_ESSAY } from '@/lib/ranking';
 import { cn } from '@/lib/utils';
 import { tecEmbedUrl } from '@/lib/tec-score';
-import { ManualTaskDialog, SessionDialog, TaskEditDialog, WeekEditDialog } from './plan-dialogs';
+import { EssayDialog, ManualTaskDialog, SessionDialog, TaskEditDialog, WeekEditDialog } from './plan-dialogs';
 import { TecTutorialCard, useTecTutorial } from './tec-tutorial';
 import { TecFrameDialog } from './tec-frame-dialog';
 
@@ -381,7 +383,16 @@ export function PlanDetailView({
                 </div>
               ) : null}
 
-              <EssayBox week={week} canWrite={canWrite} onToggle={(submitted) => act(() => plansApi.setEssay(week.id, submitted))} />
+              <EssayBox
+                week={week}
+                canWrite={canWrite}
+                today={detail.today}
+                onSave={async (extra) => {
+                  await plansApi.setEssay(week.id, true, extra);
+                  await onReload();
+                }}
+                onUndo={() => act(() => plansApi.setEssay(week.id, false))}
+              />
             </CardContent>
           </Card>
 
@@ -1148,9 +1159,24 @@ function ReviewsCard({
   );
 }
 
-function EssayBox({ week, canWrite, onToggle }: { week: PlanWeek; canWrite: boolean; onToggle: (submitted: boolean) => void }) {
+function EssayBox({
+  week,
+  canWrite,
+  today,
+  onSave,
+  onUndo,
+}: {
+  week: PlanWeek;
+  canWrite: boolean;
+  today: string;
+  /** Marca como entregue, com tempo e data (ou corrige os dois). */
+  onSave: (extra: { minutes: number | null; date: string }) => Promise<void>;
+  onUndo: () => void;
+}) {
+  const [open, setOpen] = useState(false);
   if (!week.essay_topic) return null;
   const done = Boolean(week.essay_submitted_at);
+  const submittedOn = week.essay_submitted_at ? todayInZone(PLAN_TIMEZONE, new Date(week.essay_submitted_at)) : null;
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2">
       <div className="flex items-start gap-2 min-w-0">
@@ -1160,10 +1186,20 @@ function EssayBox({ week, canWrite, onToggle }: { week: PlanWeek; canWrite: bool
           <p className="text-sm font-medium">{week.essay_topic}</p>
         </div>
       </div>
-      <label className="flex items-center gap-2 text-xs cursor-pointer">
-        <Checkbox checked={done} disabled={!canWrite} onCheckedChange={(v) => onToggle(v === true)} />
-        {done ? `Entregue em ${formatDateBr(week.essay_submitted_at!.slice(0, 10))}` : 'Marcar como entregue'}
-      </label>
+      <div className="flex items-center gap-1">
+        <label className="flex items-center gap-2 text-xs cursor-pointer">
+          <Checkbox checked={done} disabled={!canWrite} onCheckedChange={(v) => (v === true ? setOpen(true) : onUndo())} />
+          {submittedOn
+            ? `Entregue em ${formatDateBr(submittedOn)}${week.essay_minutes ? ` · ${formatMinutes(week.essay_minutes)}` : ''}`
+            : 'Marcar como entregue'}
+        </label>
+        {done && canWrite ? (
+          <Button size="xs" variant="ghost" onClick={() => setOpen(true)} aria-label="Editar tempo e data da redação">
+            <Pencil className="h-3 w-3" />
+          </Button>
+        ) : null}
+      </div>
+      <EssayDialog open={open} onOpenChange={setOpen} week={week} today={today} submittedOn={submittedOn} onSave={onSave} />
     </div>
   );
 }
@@ -1189,6 +1225,7 @@ type TaskRowProps = {
     logged_by_mentor?: number;
     from_question_bank?: number;
     duration_minutes?: number | null;
+    study_kind?: StudyKind;
   }[];
   replaces?: PlanTask;
   replacesTopic?: string;
@@ -1551,7 +1588,10 @@ function TaskCard({
           {sessions.map((s) => (
             <li key={s.id} className="flex items-start justify-between gap-2">
               <span className="min-w-0 break-words">
-                {formatDateBr(s.session_date)}: {s.resolved} resolvidas · {s.correct} acertos · {s.wrong} erros
+                {formatDateBr(s.session_date)}:{' '}
+                {s.study_kind && s.study_kind !== 'questoes'
+                  ? STUDY_KIND_LABEL[s.study_kind]
+                  : `${s.resolved} resolvidas · ${s.correct} acertos · ${s.wrong} erros`}
                 {s.blank ? ` · ${s.blank} em branco` : ''}
                 {s.duration_minutes ? ` · ${formatMinutes(s.duration_minutes)}` : ''}
                 {s.logged_by_mentor ? (

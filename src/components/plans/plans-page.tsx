@@ -14,6 +14,7 @@ import { MockExamTutorial } from '@/components/shared/mock-exam-tutorial';
 import { StudentRankCard } from '@/components/student/rank-card';
 import { GeneralGuidelinesButton } from './general-guidelines';
 import { PlanDetailView } from './plan-detail-view';
+import { useStudyRegistered } from '@/lib/study-timer';
 import { clearPlanFocus, currentPlanFocus, usePlanFocus } from '@/lib/plan-focus';
 
 export function PlansPage({
@@ -125,6 +126,12 @@ export function PlansPage({
     await Promise.all([loadDetail(selectedId), isMentor ? null : refreshData()]);
     onChanged?.();
   }, [loadDetail, selectedId, onChanged, isMentor, refreshData, refreshQuestionBlocks]);
+
+  // Registro feito pelo cronômetro do topo com o plano aberto.
+  useStudyRegistered(() => {
+    refreshQuestionBlocks();
+    void loadDetail(selectedId).catch(() => {});
+  });
 
   const run = async (fn: () => Promise<void>) => {
     setError(null);

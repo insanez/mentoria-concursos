@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { isLocalDevMode } from './api';
 import type { PlanDetail } from './plan-types';
 import { plansApi } from './plans-api';
+import { useStudyRegistered } from './study-timer';
 
 export function useActivePlan(studentId: string | null, isMentor: boolean) {
   const [detail, setDetail] = useState<PlanDetail | null>(null);
@@ -31,6 +32,8 @@ export function useActivePlan(studentId: string | null, isMentor: boolean) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useStudyRegistered(load);
 
   return { detail, loading, error, reload: load };
 }

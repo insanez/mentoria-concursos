@@ -80,13 +80,13 @@ export function ownSessions(taskId: string, sessions: PlanSession[]) {
 }
 
 /**
- * A tarefa está concluída assim que o aluno registra uma sessão com questões nela, mesmo com menos
- * questões do que a meta do bloco (pedido do Pedro). Registrar a sessão já quer dizer que o aluno
+ * A tarefa está concluída assim que o aluno registra uma sessão nela, mesmo com menos questões do que
+ * a meta do bloco, ou só com teoria ou videoaula, sem questões (pedidos do Pedro). Registrar a sessão já quer dizer que o aluno
  * corrigiu: não existe confirmação à parte (a coluna `correction_confirmed` ficou no banco, mas não é
  * mais usada). A meta de questões continua valendo para o progresso de questões.
  */
 export function isTaskComplete(_task: PlanTask, stats: TaskStats | undefined): boolean {
-  return (stats?.done ?? 0) > 0;
+  return (stats?.sessions ?? 0) > 0;
 }
 
 /**

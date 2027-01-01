@@ -28,7 +28,7 @@ describe('texto dos avisos', () => {
   it('questões e aproveitamento ponderado', () => {
     expect(notificationNumbers(base)).toBe('40 questões, 78%');
     expect(notificationNumbers({ ...base, resolved: 1, correct: 1 })).toBe('1 questão, 100%');
-    expect(notificationNumbers({ ...base, resolved: 0, correct: 0 })).toBe('0 questões');
+    expect(notificationNumbers({ ...base, resolved: 0, correct: 0 })).toBe('sem questões (teoria ou videoaula)');
   });
 
   it('flashcards estudados', () => {

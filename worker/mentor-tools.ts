@@ -19,6 +19,7 @@ import {
   PLAN_TIMEZONE,
   computeTaskStats,
   daysBetween,
+  isTaskComplete,
   releaseBacklog,
   studentVisibleWeeks,
   summarizeWeek,
@@ -31,6 +32,7 @@ import type { AuthUser } from './auth';
 import { nowIso, type Db, type DbStatement } from './db';
 import { HttpError } from './http';
 import { addNotification } from './notifications';
+import { OTHER_TIME_SQL } from './study-time';
 import { mapTask, mapWeek, parseLinks, studentView } from './plans';
 
 export const MENTOR_TOOLS_RPC_METHODS = [
@@ -420,7 +422,9 @@ export class MentorToolsService {
     const student = await this.first("SELECT id, full_name FROM users WHERE id = ? AND role = 'student'", studentId);
     if (!student) throw new HttpError(404, 'Aluno não encontrado.');
 
-    const [sessions, logs, bank, cards, days] = await Promise.all([
+    const [otherTime, sessions, logs, bank, cards, days] = await Promise.all([
+      // Tempo de simulado, redação e flashcards.
+      this.first(`SELECT SUM(minutes) AS n FROM (${OTHER_TIME_SQL}) WHERE student_id = ? AND day BETWEEN ? AND ?`, studentId, start, end),
       this.all(
         `SELECT COALESCE(t.discipline_name, pb.discipline_name, 'Revisões e complementos') AS name,
            SUM(s.resolved) AS resolved, SUM(s.correct) AS correct, SUM(COALESCE(s.duration_minutes, 0)) AS minutes
@@ -461,10 +465,12 @@ export class MentorToolsService {
       this.first(
         `SELECT COUNT(DISTINCT d) AS n FROM (
            SELECT session_date AS d FROM plan_sessions WHERE student_id = ?
+           UNION ALL SELECT day FROM (${OTHER_TIME_SQL}) WHERE student_id = ?
            UNION ALL SELECT logged_date FROM study_logs WHERE student_id = ?
            UNION ALL SELECT date(created_at, '-3 hours') FROM question_answers WHERE user_id = ?
            UNION ALL SELECT date(reviewed_at, '-3 hours') FROM flashcard_reviews WHERE student_id = ?
          ) WHERE d BETWEEN ? AND ?`,
+        studentId,
         studentId,
         studentId,
         studentId,
@@ -475,7 +481,7 @@ export class MentorToolsService {
     ]);
 
     const byName = new Map<string, { name: string; resolved: number; correct: number }>();
-    let minutes = 0;
+    let minutes = Number(otherTime?.n ?? 0);
     for (const r of [...sessions, ...logs, ...bank]) {
       const name = String(r.name);
       const cur = byName.get(name) ?? { name, resolved: 0, correct: 0 };
@@ -507,7 +513,7 @@ export class MentorToolsService {
           week = {
             number: current.number,
             progress: summary.progress,
-            blocks_done: base.filter((t) => (stats.get(t.id)?.done ?? 0) > 0).length,
+            blocks_done: base.filter((t) => isTaskComplete(t, stats.get(t.id))).length,
             blocks_total: base.length,
           };
         }
@@ -552,6 +558,7 @@ export class MentorToolsService {
       this.all(
         `SELECT student_id, d, SUM(minutes) AS minutes FROM (
            SELECT student_id, session_date AS d, COALESCE(duration_minutes, 0) AS minutes FROM plan_sessions
+           UNION ALL SELECT student_id, day, minutes FROM (${OTHER_TIME_SQL})
            UNION ALL SELECT student_id, logged_date, 0 FROM study_logs
            UNION ALL SELECT user_id, date(created_at, '-3 hours'), 0 FROM question_answers
            UNION ALL SELECT student_id, date(reviewed_at, '-3 hours'), 0 FROM flashcard_reviews

@@ -23,6 +23,7 @@ import {
   studentVisibleWeeks,
   summarizeWeek,
 } from '@/lib/plan-calc';
+import { STUDY_KIND_LABEL } from '@/lib/plan-types';
 import type { PlanBlock } from '@/lib/plan-types';
 import { plansApi } from '@/lib/plans-api';
 import { bankTotals } from '@/lib/rank';
@@ -83,8 +84,10 @@ export function PerformanceView({ isMentor }: { isMentor: boolean }) {
       if (t.discipline_id) tasksOfDiscipline.set(t.discipline_id, (tasksOfDiscipline.get(t.discipline_id) ?? new Set()).add(t.id));
     }
     const minutes = {
-      total: sessionMinutes(detail.sessions),
-      week: (id: string) => sessionMinutes(detail.sessions, tasksOfWeek.get(id) ?? new Set()),
+      // Com o tempo das redações do plano.
+      total: sessionMinutes(detail.sessions) + detail.weeks.reduce((n, w) => n + (w.essay_minutes ?? 0), 0),
+      week: (id: string) =>
+        sessionMinutes(detail.sessions, tasksOfWeek.get(id) ?? new Set()) + (detail.weeks.find((w) => w.id === id)?.essay_minutes ?? 0),
       discipline: (id: string) => sessionMinutes(detail.sessions, tasksOfDiscipline.get(id) ?? new Set()),
     };
     // Revisões pendentes por assunto (para não mandar outra sem querer).
@@ -481,7 +484,7 @@ export function PerformanceView({ isMentor }: { isMentor: boolean }) {
                         <td className="py-1 pr-2 whitespace-nowrap">{formatDateBr(s.session_date)}</td>
                         <td className="py-1 pr-2">{discipline}</td>
                         <td className="py-1 pr-2">{topic}</td>
-                        <td className="py-1 pr-2 text-right">{s.resolved}</td>
+                        <td className="py-1 pr-2 text-right">{s.study_kind && s.study_kind !== 'questoes' ? STUDY_KIND_LABEL[s.study_kind] : s.resolved}</td>
                         <td className="py-1 pr-2 text-right">{s.correct}</td>
                         <td className="py-1 pr-2 text-right">{pct(accuracy(s.correct, s.resolved))}</td>
                         <td className="py-1 text-right whitespace-nowrap">

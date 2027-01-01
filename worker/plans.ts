@@ -17,7 +17,9 @@ import type {
   RegeneratePlanResult,
   StudentReleaseBacklog,
   UpdatePlanTaskInput,
+  StudyKind,
 } from '../src/lib/plan-types';
+import { STUDY_KINDS } from '../src/lib/plan-types';
 import {
   computeTaskStats,
   releaseBacklog,
@@ -40,6 +42,7 @@ import type { AuthUser } from './auth';
 import { newId, nowIso, type Db, type DbStatement } from './db';
 import { HttpError } from './http';
 import { addNotification } from './notifications';
+import { optionalMinutes, OTHER_TIME_SQL } from './study-time';
 import plansData from './data/planos_mentoria_pcpe_pppe.json';
 
 type Row = Record<string, unknown>;
@@ -311,7 +314,7 @@ export async function planStudy(db: Db, studentId: string | null): Promise<PlanS
   const all = async (sql: string) =>
     (await (studentId ? db.prepare(sql).bind(studentId) : db.prepare(sql)).all<Row>()).results ?? [];
   const mine = studentId ? 'AND a.student_id = ?' : '';
-  const [assignments, weeks, tasks, sessions, bank] = await Promise.all([
+  const [assignments, weeks, tasks, sessions, bank, times] = await Promise.all([
     all(`SELECT a.id, a.student_id FROM plan_assignments a WHERE a.status = 'active' ${mine}`),
     all(`SELECT w.* FROM plan_weeks w JOIN plan_assignments a ON a.id = w.assignment_id WHERE a.status = 'active' ${mine}`),
     all(`SELECT t.* FROM plan_tasks t JOIN plan_assignments a ON a.id = t.assignment_id WHERE a.status = 'active' ${mine}`),
@@ -331,6 +334,7 @@ export async function planStudy(db: Db, studentId: string | null): Promise<PlanS
        WHERE u.role = 'student' AND qa.session_id IS NULL ${studentId ? 'AND qa.user_id = ?' : ''}
        GROUP BY qa.user_id, l.discipline_id, date(qa.created_at, '-3 hours')`,
     ),
+    all(`SELECT a.student_id, a.day, a.minutes FROM (${OTHER_TIME_SQL}) a WHERE 1 = 1 ${mine}`),
   ]);
   const goals = assignments.map((a): PlanStudyGoals => {
     const own = (r: Row) => r.assignment_id === a.id;
@@ -363,6 +367,7 @@ export async function planStudy(db: Db, studentId: string | null): Promise<PlanS
       wrong: Number(b.wrong),
       blank: 0,
     })),
+    times: times.map((t) => ({ student_id: String(t.student_id), date: String(t.day), minutes: Number(t.minutes) })),
   };
 }
 
@@ -1374,11 +1379,14 @@ export class PlanService {
 
   /** Valida os números de uma sessão (registro novo ou edição). */
   private sessionFields(input: Omit<CreatePlanSessionInput, 'task_id'>) {
-    const correct = int(input.correct, 'acertos');
-    const wrong = int(input.wrong, 'erros');
-    const blank = input.blank === undefined || input.blank === null ? 0 : int(input.blank, 'em branco');
+    const kind: StudyKind = input.study_kind ?? 'questoes';
+    if (!STUDY_KINDS.includes(kind)) throw new HttpError(400, 'Escolha questões, só teoria ou videoaula.');
+    const withQuestions = kind === 'questoes';
+    const correct = withQuestions ? int(input.correct, 'acertos') : 0;
+    const wrong = withQuestions ? int(input.wrong, 'erros') : 0;
+    const blank = !withQuestions || input.blank === undefined || input.blank === null ? 0 : int(input.blank, 'em branco');
     const resolved = correct + wrong + blank;
-    if (resolved === 0) throw new HttpError(400, 'Registre pelo menos uma questão.');
+    if (withQuestions && resolved === 0) throw new HttpError(400, 'Registre pelo menos uma questão.');
     if (resolved > 2000) throw new HttpError(400, 'Sessão grande demais: divida em mais de um registro.');
     const sessionDate = input.session_date ? date(input.session_date, 'data da sessão') : this.today();
     const rawDuration = input.duration_minutes;
@@ -1386,13 +1394,14 @@ export class PlanService {
       rawDuration === undefined || rawDuration === null || rawDuration === 0
         ? null
         : int(rawDuration, 'tempo da sessão (minutos)', 1440);
+    if (!withQuestions && !duration) throw new HttpError(400, 'Informe o tempo de teoria ou videoaula.');
     const notes = text(input.notes, 'observações', { optional: true, max: 1000 });
-    return { correct, wrong, blank, resolved, sessionDate, duration, notes };
+    return { kind, correct, wrong, blank, resolved, sessionDate, duration, notes };
   }
 
   async createPlanSession(input: CreatePlanSessionInput): Promise<PlanSession> {
     const task = await this.loadTask(input?.task_id, { write: true });
-    const { correct, wrong, blank, resolved, sessionDate, duration, notes } = this.sessionFields(input);
+    const { kind, correct, wrong, blank, resolved, sessionDate, duration, notes } = this.sessionFields(input);
     // A sessão conta na tarefa-base quando a atividade substitui parte dela.
     const countedId = task.replaces_task_id ?? task.id;
     const before = await this.taskDone(countedId);
@@ -1400,13 +1409,13 @@ export class PlanService {
     await this.db
       .prepare(
         `INSERT INTO plan_sessions (id, task_id, student_id, session_date, correct, wrong, blank, resolved, notes, created_at,
-           logged_by_mentor, duration_minutes)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           logged_by_mentor, duration_minutes, study_kind)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(sessionId, task.id, task.student_id, sessionDate, correct, wrong, blank, resolved,
-        notes, nowIso(), this.isMentor ? 1 : 0, duration)
+        notes, nowIso(), this.isMentor ? 1 : 0, duration, kind)
       .run();
-    if (!this.isMentor) await this.notifyCompletion(countedId, before, before + resolved);
+    if (!this.isMentor) await this.notifyCompletion(countedId, before, before + resolved, kind !== 'questoes');
     return (await this.first('SELECT * FROM plan_sessions WHERE id = ?', sessionId)) as unknown as PlanSession;
   }
 
@@ -1424,15 +1433,15 @@ export class PlanService {
     if (Number(row.from_question_bank ?? 0) === 1) {
       throw new HttpError(400, 'Esta sessão vem do banco de questões e se atualiza sozinha com as respostas.');
     }
-    const { correct, wrong, blank, resolved, sessionDate, duration, notes } = this.sessionFields({ ...input });
+    const { kind, correct, wrong, blank, resolved, sessionDate, duration, notes } = this.sessionFields({ ...input });
     const countedId = task.replaces_task_id ?? task.id;
     const before = await this.taskDone(countedId);
     await this.db
       .prepare(
-        `UPDATE plan_sessions SET session_date = ?, correct = ?, wrong = ?, blank = ?, resolved = ?, notes = ?, duration_minutes = ?
+        `UPDATE plan_sessions SET session_date = ?, correct = ?, wrong = ?, blank = ?, resolved = ?, notes = ?, duration_minutes = ?, study_kind = ?
          WHERE id = ?`,
       )
-      .bind(sessionDate, correct, wrong, blank, resolved, notes, duration, sid)
+      .bind(sessionDate, correct, wrong, blank, resolved, notes, duration, kind, sid)
       .run();
     if (!this.isMentor) await this.notifyCompletion(countedId, before, await this.taskDone(countedId));
     return (await this.first('SELECT * FROM plan_sessions WHERE id = ?', sid)) as unknown as PlanSession;
@@ -1531,11 +1540,12 @@ export class PlanService {
 
   /**
    * Avisa o mentor (sininho) quando a sessão fez a tarefa atingir a meta de questões e, se for a
-   * última tarefa-base, da meta inteira.
+   * última tarefa-base, da meta inteira. Sessão só de teoria ou videoaula conclui o bloco sem questões,
+   * então avisa na hora (o aviso não se repete: UNIQUE (kind, ref_id)).
    */
-  private async notifyCompletion(taskId: string, before: number, after: number) {
+  private async notifyCompletion(taskId: string, before: number, after: number, withoutQuestions = false) {
     const task = await this.loadTask(taskId);
-    if (after < task.question_target || (before > 0 && before >= task.question_target)) return;
+    if (!withoutQuestions && (after < task.question_target || (before > 0 && before >= task.question_target))) return;
     const raw = await this.loadRaw(task.assignment_id);
     const stats = computeTaskStats(raw.tasks, raw.sessions);
     const st = stats.get(task.id);
@@ -1569,12 +1579,22 @@ export class PlanService {
     });
   }
 
-  async setEssaySubmitted(weekId: unknown, submitted: unknown, notes?: unknown): Promise<void> {
+  async setEssaySubmitted(weekId: unknown, submitted: unknown, notes?: unknown, extra?: unknown): Promise<void> {
     const week = await this.loadWeek(weekId, { write: true });
+    const { minutes, date: day } = (extra && typeof extra === 'object' ? extra : {}) as { minutes?: unknown; date?: unknown };
+    let at = week.essay_submitted_at ?? nowIso();
+    if (day) {
+      const chosen = date(day, 'data da redação');
+      if (chosen > this.today()) throw new HttpError(400, 'A data da redação não pode ser no futuro.');
+      // Mantém a hora quando o dia não muda; em outro dia, grava o meio-dia de Maceió.
+      if (chosen !== todayInZone(PLAN_TIMEZONE, new Date(at))) at = `${chosen}T15:00:00.000Z`;
+    }
+    const spent = minutes === undefined ? (week.essay_minutes ?? null) : optionalMinutes(minutes);
     await this.db
-      .prepare('UPDATE plan_weeks SET essay_submitted_at = ?, essay_notes = ? WHERE id = ?')
+      .prepare('UPDATE plan_weeks SET essay_submitted_at = ?, essay_minutes = ?, essay_notes = ? WHERE id = ?')
       .bind(
-        submitted === true ? (week.essay_submitted_at ?? nowIso()) : null,
+        submitted === true ? at : null,
+        submitted === true ? spent : null,
         notes === undefined ? week.essay_notes : text(notes, 'observações', { optional: true, max: 1000 }),
         week.id,
       )

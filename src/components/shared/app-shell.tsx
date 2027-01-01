@@ -18,7 +18,9 @@ import {
 import { BrandLogo, BrandMark, BrandWordmark } from '@/components/shared/brand';
 import { NavLink } from '@/components/shared/nav-link';
 import { NotificationBell } from '@/components/mentor/notification-bell';
+import { isLocalDevMode } from '@/lib/api';
 import { requestPlanFocus } from '@/lib/plan-focus';
+import { StudyTimer } from '@/components/student/study-timer';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { STUDENT_QUESTIONS_ENABLED } from '@/lib/question-types';
@@ -189,13 +191,17 @@ export function AppShell({
                 ) : null}
               </div>
             ) : (
-              <span className="text-xs text-muted-foreground">
+              <span className="truncate text-xs text-muted-foreground">
                 Nenhum concurso vinculado
               </span>
             )}
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            {/* Fica no topo de todas as telas do aluno, então não para ao trocar de página. */}
+            {!isMentor && !isLocalDevMode ? (
+              <StudyTimer key={session.profile.id} userId={session.profile.id} onRegistered={() => void refreshData()} />
+            ) : null}
             {isMentor ? (
               <NotificationBell
                 onOpen={(n) => {

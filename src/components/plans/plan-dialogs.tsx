@@ -11,7 +11,10 @@ import {
 } from '@/components/ui/dialog';
 import { Input, Textarea } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { PlanBlock, PlanSession, PlanTask, PlanWeek } from '@/lib/plan-types';
+import { STUDY_KINDS, STUDY_KIND_LABEL, type PlanBlock, type PlanSession, type PlanTask, type PlanWeek, type StudyKind } from '@/lib/plan-types';
+import { RANKING_POINTS_PER_ESSAY, RANKING_POINTS_PER_HOUR } from '@/lib/ranking';
+import { DurationField, durationMinutes, splitMinutes } from '@/components/shared/duration-field';
+import { cn } from '@/lib/utils';
 import type { ResourceLink } from '@/types/database';
 import { linksToText, selectClass, textToLinks } from './plan-form-utils';
 
@@ -40,6 +43,98 @@ function FormError({ error }: { error: string | null }) {
 }
 
 // ---------------------------------------------------------------------------
+
+/** O que foi feito no bloco: questões (padrão), só teoria ou videoaula. */
+export function StudyKindPicker({ value, onChange }: { value: StudyKind; onChange: (kind: StudyKind) => void }) {
+  return (
+    <div role="group" aria-label="O que você fez neste bloco" className="grid grid-cols-3 gap-1 rounded-md bg-muted p-1">
+      {STUDY_KINDS.map((k) => (
+        <button
+          key={k}
+          type="button"
+          aria-pressed={value === k}
+          onClick={() => onChange(k)}
+          className={cn(
+            'cursor-pointer rounded px-1 py-1.5 text-xs font-medium',
+            value === k ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          {STUDY_KIND_LABEL[k]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Marcar a redação da meta como entregue (ou corrigir o tempo e a data). */
+export function EssayDialog({
+  open,
+  onOpenChange,
+  week,
+  today,
+  submittedOn,
+  onSave,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  week: PlanWeek;
+  today: string;
+  /** Dia da entrega já marcada (null = ainda não entregue). */
+  submittedOn: string | null;
+  onSave: (input: { minutes: number | null; date: string }) => Promise<void>;
+}) {
+  const [time, setTime] = useState(splitMinutes(null));
+  const [day, setDay] = useState(today);
+  const { saving, error, setError, submit } = useAsyncSubmit(onOpenChange);
+  useEffect(() => {
+    if (!open) return;
+    setTime(splitMinutes(week.essay_minutes));
+    setDay(submittedOn ?? today);
+    setError(null);
+  }, [open, week, submittedOn, today, setError]);
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{submittedOn ? 'Editar redação' : 'Registrar redação'}</DialogTitle>
+          <DialogDescription>
+            Cada redação vale {RANKING_POINTS_PER_ESSAY} pontos no ranking, mais {RANKING_POINTS_PER_HOUR} pontos por hora.
+          </DialogDescription>
+        </DialogHeader>
+        <form
+          className="space-y-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const minutes = durationMinutes(time);
+            if (minutes === undefined) {
+              setError('Tempo inválido: use horas e minutos inteiros, até 24 horas.');
+              return;
+            }
+            void submit(() => onSave({ minutes, date: day }));
+          }}
+        >
+          <div className="rounded-md border border-border px-3 py-2">
+            <p className="text-xs text-muted-foreground">Tema da semana</p>
+            <p className="text-sm font-medium">{week.essay_topic}</p>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <DurationField id="es-time" label="Tempo que levou (opcional)" value={time} onChange={setTime} />
+            <div className="space-y-1">
+              <Label htmlFor="es-date">Data</Label>
+              <Input id="es-date" type="date" required max={today} value={day} onChange={(e) => setDay(e.target.value)} />
+            </div>
+          </div>
+          <FormError error={error} />
+          <DialogFooter>
+            <Button type="submit" disabled={saving}>
+              {saving ? 'Salvando...' : submittedOn ? 'Salvar alterações' : 'Marcar como entregue'}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export function SessionDialog({
   open,
@@ -70,11 +165,12 @@ export function SessionDialog({
     session_date: string;
     notes: string | null;
     duration_minutes: number | null;
+    study_kind: StudyKind;
   }) => Promise<void>;
 }) {
   const [correct, setCorrect] = useState('');
-  const [hours, setHours] = useState('');
-  const [minutes, setMinutes] = useState('');
+  const [time, setTime] = useState(splitMinutes(null));
+  const [kind, setKind] = useState<StudyKind>('questoes');
   const [wrong, setWrong] = useState('');
   const [blank, setBlank] = useState('');
   const [sessionDate, setSessionDate] = useState(today);
@@ -87,8 +183,8 @@ export function SessionDialog({
     setCorrect(session ? String(session.correct) : prefill ? String(prefill.correct) : '');
     setWrong(session ? String(session.wrong) : prefill ? String(prefill.wrong) : '');
     setBlank(str(session?.blank));
-    setHours(session?.duration_minutes ? String(Math.floor(session.duration_minutes / 60)) : '');
-    setMinutes(session?.duration_minutes ? String(session.duration_minutes % 60) : '');
+    setTime(splitMinutes(session?.duration_minutes));
+    setKind(session?.study_kind ?? 'questoes');
     setNotes(session?.notes ?? prefill?.notes ?? '');
     setSessionDate(session?.session_date ?? today);
     setError(null);
@@ -98,9 +194,8 @@ export function SessionDialog({
   const valid = values.every((n) => Number.isInteger(n) && n >= 0);
   const resolved = valid ? values[0] + values[1] + values[2] : 0;
   const pct = resolved > 0 ? Math.round((values[0] / resolved) * 100) : null;
-  const [h, m] = [hours, minutes].map(toInt);
-  const timeValid = Number.isInteger(h) && Number.isInteger(m) && h >= 0 && m >= 0 && h * 60 + m <= 1440;
-  const duration = timeValid && h * 60 + m > 0 ? h * 60 + m : null;
+  const duration = durationMinutes(time);
+  const withQuestions = kind === 'questoes';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -122,19 +217,24 @@ export function SessionDialog({
           className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault();
-            if (!valid || resolved === 0) {
+            if (withQuestions && (!valid || resolved === 0)) {
               setError('Informe números inteiros, com pelo menos uma questão.');
               return;
             }
-            if (!timeValid) {
+            if (duration === undefined) {
               setError('Tempo inválido: use horas e minutos inteiros, até 24 horas.');
+              return;
+            }
+            if (!withQuestions && !duration) {
+              setError('Informe o tempo que levou.');
               return;
             }
             void submit(() =>
               onSave({
-                correct: values[0],
-                wrong: values[1],
-                blank: values[2],
+                study_kind: kind,
+                correct: withQuestions ? values[0] : 0,
+                wrong: withQuestions ? values[1] : 0,
+                blank: withQuestions ? values[2] : 0,
                 session_date: sessionDate,
                 notes: notes.trim() || null,
                 duration_minutes: duration,
@@ -142,6 +242,8 @@ export function SessionDialog({
             );
           }}
         >
+          <StudyKindPicker value={kind} onChange={setKind} />
+          {withQuestions ? (<>
           <div className="grid grid-cols-3 gap-2">
             <div className="space-y-1">
               <Label htmlFor="ps-correct">Acertos</Label>
@@ -160,35 +262,13 @@ export function SessionDialog({
             Resolvidas: <strong>{resolved}</strong>
             {pct !== null ? ` · aproveitamento ${pct}%` : ''}
           </p>
+          </>) : null}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor="ps-date">Data</Label>
               <Input id="ps-date" type="date" value={sessionDate} onChange={(e) => setSessionDate(e.target.value)} />
             </div>
-            <div className="space-y-1">
-              <Label htmlFor="ps-hours">Tempo que levou</Label>
-              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Input
-                  id="ps-hours"
-                  className="w-16"
-                  inputMode="numeric"
-                  placeholder="0"
-                  aria-label="Horas"
-                  value={hours}
-                  onChange={(e) => setHours(e.target.value)}
-                />
-                h
-                <Input
-                  className="w-16"
-                  inputMode="numeric"
-                  placeholder="0"
-                  aria-label="Minutos"
-                  value={minutes}
-                  onChange={(e) => setMinutes(e.target.value)}
-                />
-                min
-              </div>
-            </div>
+            <DurationField id="ps-hours" label={withQuestions ? 'Tempo que levou' : 'Tempo que levou (obrigatório)'} value={time} onChange={setTime} />
           </div>
           <div className="space-y-1">
             <Label htmlFor="ps-notes">Observações (opcional)</Label>

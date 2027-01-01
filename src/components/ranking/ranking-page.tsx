@@ -8,6 +8,7 @@ import { RankBadge } from '@/components/shared/rank-badge';
 import { SectionTabs } from '@/components/shared/section-tabs';
 import { Button } from '@/components/ui/button';
 import { mockExamsApi } from '@/lib/mock-exams-api';
+import { useStudyRegistered } from '@/lib/study-timer';
 import { rankingViewPath, type RankingView } from '@/lib/nav-url';
 import { daysBetween } from '@/lib/plan-calc';
 import { rankingApi } from '@/lib/ranking-api';
@@ -66,6 +67,7 @@ export function RankingPage({
   useEffect(() => {
     void load();
   }, [load]);
+  useStudyRegistered(load);
 
   const toggle = async (row: RankingRow) => {
     if (!row.student_id) return;
@@ -103,7 +105,7 @@ export function RankingPage({
           <b className="text-foreground">{perQuestion} pontos</b> por questão resolvida (plano semanal e banco de questões)
         </li>
         <li>
-          <b className="text-foreground">{perHour} pontos</b> por hora de estudo registrada nas sessões
+          <b className="text-foreground">{perHour} pontos</b> por hora de estudo (blocos, simulados, redações e flashcards)
         </li>
         <li>
           <b className="text-foreground">{perFlashcard} pontos</b> por flashcard estudado (o mesmo card conta uma vez por dia)

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ClipboardCheck, Pencil, Plus, Trash2 } from 'lucide-react';
+import { DurationField, durationMinutes, splitMinutes } from '@/components/shared/duration-field';
 import { selectClass } from '@/components/plans/plan-form-utils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,8 +10,9 @@ import { Label } from '@/components/ui/label';
 import { formatDateBr } from '@/lib/domain';
 import { MOCK_EXAM_KIND_LABEL, MOCK_EXAM_KINDS, suggestedScore, type MockExam, type MockExamInput, type MockExamKind } from '@/lib/mock-exams';
 import { mockExamsApi } from '@/lib/mock-exams-api';
-import { PLAN_TIMEZONE, todayInZone } from '@/lib/plan-calc';
-import { RANKING_POINTS_PER_MOCK_EXAM } from '@/lib/ranking';
+import { formatMinutes, PLAN_TIMEZONE, todayInZone } from '@/lib/plan-calc';
+import { RANKING_POINTS_PER_HOUR, RANKING_POINTS_PER_MOCK_EXAM } from '@/lib/ranking';
+import { useStudyRegistered } from '@/lib/study-timer';
 
 const fmt = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 const toInt = (v: string) => (v.trim() === '' ? 0 : Number(v));
@@ -22,11 +24,14 @@ export function MockExamDialog({
   open,
   onOpenChange,
   exam = null,
+  initialMinutes = null,
   onSave,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   exam?: MockExam | null;
+  /** Tempo marcado no cronômetro do topo. */
+  initialMinutes?: number | null;
   onSave: (input: MockExamInput) => Promise<void>;
 }) {
   const today = todayInZone(PLAN_TIMEZONE);
@@ -39,6 +44,7 @@ export function MockExamDialog({
   // null = segue a nota calculada; texto = nota digitada (prova com peso ou outra regra).
   const [score, setScore] = useState<string | null>(null);
   const [maxScore, setMaxScore] = useState<string | null>(null);
+  const [time, setTime] = useState(splitMinutes(null));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,8 +59,9 @@ export function MockExamDialog({
     const total = exam ? exam.correct + exam.wrong + exam.blank : 0;
     setScore(exam && exam.score !== suggestedScore(exam.kind, exam.correct, exam.wrong) ? String(exam.score).replace('.', ',') : null);
     setMaxScore(exam && exam.max_score !== total ? String(exam.max_score).replace('.', ',') : null);
+    setTime(splitMinutes(exam ? exam.duration_minutes : initialMinutes));
     setError(null);
-  }, [open, exam, today]);
+  }, [open, exam, today, initialMinutes]);
 
   const [c, w, b] = [correct, wrong, blank].map(toInt);
   const valid = [c, w, b].every((n) => Number.isInteger(n) && n >= 0);
@@ -68,6 +75,8 @@ export function MockExamDialog({
     const [s, max] = [toDecimal(scoreText), toDecimal(maxText)];
     if (!Number.isFinite(s) || !Number.isFinite(max) || max <= 0) return setError('Informe a nota e a nota máxima.');
     if (s > max) return setError('A nota não pode passar da nota máxima.');
+    const duration = durationMinutes(time);
+    if (duration === undefined) return setError('Tempo inválido: use horas e minutos inteiros, até 24 horas.');
     setSaving(true);
     setError(null);
     try {
@@ -81,6 +90,7 @@ export function MockExamDialog({
         blank: b,
         score: s,
         max_score: max,
+        duration_minutes: duration,
       });
       onOpenChange(false);
     } catch (err) {
@@ -95,7 +105,7 @@ export function MockExamDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{exam ? 'Editar simulado' : 'Cadastrar simulado'}</DialogTitle>
-          <DialogDescription>Cada simulado vale {RANKING_POINTS_PER_MOCK_EXAM} pontos no ranking, seja qual for a nota.</DialogDescription>
+          <DialogDescription>Cada simulado vale {RANKING_POINTS_PER_MOCK_EXAM} pontos no ranking, seja qual for a nota, mais {RANKING_POINTS_PER_HOUR} pontos por hora.</DialogDescription>
         </DialogHeader>
         <form
           className="space-y-3"
@@ -148,6 +158,7 @@ export function MockExamDialog({
               <Input id="me-max" value={maxText} onChange={(e) => setMaxScore(e.target.value === '' ? null : e.target.value)} />
             </div>
           </div>
+          <DurationField id="me-time" label="Tempo que levou (opcional)" value={time} onChange={setTime} />
           <p className="text-[11px] text-muted-foreground">
             A nota é calculada sozinha: {kind === 'certo_errado' ? 'certas menos erradas' : '1 ponto por questão certa'}. Se a prova tiver
             outra regra, digite a nota que saiu no resultado.
@@ -183,6 +194,7 @@ export function MockExamsCard({ isMentor, studentId }: { isMentor: boolean; stud
   useEffect(() => {
     void load();
   }, [load]);
+  useStudyRegistered(load);
 
   const remove = async (id: string) => {
     setConfirming(null);
@@ -223,6 +235,7 @@ export function MockExamsCard({ isMentor, studentId }: { isMentor: boolean; stud
                 <p className="text-[11px] text-muted-foreground">
                   {formatDateBr(e.exam_date)} · {MOCK_EXAM_KIND_LABEL[e.kind]} · {e.correct} certas, {e.wrong} erradas
                   {e.blank > 0 ? `, ${e.blank} em branco` : ''}
+                  {e.duration_minutes ? ` · ${formatMinutes(e.duration_minutes)}` : ''}
                   {e.created_by_mentor ? ' · cadastrado pelo mentor' : ''}
                 </p>
               </div>

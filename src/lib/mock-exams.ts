@@ -18,6 +18,8 @@ export interface MockExam {
   blank: number;
   score: number;
   max_score: number;
+  /** Tempo de prova em minutos (null = não informado). */
+  duration_minutes: number | null;
   created_by_mentor: boolean;
 }
 
@@ -34,6 +36,7 @@ export interface MockExamInput {
   blank: number;
   score: number;
   max_score: number;
+  duration_minutes?: number | null;
 }
 
 /** Nota sugerida, 1 ponto por questão: em Certo/Errado cada errada anula uma certa; em múltipla escolha valem as certas. */
