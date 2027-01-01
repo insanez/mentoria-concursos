@@ -35,6 +35,8 @@ export interface MentoriaDataset {
   rankSettings: RankSettings;
   /** Questões e blocos dos planos semanais, para o rank e os dias seguidos (só no Worker). */
   planStudy?: PlanStudy;
+  /** Código da foto de perfil por aluno (só no Worker; o aluno recebe só a dele). */
+  photos?: Record<string, string>;
 }
 
 export interface CreateStudentInput {

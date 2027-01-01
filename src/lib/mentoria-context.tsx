@@ -59,6 +59,8 @@ interface MentoriaContextValue {
   allTopics: Topic[];
   rankSettings: RankSettings;
   planStudy: PlanStudy | undefined;
+  /** Código da foto de perfil por aluno; o endereço sai de `photoUrl`. */
+  photos: Record<string, string>;
   updateRankSettings: (settings: RankSettings) => Promise<void>;
 
   settings: MentorshipSettings;
@@ -410,6 +412,7 @@ export function MentoriaProvider({
     allTopics: dataset.topics,
     rankSettings: dataset.rankSettings ?? DEFAULT_RANK_SETTINGS,
     planStudy: dataset.planStudy,
+    photos: dataset.photos ?? {},
     updateRankSettings: async (rs: RankSettings) => {
       await runMutation(() => api.updateRankSettings(rs));
     },

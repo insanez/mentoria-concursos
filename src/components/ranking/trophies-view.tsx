@@ -3,6 +3,7 @@ import { Timer } from 'lucide-react';
 import { GroupTag } from '@/components/ranking/group-tag';
 import { METALS, TrophyCup } from '@/components/ranking/trophy-cup';
 import { RankBadge } from '@/components/shared/rank-badge';
+import { photoUrl } from '@/lib/photo';
 import { daysBetween } from '@/lib/plan-calc';
 import { monthName, type RankingResult } from '@/lib/ranking';
 import { cn } from '@/lib/utils';
@@ -57,7 +58,7 @@ export function TrophiesView({ data, isMentor }: { data: RankingResult; isMentor
                   <span className="flex w-9 shrink-0 justify-center text-sm font-bold tabular-nums">
                     {r.position! <= 3 ? <TrophyCup place={r.position!} month={month.month} size={32} /> : `${r.position}º`}
                   </span>
-                  <RankBadge rank={r.rank} size={28} />
+                  <RankBadge rank={r.rank} photo={photoUrl(r.photo)} size={40} />
                   <span className="flex min-w-0 flex-1 items-center gap-2">
                     <span className={cn('truncate text-sm', r.is_me ? 'font-semibold' : 'font-medium')}>{r.is_me ? 'Você' : r.name}</span>
                     {r.group ? <GroupTag group={r.group} /> : null}

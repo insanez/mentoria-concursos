@@ -55,6 +55,8 @@ export interface RankingRow {
   /** Turma (sigla do concurso do plano ativo); null sem plano ativo. */
   group: string | null;
   rank: Rank;
+  /** Código da foto de perfil, para quem colocou uma. */
+  photo?: string;
   questions: number;
   minutes: number;
   /** Flashcards estudados (cada card uma vez por dia; antes de 27/12/2026, 10h14, cada resposta). */

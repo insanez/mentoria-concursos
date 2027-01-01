@@ -8,6 +8,7 @@ import { Progress } from '@/components/ui/progress';
 import { isLocalDevMode } from '@/lib/api';
 import { currentWeekProgress, itemText } from '@/lib/inbox-text';
 import { useMentoria } from '@/lib/mentoria-context';
+import { photoUrl } from '@/lib/photo';
 import { rankingGroup } from '@/lib/ranking';
 import { useMentorQueue } from '@/lib/use-mentor-queue';
 import { useStudentRanks } from '@/lib/use-student-ranks';
@@ -18,7 +19,7 @@ const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCas
 
 /** Mentor: todos os alunos, com busca, turma e situação. Tocar no nome abre a ficha. */
 export function StudentsPage({ onOpenStudent }: { onOpenStudent: (studentId: string) => void }) {
-  const { students } = useMentoria();
+  const { students, photos } = useMentoria();
   const ranks = useStudentRanks();
   const { data, error, reload } = useMentorQueue();
   const [search, setSearch] = useState('');
@@ -84,7 +85,7 @@ export function StudentsPage({ onOpenStudent }: { onOpenStudent: (studentId: str
                   onClick={() => onOpenStudent(student.id)}
                   className="flex w-full cursor-pointer items-center gap-3 px-3 py-2.5 text-left hover:bg-accent/50"
                 >
-                  {rank ? <RankBadge rank={rank} size={32} /> : null}
+                  {rank ? <RankBadge rank={rank} photo={photoUrl(photos[student.id])} size={44} /> : null}
                   <span className="min-w-0 flex-1 space-y-1">
                     <span className="block truncate text-sm font-medium">{student.full_name}</span>
                     <span className="block truncate text-[11px] text-muted-foreground">

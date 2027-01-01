@@ -26,6 +26,7 @@ import { hashPassword } from './crypto';
 import { createInvite, listInvites, revokeInvite, STUDENT_MIN_PASSWORD } from './invites';
 import { newId, nowIso, type Db, type DbStatement } from './db';
 import { HttpError } from './http';
+import { photoIds } from './photos';
 import { cardStudy, planStudy, studentEditalTopicIds } from './plans';
 
 type Row = Record<string, unknown>;
@@ -269,6 +270,7 @@ export class MentoriaService {
         logs: logs.map(mapLog),
         rankSettings,
         planStudy: { ...(await planStudy(this.db, null)), ...(await cardStudy(this.db, null)) },
+        photos: await photoIds(this.db, null),
       };
     }
 
@@ -308,6 +310,7 @@ export class MentoriaService {
       logs: logs.map(mapLog),
       rankSettings,
       planStudy: { ...(await planStudy(this.db, me)), ...(await cardStudy(this.db, me)) },
+      photos: await photoIds(this.db, me),
     };
   }
 
