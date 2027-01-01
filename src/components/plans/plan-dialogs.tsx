@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input, Textarea } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { STUDY_KINDS, STUDY_KIND_LABEL, type PlanBlock, type PlanSession, type PlanTask, type PlanWeek, type StudyKind } from '@/lib/plan-types';
+import { ESSAY_QUESTION_COUNT, STUDY_KINDS, STUDY_KIND_LABEL, type PlanBlock, type PlanSession, type PlanTask, type PlanWeek, type StudyKind } from '@/lib/plan-types';
 import { RANKING_POINTS_PER_ESSAY, RANKING_POINTS_PER_HOUR } from '@/lib/ranking';
 import { DurationField, durationMinutes, splitMinutes } from '@/components/shared/duration-field';
 import { cn } from '@/lib/utils';
@@ -66,6 +66,21 @@ export function StudyKindPicker({ value, onChange }: { value: StudyKind; onChang
   );
 }
 
+/** As perguntas da redação, com o mesmo enunciado da prova do Cebraspe. */
+export function EssayQuestions({ questions }: { questions?: string[] }) {
+  if (!questions?.length) return null;
+  return (
+    <div className="mt-1 text-sm text-muted-foreground">
+      <p>Ao elaborar seu texto, aborde os seguintes aspectos:</p>
+      <ol className="mt-1 list-decimal space-y-0.5 pl-5">
+        {questions.map((q, i) => (
+          <li key={i}>{q}</li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 /** Marcar a redação da meta como entregue (ou corrigir o tempo e a data). */
 export function EssayDialog({
   open,
@@ -116,6 +131,7 @@ export function EssayDialog({
           <div className="rounded-md border border-border px-3 py-2">
             <p className="text-xs text-muted-foreground">Tema da semana</p>
             <p className="text-sm font-medium">{week.essay_topic}</p>
+            <EssayQuestions questions={week.essay_questions} />
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <DurationField id="es-time" label="Tempo que levou (opcional)" value={time} onChange={setTime} />
@@ -657,11 +673,12 @@ export function WeekEditDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   week: PlanWeek | null;
-  onSave: (patch: { start_date: string; end_date: string; essay_topic: string | null }) => Promise<void>;
+  onSave: (patch: { start_date: string; end_date: string; essay_topic: string | null; essay_questions: string[] }) => Promise<void>;
 }) {
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
   const [essay, setEssay] = useState('');
+  const [questions, setQuestions] = useState<string[]>([]);
   const { saving, error, setError, submit } = useAsyncSubmit(onOpenChange);
 
   useEffect(() => {
@@ -669,6 +686,7 @@ export function WeekEditDialog({
     setStart(week.start_date);
     setEnd(week.end_date);
     setEssay(week.essay_topic ?? '');
+    setQuestions(Array.from({ length: ESSAY_QUESTION_COUNT }, (_, i) => week.essay_questions?.[i] ?? ''));
     setError(null);
   }, [open, week, setError]);
 
@@ -677,13 +695,13 @@ export function WeekEditDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Editar meta {week?.number}</DialogTitle>
-          <DialogDescription>Prazo e tema da redação desta meta, só para este aluno.</DialogDescription>
+          <DialogDescription>Prazo e redação desta meta, só para este aluno.</DialogDescription>
         </DialogHeader>
         <form
           className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault();
-            void submit(() => onSave({ start_date: start, end_date: end, essay_topic: essay.trim() || null }));
+            void submit(() => onSave({ start_date: start, end_date: end, essay_topic: essay.trim() || null, essay_questions: questions }));
           }}
         >
           <div className="grid grid-cols-2 gap-2">
@@ -700,6 +718,21 @@ export function WeekEditDialog({
             <Label htmlFor="we-essay">Tema da redação</Label>
             <Input id="we-essay" value={essay} onChange={(e) => setEssay(e.target.value)} />
           </div>
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium">Perguntas para desenvolver</legend>
+            <p className="text-xs text-muted-foreground">Padrão do Cebraspe: 3 por tema. Se trocar o tema, ajuste também as perguntas.</p>
+            {questions.map((q, i) => (
+              <Textarea
+                key={i}
+                rows={2}
+                maxLength={500}
+                aria-label={`Pergunta ${i + 1}`}
+                placeholder={`Pergunta ${i + 1}`}
+                value={q}
+                onChange={(e) => setQuestions(questions.map((old, n) => (n === i ? e.target.value : old)))}
+              />
+            ))}
+          </fieldset>
           <FormError error={error} />
           <DialogFooter>
             <Button type="submit" disabled={saving}>

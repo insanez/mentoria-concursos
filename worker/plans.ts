@@ -19,7 +19,7 @@ import type {
   UpdatePlanTaskInput,
   StudyKind,
 } from '../src/lib/plan-types';
-import { STUDY_KINDS } from '../src/lib/plan-types';
+import { ESSAY_QUESTION_COUNT, STUDY_KINDS } from '../src/lib/plan-types';
 import {
   computeTaskStats,
   releaseBacklog,
@@ -67,7 +67,8 @@ interface PlanFileWeek {
   endDate: string;
   questionTarget: number;
   tasks: PlanFileTask[];
-  essay?: { id: string; topic: string } | null;
+  /** `questions`: as 3 perguntas da proposta, no padrão do Cebraspe (sem elas, só o tema). */
+  essay?: { id: string; topic: string; questions?: string[] } | null;
 }
 
 interface PlanFilePlan {
@@ -155,7 +156,11 @@ export const mapTask = (r: Row): PlanTask => ({
   ignored: bool(r.ignored),
 });
 
-export const mapWeek = (r: Row): PlanWeek => ({ ...(r as unknown as PlanWeek), released: bool(r.released) });
+export const mapWeek = (r: Row): PlanWeek => ({
+  ...(r as unknown as PlanWeek),
+  released: bool(r.released),
+  essay_questions: parseEssayQuestions(r.essay_questions),
+});
 
 function int(value: unknown, field: string, max = 100_000): number {
   const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
@@ -172,6 +177,22 @@ function text(value: unknown, field: string, { optional = false, max = 2000 } = 
   }
   if (typeof value !== 'string' || value.length > max) throw new HttpError(400, `Campo inválido: ${field}.`);
   return value.trim();
+}
+
+/** Perguntas da redação guardadas em JSON no banco. */
+function parseEssayQuestions(value: unknown): string[] {
+  try {
+    const list: unknown = typeof value === 'string' ? JSON.parse(value) : value;
+    return Array.isArray(list) ? list.filter((q): q is string => typeof q === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Perguntas digitadas pelo mentor: as vazias saem. */
+function essayQuestions(value: unknown): string[] {
+  if (!Array.isArray(value) || value.length > ESSAY_QUESTION_COUNT) throw new HttpError(400, 'Campo inválido: perguntas da redação.');
+  return value.map((q) => text(q, 'pergunta da redação', { optional: true, max: 500 })).filter((q) => q !== null);
 }
 
 function date(value: unknown, field: string): string {
@@ -520,15 +541,17 @@ export async function importPlanTemplates(
       stmts.push(
         db
           .prepare(
-            `INSERT INTO plan_template_weeks (id, template_id, number, start_date, end_date, question_target, essay_id, essay_topic)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            `INSERT INTO plan_template_weeks (id, template_id, number, start_date, end_date, question_target, essay_id, essay_topic, essay_questions)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT (id) DO UPDATE SET start_date = excluded.start_date, end_date = excluded.end_date,
-               question_target = excluded.question_target, essay_id = excluded.essay_id, essay_topic = excluded.essay_topic
-             WHERE (start_date, end_date, question_target, essay_id, essay_topic)
+               question_target = excluded.question_target, essay_id = excluded.essay_id, essay_topic = excluded.essay_topic,
+               essay_questions = excluded.essay_questions
+             WHERE (start_date, end_date, question_target, essay_id, essay_topic, essay_questions)
                IS NOT (excluded.start_date, excluded.end_date, excluded.question_target, excluded.essay_id,
-                  excluded.essay_topic)`,
+                  excluded.essay_topic, excluded.essay_questions)`,
           )
-          .bind(w.id, p.id, w.number, w.startDate, w.endDate, w.questionTarget, w.essay?.id ?? null, w.essay?.topic ?? null),
+          .bind(w.id, p.id, w.number, w.startDate, w.endDate, w.questionTarget, w.essay?.id ?? null, w.essay?.topic ?? null,
+            JSON.stringify(w.essay?.questions ?? [])),
       );
       for (const t of w.tasks) {
         stmts.push(
@@ -1035,10 +1058,10 @@ export class PlanService {
       stmts.push(
         this.db
           .prepare(
-            `INSERT INTO plan_weeks (id, assignment_id, template_week_id, number, start_date, end_date, question_target, essay_topic)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT INTO plan_weeks (id, assignment_id, template_week_id, number, start_date, end_date, question_target, essay_topic, essay_questions)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           )
-          .bind(weekId, assignmentId, w.id, w.number, w.start_date, w.end_date, w.question_target, w.essay_topic),
+          .bind(weekId, assignmentId, w.id, w.number, w.start_date, w.end_date, w.question_target, w.essay_topic, w.essay_questions ?? '[]'),
       );
     }
     for (const t of tasks) {
@@ -1082,9 +1105,18 @@ export class PlanService {
     const end = patch.end_date !== undefined ? date(patch.end_date, 'fim') : week.end_date;
     if (end < start) throw new HttpError(400, 'O fim da meta precisa ser depois do início.');
     const essay = patch.essay_topic !== undefined ? text(patch.essay_topic, 'tema da redação', { optional: true }) : week.essay_topic;
+    // Sem tema não há proposta; tema trocado sem mandar as perguntas não fica com as do tema antigo.
+    const questions =
+      essay === null
+        ? []
+        : patch.essay_questions !== undefined
+          ? essayQuestions(patch.essay_questions)
+          : essay === week.essay_topic
+            ? parseEssayQuestions(week.essay_questions)
+            : [];
     await this.db
-      .prepare('UPDATE plan_weeks SET start_date = ?, end_date = ?, essay_topic = ? WHERE id = ?')
-      .bind(start, end, essay, week.id)
+      .prepare('UPDATE plan_weeks SET start_date = ?, end_date = ?, essay_topic = ?, essay_questions = ? WHERE id = ?')
+      .bind(start, end, essay, JSON.stringify(questions), week.id)
       .run();
   }
 

@@ -631,6 +631,45 @@ describe('sessões e conclusão', () => {
     expect(after.weeks[0].essay_notes).toBe('Enviada por e-mail');
     expect(after.sessions).toHaveLength(0);
   });
+
+  it('todo tema dos modelos do Cebraspe tem 3 perguntas, e o plano do aluno as recebe', async () => {
+    const cebraspe = BUNDLED_PLANS.plans.filter((p) => p.officialNoticePage?.includes('cebraspe'));
+    expect(cebraspe.map((p) => p.id).sort()).toEqual(['pcpe-agente-2027', 'pmal-soldado-2027', 'pppe-policial-penal-2027']);
+    for (const w of cebraspe.flatMap((p) => p.weeks)) {
+      expect(new Set(w.essay?.questions).size, w.id).toBe(3);
+    }
+    const d = await assign('pmal-soldado-2027');
+    const seen = await ok<PlanDetail>(student, 'getPlan', d.assignment.id);
+    expect(seen.weeks[0].essay_questions).toEqual(cebraspe.find((p) => p.id === 'pmal-soldado-2027')!.weeks[0].essay!.questions);
+  });
+
+  it('mentor edita as perguntas; trocar só o tema não deixa as antigas', async () => {
+    const d = await assign();
+    const w = d.weeks[0];
+    const read = async () => (await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id)).weeks[0];
+    await ok(mentor, 'updatePlanWeek', w.id, { end_date: w.end_date });
+    expect((await read()).essay_questions).toEqual(w.essay_questions);
+    await ok(mentor, 'updatePlanWeek', w.id, { essay_topic: 'Outro tema', essay_questions: [' a ', '', 'c'] });
+    expect(await read()).toMatchObject({ essay_topic: 'Outro tema', essay_questions: ['a', 'c'] });
+    await ok(mentor, 'updatePlanWeek', w.id, { essay_topic: 'Mais um' });
+    expect((await read()).essay_questions).toEqual([]);
+    expect((await rpc(mentor, 'updatePlanWeek', w.id, { essay_questions: ['1', '2', '3', '4'] })).status).toBe(400);
+    expect((await rpc(student, 'updatePlanWeek', w.id, { essay_questions: [] })).status).toBe(403);
+  });
+
+  it('migration 0050 preenche os planos ativos sem mexer em redação entregue ou com tema trocado', async () => {
+    const d = await assign('pcpe-agente-2027');
+    const expected = d.weeks.map((w) => w.essay_questions);
+    await ok(mentor, 'updatePlanWeek', d.weeks[1].id, { essay_topic: 'Tema do mentor' });
+    await ok(student, 'setEssaySubmitted', d.weeks[0].id, true);
+    // Volta ao estado de antes da 0050.
+    db.raw.exec('ALTER TABLE plan_weeks DROP COLUMN essay_questions; ALTER TABLE plan_template_weeks DROP COLUMN essay_questions;');
+    db.raw.exec(readFileSync(new URL('../migrations/0050_redacao_tres_perguntas.sql', import.meta.url), 'utf8'));
+    const after = (await ok<PlanDetail>(mentor, 'getPlan', d.assignment.id)).weeks.map((w) => w.essay_questions);
+    expect(after).toEqual([[], [], ...expected.slice(2)]);
+    // Modelo igual ao arquivo: importar de novo não muda nada.
+    expect(await importPlanTemplates(db)).toMatchObject({ inserted: 0, updated: 0 });
+  });
 });
 
 describe('revisões e complementos manuais', () => {

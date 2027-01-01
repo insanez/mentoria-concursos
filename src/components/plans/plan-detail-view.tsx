@@ -60,7 +60,7 @@ import { plansApi } from '@/lib/plans-api';
 import { RANKING_POINTS_PER_ESSAY } from '@/lib/ranking';
 import { cn } from '@/lib/utils';
 import { tecEmbedUrl } from '@/lib/tec-score';
-import { EssayDialog, ManualTaskDialog, SessionDialog, TaskEditDialog, WeekEditDialog } from './plan-dialogs';
+import { EssayDialog, EssayQuestions, ManualTaskDialog, SessionDialog, TaskEditDialog, WeekEditDialog } from './plan-dialogs';
 import { TecTutorialCard, useTecTutorial } from './tec-tutorial';
 import { TecFrameDialog } from './tec-frame-dialog';
 
@@ -1184,6 +1184,7 @@ function EssayBox({
         <div className="min-w-0">
           <p className="text-xs text-muted-foreground">Redação da semana · {RANKING_POINTS_PER_ESSAY} pontos no ranking</p>
           <p className="text-sm font-medium">{week.essay_topic}</p>
+          <EssayQuestions questions={week.essay_questions} />
         </div>
       </div>
       <div className="flex items-center gap-1">
