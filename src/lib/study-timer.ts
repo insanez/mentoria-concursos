@@ -2,7 +2,7 @@
 // começou, não um contador: continua certo ao trocar de página, recarregar ou fechar o site.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { rpcCall } from './api';
-import { computeTaskStats, isTaskComplete, mixOf, ownSessions, summarizeWeek } from './plan-calc';
+import { computeTaskStats, isTaskComplete, mixOf, ownSessions, PLAN_TIMEZONE, summarizeWeek, todayInZone } from './plan-calc';
 import type { FlashcardTimeEntry, PlanDetail, PlanTask, PlanWeek } from './plan-types';
 
 export interface TimerState {
@@ -111,6 +111,12 @@ export function availableTasks(detail: PlanDetail): PlanTask[] {
 /** Redações com tema, ainda não entregues. */
 export const availableEssays = (detail: PlanDetail): PlanWeek[] =>
   [...detail.weeks].sort((a, b) => a.number - b.number).filter((w) => w.essay_topic && !w.essay_submitted_at);
+
+/** Redações já entregues hoje: o cronômetro as mostra para o aluno não registrar o mesmo tempo em outra. */
+export const essaysDoneToday = (detail: PlanDetail): PlanWeek[] =>
+  detail.weeks.filter(
+    (w) => w.essay_topic && w.essay_submitted_at && todayInZone(PLAN_TIMEZONE, new Date(w.essay_submitted_at)) === detail.today,
+  );
 
 // ---- Flashcards -------------------------------------------------------------
 

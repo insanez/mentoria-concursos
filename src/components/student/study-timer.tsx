@@ -15,6 +15,7 @@ import {
   announceStudy,
   availableEssays,
   availableTasks,
+  essaysDoneToday,
   flashcardTimeApi,
   formatClock,
   timerMinutes,
@@ -188,6 +189,8 @@ function RegisterDialog({
   const blocksById = new Map(detail?.blocks.map((b) => [b.id, b]));
   const tasks = detail ? availableTasks(detail) : [];
   const essays = detail ? availableEssays(detail) : [];
+  const doneEssays = detail ? essaysDoneToday(detail) : [];
+  const doneChoice = doneEssays.find((w) => `e:${w.id}` === choice);
   const shown = showAll ? tasks : tasks.slice(0, FIRST_BLOCKS);
   const spent = durationMinutes(time);
 
@@ -224,7 +227,7 @@ function RegisterDialog({
         onRegistered(`Flashcards: ${label} registrados.`);
       } else {
         await plansApi.setEssay(choice.slice(2), true, { minutes: spent });
-        onRegistered(`Redação entregue: ${label}.`);
+        onRegistered(doneChoice ? `Tempo da redação: ${label}.` : `Redação entregue: ${label}.`);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível registrar.');
@@ -277,7 +280,11 @@ function RegisterDialog({
       : choice === 'flashcards'
         ? 'Registrar tempo'
         : choice.startsWith('e:')
-          ? 'Registrar redação'
+          ? doneChoice
+            ? doneChoice.essay_minutes
+              ? 'Trocar o tempo da redação'
+              : 'Salvar o tempo da redação'
+            : 'Registrar redação'
           : 'Registrar e concluir bloco';
 
   return (
@@ -306,7 +313,39 @@ function RegisterDialog({
             </Button>
           ) : null}
           {!loading && detail && tasks.length === 0 ? <p className="text-xs text-muted-foreground">Nenhum bloco disponível agora.</p> : null}
-          {essays.map((w) => option(`e:${w.id}`, NotebookPen, `Redação da meta ${w.number}`, w.essay_topic ?? ''))}
+          {doneEssays.map((w) =>
+            option(
+              `e:${w.id}`,
+              NotebookPen,
+              `Redação da meta ${w.number} (entregue hoje)`,
+              w.essay_topic ?? '',
+              <>
+                <p className="text-xs">
+                  {w.essay_minutes
+                    ? `Esta redação já está registrada com ${formatMinutes(w.essay_minutes)}. Se trocar, o tempo novo substitui o anterior, não soma.`
+                    : 'Esta redação já está entregue, mas sem tempo. Salve o tempo aqui.'}
+                </p>
+                {w.essay_minutes ? (
+                  <Button type="button" size="xs" variant="outline" onClick={onDiscard}>
+                    Já está certo, zerar o cronômetro
+                  </Button>
+                ) : null}
+              </>,
+            ),
+          )}
+          {essays.map((w) =>
+            option(
+              `e:${w.id}`,
+              NotebookPen,
+              `Redação da meta ${w.number}`,
+              w.essay_topic ?? '',
+              doneEssays.length > 0 ? (
+                <p role="note" className="rounded-md border border-amber-300 bg-amber-50 px-2 py-1.5 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
+                  Você já entregou hoje a redação da meta {doneEssays.map((d) => d.number).join(' e ')}. Registre esta só se escreveu outra redação.
+                </p>
+              ) : undefined,
+            ),
+          )}
           {option('simulado', ClipboardCheck, 'Simulado', 'No próximo passo: nome, acertos e nota')}
           {option(
             'flashcards',
@@ -314,10 +353,12 @@ function RegisterDialog({
             'Flashcards',
             'Guarda só o tempo, os cards já contam sozinhos',
             cardTime.length > 0 ? (
+              <>
+              <p className="text-xs">O tempo de agora soma com o que já está registrado hoje:</p>
               <ul className="space-y-1 text-xs text-muted-foreground">
                 {cardTime.map((c) => (
                   <li key={c.id} className="flex items-center justify-between">
-                    Já registrado hoje: {formatMinutes(c.minutes)}
+                    {formatMinutes(c.minutes)}
                     <Button
                       type="button"
                       size="xs"
@@ -338,6 +379,7 @@ function RegisterDialog({
                   </li>
                 ))}
               </ul>
+              </>
             ) : undefined,
           )}
         </div>
