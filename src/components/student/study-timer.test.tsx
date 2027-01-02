@@ -120,6 +120,29 @@ describe('cronômetro de estudo', () => {
     await waitFor(() => expect(mockExamsApi.save).toHaveBeenCalledWith(expect.objectContaining({ title: 'S1', duration_minutes: 200 })));
   });
 
+  it('redação já entregue hoje aparece, avisa e troca o tempo em vez de somar', async () => {
+    const week = detail.weeks[0];
+    vi.mocked(plansApi.get).mockResolvedValue({
+      ...detail,
+      weeks: [
+        { ...week, essay_submitted_at: '2027-01-01T09:13:04.000Z', essay_minutes: 86 },
+        { ...week, id: 'w2', number: 2, essay_topic: 'Tema Y' },
+        // Entregue em outro dia: não aparece.
+        { ...week, id: 'w3', number: 3, essay_topic: 'Tema Z', essay_submitted_at: '2026-12-30T09:00:00.000Z' },
+      ],
+    });
+    runningFor(87);
+    mount();
+    await openDialog();
+    expect(screen.queryByRole('radio', { name: /Redação da meta 3/ })).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: /Redação da meta 2/ }));
+    expect(screen.getByRole('note').textContent).toMatch(/já entregou hoje a redação da meta 1/);
+    fireEvent.click(screen.getByRole('radio', { name: /Redação da meta 1 \(entregue hoje\)/ }));
+    expect(screen.getByText(/já está registrada com 1h 26min/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Trocar o tempo da redação' }));
+    await waitFor(() => expect(plansApi.setEssay).toHaveBeenCalledWith('w1', true, { minutes: 87 }));
+  });
+
   it('falha ao registrar mantém o tempo; continuar usa o tempo corrigido', async () => {
     vi.mocked(flashcardTimeApi.add).mockRejectedValue(new Error('Sem conexão'));
     runningFor(30);
